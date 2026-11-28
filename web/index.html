@@ -102,10 +102,14 @@ function openPage(route){
  $("crumbName").textContent=label;
 }
 function roleName(a){return a.role==="owner"?"Propietario · Premium":a.role==="staff"?"Staff · Premium":a.premium?"Premium":"Usuario gratuito"}
-function renderAccount(a){
+function renderAccount(a,profile={}){
  account=a;const initial=(a.username||"A").trim().charAt(0).toUpperCase();const role=roleName(a);
- $("miniAvatar").textContent=initial;$("miniName").textContent=a.username;$("miniRole").textContent=role;
- $("profileAvatar").textContent=initial;$("profileName").textContent=a.username;$("profileBadge").textContent=role;
+ const avatar=profile.avatar||"";profileAvatarData=avatar;const display=profile.displayName||a.username;
+ $("miniAvatar").replaceChildren();$("profileAvatar").replaceChildren();
+ for(const [el,src] of [[$("miniAvatar"),avatar],[$("profileAvatar"),avatar]]){if(src){const img=document.createElement("img");img.src=src;img.alt="Foto de perfil";el.append(img)}else el.textContent=initial}
+ $("miniName").textContent=display;$("profileName").textContent=display;$("profileBadge").textContent=role;
+ if($("displayName"))$("displayName").value=profile.displayName||"";
+ if($("profileBio"))$("profileBio").value=profile.bio||"";
  $("profileBadge").className="pill "+(a.premium?"gold":"");$("profileCup").textContent=money(a.cupBalance,"CUP");$("profileAdo").textContent=money(a.adoBalance,"ADO");
  $("walletCup").textContent=money(a.cupBalance,"CUP");$("walletAdo").textContent=money(a.adoBalance,"ADO");
  $("detailUsername").textContent=a.username;$("detailRole").textContent=role;$("detailId").textContent=a.id;
@@ -152,7 +156,7 @@ function pollPair(phone){const started=Date.now();if(timer)clearInterval(timer);
 async function enter(){
  try{
   const auth=await request("/auth/me");
-  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");renderAccount(auth.account);
+  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");const current=await request("/api/account");renderAccount(auth.account,current.profile||{});
   let route=path==="/login"||path==="/codes"||path==="/"?"/profile":path;
   if(!routes[route])route="/profile";
   if(route==="/staff"&&!["owner","staff"].includes(auth.account.role))route="/profile";
