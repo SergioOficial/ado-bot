@@ -219,7 +219,8 @@ $("pairBtn").onclick=async()=>{try{const phone=$("phone").value.replace(/\D/g,""
 $("refreshBtn").onclick=refreshBots;
 $("saveProfile").onclick=saveProfile;
 $("peopleSearch").addEventListener("input",()=>loadPeople().catch(e=>message("chatMsg",e.message,"error")));
-$("chatForm").addEventListener("submit",sendChatMessage);\n$("chatBack").onclick=()=>{document.body.classList.remove("chat-open");$("chatPane").classList.add("hidden");selectedPerson=null;if(chatPoll)clearInterval(chatPoll);chatPoll=null};
+$("chatForm").addEventListener("submit",sendChatMessage);
+$("chatBack").onclick=()=>{document.body.classList.remove("chat-open");$("chatPane").classList.add("hidden");selectedPerson=null;if(chatPoll)clearInterval(chatPoll);chatPoll=null};
 $("refreshChannels").onclick=loadChannels;
 $("refreshGroups").onclick=loadGroups;
 enter();
