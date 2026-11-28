@@ -1,61 +1,50 @@
-# Panel web de sub-bots (GitHub Pages + VPS)
+# Panel web de sub-bots (GitHub Pages + Botkeep)
 
-El panel usa la interfaz estática de `web/` en GitHub Pages y una API privada que corre junto a Ado-Bot en el VPS.
+El panel web se publica en GitHub Pages y la API privada corre dentro del mismo proceso de Ado-Bot en Botkeep. Botkeep proporciona HTTPS y reenvía las peticiones al puerto asignado al servidor.
 
 ## Seguridad y almacenamiento
 
 - GitHub Pages solo publica HTML/CSS/JavaScript; no ejecuta rutas backend ni guarda secretos.
 - Las sesiones Baileys permanecen en `sub/SubBots/<numero>/` y las configuraciones existentes en `sub/SubConfigs/`. Ambas están ignoradas por Git.
 - No subir `creds.json`, `app-state-sync-key`, tokens ni el contenido de `.env` al repositorio. Una carpeta con punto no vuelve privados sus archivos.
-- La API exige un token aleatorio de al menos 32 caracteres, compara el secreto en tiempo constante, limita el tamaño JSON, limita solicitudes por IP y acepta un único origen CORS.
+- La API exige un token aleatorio de al menos 32 caracteres, compara el secreto en tiempo constante, limita el tamaño JSON, limita solicitudes por IP y acepta únicamente los orígenes CORS autorizados.
 - El panel conserva el token solo en `sessionStorage` del navegador; al cerrar la pestaña/sesión se descarta.
 
-## 1. Variables privadas en el VPS
+## 1. Variables privadas en Botkeep
 
-Añade al `.env` que ya usa Ado-Bot (no lo subas a GitHub):
+En **Environment / Ambiente** conserva las variables que ya usa Ado-Bot y añade o corrige estas:
 
 ```env
-PANEL_API_TOKEN=REEMPLAZA_POR_UN_SECRETO_ALEATORIO_DE_64_CARACTERES
-PANEL_API_HOST=127.0.0.1
-PANEL_API_PORT=8787
-PANEL_CORS_ORIGIN=https://sergiooficial.github.io
+PANEL_API_TOKEN=UN_SECRETO_ALEATORIO_NUEVO_DE_64_CARACTERES
+PANEL_CORS_ORIGIN=https://sergiooficial.github.io,https://ado.bot-keep.xyz
 PANEL_OWNER_NUMBER=5358090650
 ```
 
-Genera el token en el VPS con:
+Genera el secreto en Termux o en un entorno Node.js de confianza:
 
 ```bash
-openssl rand -hex 32
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Usa como `PANEL_CORS_ORIGIN` el origen exacto de tu web (sin ruta final). Si tu Pages URL cambia o usas dominio propio, actualiza esa variable y reinicia Ado-Bot. `PANEL_OWNER_NUMBER` debe ser un número propietario con código de país.
+No publiques ni compartas el secreto. Como Botkeep asigna `SERVER_PORT` automáticamente, el código prioriza esa variable y escucha en `0.0.0.0`. No configures manualmente `PANEL_API_PORT=8787` ni uses `PANEL_API_HOST=127.0.0.1` para este despliegue: el runtime de Botkeep decide el puerto y la API debe aceptar el proxy del dominio.
 
-## 2. Publicar la API con HTTPS
+El origen de GitHub Pages se conserva para el panel ya publicado. El origen `https://ado.bot-keep.xyz` queda autorizado para la futura interfaz servida desde el dominio de Botkeep. Los valores de CORS son orígenes, sin rutas ni barra final.
 
-La API escucha solo en `127.0.0.1:8787`; no abras ese puerto públicamente. Coloca Nginx/Caddy delante con certificado TLS y reenvía el subdominio HTTPS al puerto local. Ejemplo de Nginx:
+## 2. Dominio HTTPS de Botkeep
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name api.tudominio.com;
+En Botkeep → Domains, habilita el acceso web/HTTPS y configura el alias `ado`. La dirección pública esperada es:
 
-    # Configura aquí ssl_certificate y ssl_certificate_key.
-    location / {
-        proxy_pass http://127.0.0.1:8787;
-        proxy_http_version 1.1;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-}
-```
+`https://ado.bot-keep.xyz`
 
-No uses HTTP plano desde GitHub Pages: los navegadores bloquearán las peticiones mixtas.
+El puerto de red asignado (en este servidor, actualmente `61223`) no se coloca como URL de API: Botkeep lo conecta internamente mediante `SERVER_PORT`. Si Botkeep cambia la asignación, el código seguirá usando el valor runtime.
 
 ## 3. GitHub Pages
 
-El workflow `.github/workflows/pages.yml` publica automáticamente `web/` al hacer push a `main`. En GitHub abre **Settings → Pages** y confirma que el origen sea **GitHub Actions**. GitHub documenta el flujo de publicación mediante Actions y los permisos `pages: write` e `id-token: write`: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+El workflow `.github/workflows/pages.yml` publica automáticamente `web/` al hacer push a `main`. En GitHub abre **Settings → Pages** y confirma que el origen sea **GitHub Actions**.
 
-URL prevista: https://sergiooficial.github.io/ado-bot/
+URL actual del panel: https://sergiooficial.github.io/ado-bot/
+
+En la pantalla de conexión del panel usa como URL HTTPS de API `https://ado.bot-keep.xyz` cuando el alias esté activo y el proceso actualizado esté ejecutándose en Botkeep. Introduce el token privado nuevo. No pegues el token en GitHub ni en chats.
 
 ## 4. Funciones disponibles
 
@@ -68,11 +57,11 @@ El HTML original `codes.html` incluía campos avanzados (botname, moneda, banner
 
 ## 5. Comprobaciones
 
-En el VPS, después de actualizar el repositorio y reiniciar el servicio:
+Después de actualizar el repositorio y reiniciar Ado-Bot, comprueba el endpoint HTTPS desde un navegador o Termux. La API exige autorización:
 
 ```bash
-curl -i http://127.0.0.1:8787/api/health \
+curl -i https://ado.bot-keep.xyz/api/health \
   -H "Authorization: Bearer $PANEL_API_TOKEN"
 ```
 
-Desde el panel configura la URL HTTPS de la API y el mismo token. Si la API responde 401, revisa el token; si falla CORS, revisa que `PANEL_CORS_ORIGIN` coincida exactamente con el origen de Pages.
+Una respuesta `200` con JSON `{"ok":true,...}` confirma que el proxy HTTPS alcanza la API. `401` indica token incorrecto; `502/503` suele indicar que la aplicación no está escuchando en `SERVER_PORT` o que aún no terminó de iniciar.
