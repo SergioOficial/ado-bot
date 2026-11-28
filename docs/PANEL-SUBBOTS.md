@@ -39,3 +39,17 @@ La sesión se verifica en el servidor. Hay límite de intentos de login, límite
 - Vincular números mediante código.
 - Iniciar sesiones ya vinculadas.
 - Eliminar un sub-bot y su sesión (acción irreversible).
+
+## Cuentas, Premium y billetera CUP
+
+El registro es público desde `/codes`. Cada usuario elige un nombre (3–24 caracteres) y una contraseña de al menos 10 caracteres. Las contraseñas se guardan con scrypt y sal aleatoria; la sesión se firma en el VPS y dura 7 días.
+
+- El propietario se crea/actualiza desde `PANEL_LOGIN_USERNAME` y `PANEL_LOGIN_PASSWORD` en el arranque.
+- El propietario y las cuentas con rol `staff` reciben Premium automáticamente. Solo el propietario puede promover o retirar staff.
+- Las cuentas nuevas empiezan como usuario gratuito, con 0 CUP y 0 ADO.
+- CUP y ADO son saldos internos independientes; no representan automáticamente dinero bancario ni una conversión de divisas.
+- Las recargas CUP admiten Transfermóvil, EnZona, PayPal, Zelle, transferencia internacional, Binance Pay y Otro. El usuario envía importe, método, referencia y un enlace/detalle verificable del comprobante.
+- Una recarga queda pendiente. El propietario o staff puede aprobarla/rechazarla; solo al aprobarla se acredita el saldo CUP y se registra el movimiento.
+- Los datos se guardan en `data/panel-store.json` en el VPS. La carpeta `data/` está ignorada por Git. Haz copias de seguridad privadas del directorio `data/`.
+
+El panel no muestra ni inventa datos de pago del destinatario. Configura y comunica tus datos oficiales de cobro por separado antes de aceptar recargas. No compartas claves privadas ni números completos de tarjetas en el campo de comprobante.
