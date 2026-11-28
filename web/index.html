@@ -10,12 +10,12 @@
 a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{display:none!important}
 .layout{min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1500px;margin:auto}
 .sidebar{padding:26px 18px;border-right:1px solid #ffffff12;background:#091711aa;display:flex;flex-direction:column;gap:28px}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.brandmark{width:43px;height:43px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#64edc3,#188b68);color:#05271c;font-size:23px;box-shadow:0 8px 25px #32dca633}.brand strong{display:block;font-size:18px;letter-spacing:.4px}.brand small{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.brandmark{width:43px;height:43px;border-radius:15px;display:block;object-fit:cover;box-shadow:0 8px 25px #32dca633;border:1px solid #52e0b655}.brand strong{display:block;font-size:18px;letter-spacing:.4px}.brand small{color:var(--muted);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
 .navlabel{font-size:10px;letter-spacing:1.8px;text-transform:uppercase;color:#648576;padding:0 12px;font-weight:800}.nav{display:grid;gap:7px}.nav a{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid transparent;border-radius:13px;color:#a8c0b4;transition:.18s}.nav a:hover{background:#ffffff08;color:white}.nav a.active{background:linear-gradient(100deg,#1c4636,#143126);border-color:#32634e;color:var(--mint2)}.nav .ico{width:23px;text-align:center;font-size:17px}.sidebottom{margin-top:auto;border:1px solid var(--line);border-radius:16px;padding:14px;background:#10251c}.sidebottom p{font-size:12px;color:var(--muted);margin:5px 0 0}
 .main{min-width:0;padding:28px clamp(18px,4vw,52px) 50px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}.crumb{color:var(--muted);font-size:13px}.topuser{display:flex;align-items:center;gap:10px}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#a6f3d5,#287a5b);color:#06251a;font-weight:900;font-size:17px;border:2px solid #b5f8dc55}.topname{font-size:13px;font-weight:750}.toprole{font-size:11px;color:var(--muted)}
 .heading{margin-bottom:25px}.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mint);font-weight:850}.heading h1{font-size:clamp(28px,4vw,39px);letter-spacing:-1.4px;line-height:1.1;margin:7px 0}.heading p{color:var(--muted);margin:8px 0 0}
 .card{background:linear-gradient(145deg,#14251e,#0e1a15);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 15px 40px #0002;margin:16px 0}.card h2{font-size:17px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.stat{padding:20px;border-radius:17px;border:1px solid var(--line);background:linear-gradient(145deg,#183529,#10231a)}.stat .label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted)}.stat strong{display:block;font-size:clamp(22px,3vw,30px);margin-top:8px;letter-spacing:-.7px}.stat small{color:var(--muted);font-size:11px}
-.profilehero{display:flex;align-items:center;gap:20px;padding:24px;background:radial-gradient(ellipse at 90% 0,#287b5733,transparent 55%),linear-gradient(120deg,#18392b,#102019);border:1px solid #32634c;border-radius:22px}.profileavatar{width:78px;height:78px;flex:0 0 78px;border-radius:25px;display:grid;place-items:center;font-size:31px;font-weight:900;color:#06251a;background:linear-gradient(145deg,#c0ffe6,#36bd89);box-shadow:0 12px 28px #20a97530}.profilehero h2{margin:0;font-size:25px}.profilehero p{margin:4px 0;color:var(--muted);font-size:13px}.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#214d39;color:#b8f5d8;font-size:11px;font-weight:800;border:1px solid #367452}.pill.gold{background:#493a1c;color:var(--gold);border-color:#76602e}.pill.gray{background:#26342d;color:#c4d2c9;border-color:#3b4d42}
+.profilehero{display:flex;align-items:center;gap:20px;padding:24px;background:radial-gradient(ellipse at 90% 0,#287b5733,transparent 55%),linear-gradient(120deg,#18392b,#102019);border:1px solid #32634c;border-radius:22px}.profileavatar{width:78px;height:78px;flex:0 0 78px;border-radius:25px;display:grid;place-items:center;overflow:hidden;font-size:31px;font-weight:900;color:#06251a;background:linear-gradient(145deg,#c0ffe6,#36bd89);box-shadow:0 12px 28px #20a97530}.profileavatar img,.avatar img,.personpic{width:100%;height:100%;object-fit:cover;border-radius:inherit}.socialgrid{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.5fr);gap:14px}.chatbox{min-height:350px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#091711;border:1px solid var(--line);border-radius:15px}.bubble{max-width:82%;padding:10px 13px;border-radius:14px;background:#1a3327;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{align-self:flex-end;background:#1b5540}.bubble img{display:block;max-width:min(280px,100%);border-radius:10px;margin-top:6px}.person{display:flex;align-items:center;gap:10px;cursor:pointer}.personpic{width:40px;height:40px;flex:0 0 40px;border-radius:50%;background:#24513d;display:grid;place-items:center}.person.selected{border-color:var(--mint)}.profilehero h2{margin:0;font-size:25px}.profilehero p{margin:4px 0;color:var(--muted);font-size:13px}.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#214d39;color:#b8f5d8;font-size:11px;font-weight:800;border:1px solid #367452}.pill.gold{background:#493a1c;color:var(--gold);border-color:#76602e}.pill.gray{background:#26342d;color:#c4d2c9;border-color:#3b4d42}
 .field{display:grid;gap:7px;margin:12px 0}label{font-size:12px;color:#bfd4c8;font-weight:750}input,select{width:100%;border:1px solid #345746;border-radius:12px;background:#091711;color:white;padding:13px;outline:none}input:focus,select:focus{border-color:var(--mint);box-shadow:0 0 0 3px #52e0b61c}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button,.btn{border:0;border-radius:12px;padding:11px 16px;background:var(--mint);color:#05271d;font-weight:850;cursor:pointer}button.secondary,.btn.secondary{background:#1c392c;color:#d4f6e6;border:1px solid #3b654e}button.danger{background:#512a31;color:#ffdbe0;border:1px solid #85414b}button:disabled{opacity:.5;cursor:wait}
 .note{padding:12px 14px;border-radius:13px;background:#12271d;border:1px solid #2a4c38;color:#a9c4b5;font-size:12px}.status{padding:11px 13px;border-radius:12px;background:#0b1912;color:var(--muted);margin-top:12px;font-size:12px}.status.error{color:#ffd3d9;background:#3c2025}.status.ok{color:#b8f5d8;background:#153526}.list{display:grid;gap:10px}.item{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-radius:14px;background:#0c1b14;border:1px solid #263f31}.item strong{display:block}.muted{color:var(--muted)}.small{font-size:12px}.code{font:900 27px ui-monospace,monospace;letter-spacing:5px;text-align:center;color:var(--mint2);padding:18px;border:1px dashed #52b995;border-radius:14px;margin-top:12px}
 .loginwrap{width:min(460px,calc(100% - 30px));margin:8vh auto}.loginbrand{text-align:center;margin-bottom:24px}.loginbrand .brandmark{margin:auto;width:58px;height:58px;font-size:28px}.loginbrand h1{margin:12px 0 3px;font-size:29px}.loginbrand p{margin:0;color:var(--muted);font-size:13px}.loginbox{background:linear-gradient(145deg,#14271e,#0d1913);border:1px solid var(--line);border-radius:23px;padding:25px;box-shadow:0 25px 70px #0005}.loginbox h2{margin:0 0 5px}.loginbox>p{color:var(--muted);font-size:13px;margin:0 0 18px}.loginbox .actions button{width:100%}.switch{display:flex;justify-content:center;gap:6px;color:var(--muted);font-size:12px;margin-top:17px}.switch button{background:none;color:var(--mint);padding:0}
@@ -26,7 +26,7 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
 </head>
 <body>
 <section id="authView" class="loginwrap hidden">
- <div class="loginbrand"><div class="brandmark">🤖</div><h1>ADO<span style="color:var(--mint)">•</span>BOT</h1><p>Tu espacio personal de Ado-Bot</p></div>
+ <div class="loginbrand"><img class="brandmark" src="https://i.postimg.cc/tCxLWwN2/1795823999862.jpg" alt="Ado"><h1>ADO<span style="color:var(--mint)">•</span>BOT</h1><p>Tu espacio personal de Ado-Bot</p></div>
  <div class="loginbox">
   <div id="loginPane"><div class="eyebrow">Bienvenido de nuevo</div><h2>Iniciar sesión</h2><p>Accede a tu perfil y administra tu cuenta.</p>
    <form id="loginForm"><div class="field"><label for="username">Usuario</label><input id="username" autocomplete="username" required maxlength="80" placeholder="Tu usuario"></div><div class="field"><label for="password">Contraseña</label><input id="password" type="password" autocomplete="current-password" required maxlength="200" placeholder="Tu contraseña"></div><div class="actions"><button id="loginBtn" type="submit">Entrar al panel</button></div></form>
@@ -40,12 +40,14 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
 </section>
 <div id="appView" class="layout hidden">
  <aside class="sidebar">
-  <a class="brand" href="/profile"><div class="brandmark">🤖</div><div><strong>ADO-BOT</strong><small>Control center</small></div></a>
+  <a class="brand" href="/profile"><img class="brandmark" src="https://i.postimg.cc/tCxLWwN2/1795823999862.jpg" alt="Ado"><div><strong>ADO-BOT</strong><small>Control center</small></div></a>
   <div><div class="navlabel">Espacio personal</div><nav class="nav">
    <a href="/profile" data-route="/profile"><span class="ico">◉</span> Mi perfil</a>
    <a href="/wallet" data-route="/wallet"><span class="ico">◈</span> Billetera</a>
    <a href="/staff" data-route="/staff" id="staffNav" class="hidden"><span class="ico">♢</span> Centro staff</a>
    <a href="/bots" data-route="/bots"><span class="ico">⌘</span> Mis sub-bots</a>
+   <a href="/chats" data-route="/chats"><span class="ico">✉</span> Chats</a>
+   <a href="/canal" data-route="/canal"><span class="ico">▤</span> Canales</a>
   </nav></div>
   <div class="sidebottom"><div class="eyebrow">Ado-Bot community</div><strong>Tu cuenta, tu espacio.</strong><p>Administra tus saldos y sesiones desde un solo lugar.</p></div>
  </aside>
@@ -53,8 +55,9 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
   <header class="topbar"><div class="crumb">Ado-Bot <span style="color:var(--mint)">/</span> <span id="crumbName">Perfil</span></div><div class="topuser"><div class="avatar" id="miniAvatar">A</div><div><div class="topname" id="miniName">Usuario</div><div class="toprole" id="miniRole">Cuenta gratuita</div></div><button class="secondary" id="logoutBtn">Salir</button></div></header>
   <section id="profilePage" class="page hidden">
    <div class="heading"><div class="eyebrow">Tu espacio</div><h1>Mi perfil</h1><p>Información de tu cuenta y estado dentro de Ado-Bot.</p></div>
-   <div class="profilehero"><div class="profileavatar" id="profileAvatar">A</div><div><h2 id="profileName">Usuario</h2><p id="profileSince">Miembro de Ado-Bot</p><span class="pill" id="profileBadge">Usuario gratuito</span></div></div>
+   <div class="profilehero"><div class="profileavatar" id="profileAvatar">A</div><div><h2 id="profileName">Usuario</h2><p id="profileSince">Miembro de Ado-Bot</p><p id="profileBioView"></p><span class="pill" id="profileBadge">Usuario gratuito</span></div></div>
    <div class="stats" style="margin-top:16px"><div class="stat"><div class="label">Saldo CUP</div><strong id="profileCup">0 CUP</strong><small>Crédito interno</small></div><div class="stat"><div class="label">Moneda ADO</div><strong id="profileAdo">0 ADO</strong><small>Saldo virtual</small></div><div class="stat"><div class="label">Estado</div><strong id="profileStatus" style="font-size:21px">Activo</strong><small>Cuenta verificada por el servidor</small></div></div>
+   <div class="card"><h2>Personalizar perfil</h2><div class="grid"><div class="field"><label for="displayName">Nombre visible</label><input id="displayName" maxlength="32" placeholder="Cómo quieres que te vean"></div><div class="field"><label for="profilePhoto">Foto de perfil</label><input id="profilePhoto" type="file" accept="image/png,image/jpeg,image/webp"></div></div><div class="field"><label for="profileBio">Biografía</label><input id="profileBio" maxlength="160" placeholder="Cuéntale algo a la comunidad"></div><div class="actions"><button id="saveProfile">Guardar perfil</button></div><div id="profileMsg" class="status">Tu foto y biografía serán visibles para otros usuarios registrados.</div></div>
    <div class="card"><h2>Detalles de cuenta</h2><div class="grid"><div><div class="muted small">Nombre de usuario</div><strong id="detailUsername">—</strong></div><div><div class="muted small">Tipo de cuenta</div><strong id="detailRole">—</strong></div><div><div class="muted small">Identificador</div><strong id="detailId" class="small">—</strong></div><div><div class="muted small">Fecha de registro</div><strong id="detailDate">—</strong></div></div></div>
   </section>
   <section id="walletPage" class="page hidden">
@@ -68,6 +71,13 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
    <div class="card"><h2>Solicitudes pendientes</h2><div id="staffTopups" class="list muted small">Cargando…</div></div>
    <div class="card hidden" id="ownerStaffCard"><h2>Gestionar miembros del staff</h2><div class="grid"><div class="field"><label for="staffUsername">Usuario registrado</label><input id="staffUsername" placeholder="Nombre exacto de usuario"></div><div class="field"><label for="staffEnabled">Acción</label><select id="staffEnabled"><option value="true">Promover a staff Premium</option><option value="false">Quitar staff</option></select></div></div><div class="actions"><button id="staffSave">Guardar permisos</button></div><div id="staffMsg" class="status">Solo el propietario puede gestionar el staff.</div></div>
   </section>
+  <section id="chatsPage" class="page hidden">
+   <div class="heading"><div class="eyebrow">Comunidad Ado-Bot</div><h1>Chats privados</h1><p>Busca usuarios registrados y conversa con texto o fotos.</p></div>
+   <div class="socialgrid"><div class="card"><h2>Buscar personas</h2><div class="field"><input id="peopleSearch" placeholder="Buscar por usuario…"></div><div id="peopleList" class="list"></div><h2 style="margin-top:20px">Conversaciones</h2><div id="conversationList" class="list"></div></div>
+   <div class="card"><h2 id="chatTitle">Selecciona una persona</h2><div id="chatMessages" class="chatbox"><span class="muted small">Tus conversaciones aparecerán aquí.</span></div><form id="chatForm"><div class="field"><label for="chatText">Mensaje</label><input id="chatText" maxlength="2000" placeholder="Escribe un mensaje…" disabled></div><div class="field"><label for="chatPhoto">Adjuntar foto</label><input id="chatPhoto" type="file" accept="image/png,image/jpeg,image/webp" disabled></div><button id="sendChat" type="submit" disabled>Enviar mensaje</button><div id="chatMsg" class="status">Selecciona un usuario para comenzar.</div></form></div></div>
+   <div class="card"><div class="topbar" style="margin:0"><h2>Grupos de WhatsApp</h2><button class="secondary" id="refreshGroups">Actualizar</button></div><div id="groupsList" class="list" style="margin-top:12px">Cargando grupos…</div></div>
+  </section>
+  <section id="canalPage" class="page hidden"><div class="heading"><div class="eyebrow">WhatsApp</div><h1>Canales</h1><p>Canales que la cuenta principal de Ado-Bot ha detectado.</p></div><div class="card"><div class="actions"><button class="secondary" id="refreshChannels">Actualizar</button></div><div id="channelsList" class="list">Cargando canales…</div></div></section>
   <section id="botsPage" class="page hidden">
    <div class="heading"><div class="eyebrow">Conexiones WhatsApp</div><h1>Mis sub-bots</h1><p>Vincula y administra sesiones secundarias alojadas en el VPS.</p></div>
    <div class="card"><h2>＋ Vincular un sub-bot</h2><div class="field"><label for="phone">Número con código de país, solo dígitos</label><input id="phone" inputmode="numeric" autocomplete="tel" placeholder="53500123456"></div><div class="actions"><button id="pairBtn">Generar código</button><button class="secondary" id="refreshBtn">Actualizar lista</button></div><div id="pairResult" class="status">El código aparecerá aquí cuando WhatsApp lo genere.</div></div>
@@ -80,8 +90,8 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
 (()=> {
 const $=id=>document.getElementById(id);
 const path=location.pathname.replace(/\/$/,"")||"/login";
-const routes={"/profile":["profilePage","Perfil"],"/wallet":["walletPage","Billetera"],"/staff":["staffPage","Centro staff"],"/bots":["botsPage","Sub-bots"]};
-let account=null,timer=null,busy=false;
+const routes={"/profile":["profilePage","Perfil"],"/wallet":["walletPage","Billetera"],"/staff":["staffPage","Centro staff"],"/bots":["botsPage","Sub-bots"],"/chats":["chatsPage","Chats"],"/canal":["canalPage","Canales"]};
+let account=null,timer=null,busy=false,selectedPerson=null,chatPoll=null,profileAvatarData="";
 const money=(n,unit)=>Number(n||0).toLocaleString("es")+" "+unit;
 function message(id,text,kind=""){const el=$(id);if(!el)return;el.className="status "+kind;el.textContent=text}
 async function request(url,options={}){const r=await fetch(url,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Error HTTP "+r.status);return d}
@@ -93,10 +103,14 @@ function openPage(route){
  $("crumbName").textContent=label;
 }
 function roleName(a){return a.role==="owner"?"Propietario · Premium":a.role==="staff"?"Staff · Premium":a.premium?"Premium":"Usuario gratuito"}
-function renderAccount(a){
+function renderAccount(a,profile={}){
  account=a;const initial=(a.username||"A").trim().charAt(0).toUpperCase();const role=roleName(a);
- $("miniAvatar").textContent=initial;$("miniName").textContent=a.username;$("miniRole").textContent=role;
- $("profileAvatar").textContent=initial;$("profileName").textContent=a.username;$("profileBadge").textContent=role;
+ const avatar=profile.avatar||"";profileAvatarData=avatar;const display=profile.displayName||a.username;
+ $("miniAvatar").replaceChildren();$("profileAvatar").replaceChildren();
+ for(const [el,src] of [[$("miniAvatar"),avatar],[$("profileAvatar"),avatar]]){if(src){const img=document.createElement("img");img.src=src;img.alt="Foto de perfil";el.append(img)}else el.textContent=initial}
+ $("miniName").textContent=display;$("profileName").textContent=display;$("profileBadge").textContent=role;
+ if($("displayName"))$("displayName").value=profile.displayName||"";
+ if($("profileBio"))$("profileBio").value=profile.bio||"";if($("profileBioView"))$("profileBioView").textContent=profile.bio||"";
  $("profileBadge").className="pill "+(a.premium?"gold":"");$("profileCup").textContent=money(a.cupBalance,"CUP");$("profileAdo").textContent=money(a.adoBalance,"ADO");
  $("walletCup").textContent=money(a.cupBalance,"CUP");$("walletAdo").textContent=money(a.adoBalance,"ADO");
  $("detailUsername").textContent=a.username;$("detailRole").textContent=role;$("detailId").textContent=a.id;
@@ -105,8 +119,21 @@ function renderAccount(a){
  $("staffNav").classList.toggle("hidden",!["owner","staff"].includes(a.role));
  $("ownerStaffCard").classList.toggle("hidden",a.role!=="owner");
 }
+
+// Fotos reducidas en el navegador antes de guardarlas en el VPS.
+function readPhoto(file){return new Promise((resolve,reject)=>{if(!file)return resolve("");if(!/^image\\/(png|jpeg|webp)$/.test(file.type)||file.size>900*1024)return reject(new Error("Elige una foto PNG, JPG o WebP de máximo 900 KB."));const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error("No se pudo leer la foto."));reader.readAsDataURL(file)})}
+async function saveProfile(){try{const file=$("profilePhoto").files[0];if(file)profileAvatarData=await readPhoto(file);const d=await request("/api/profile",{method:"POST",body:JSON.stringify({displayName:$("displayName").value,bio:$("profileBio").value,avatar:profileAvatarData})});renderAccount(account,d.profile);message("profileMsg","Perfil actualizado correctamente.","ok")}catch(e){message("profileMsg",e.message,"error")}}
+function personNode(p,selected=false){const row=document.createElement("div");row.className="item person"+(selected?" selected":"");const pic=document.createElement("div");pic.className="personpic";if(p.profile?.avatar){const img=document.createElement("img");img.src=p.profile.avatar;img.alt="";pic.append(img)}else pic.textContent=(p.profile?.displayName||p.username).slice(0,1).toUpperCase();const info=document.createElement("div");const name=document.createElement("strong");name.textContent=p.profile?.displayName||p.username;const sub=document.createElement("span");sub.className="muted small";sub.textContent="@"+p.username+(p.profile?.bio?" · "+p.profile.bio:"");info.append(name,sub);row.append(pic,info);row.onclick=()=>selectPerson(p);return row}
+async function loadPeople(){const q=$("peopleSearch").value.trim();const d=await request("/api/people?q="+encodeURIComponent(q));const root=$("peopleList");root.replaceChildren();if(!d.people.length){root.textContent="No se encontraron usuarios.";return}d.people.forEach(p=>root.append(personNode(p,selectedPerson?.id===p.id)))}
+async function loadConversations(){const d=await request("/api/conversations");const root=$("conversationList");root.replaceChildren();if(!d.conversations.length){root.textContent="Todavía no tienes conversaciones.";return}for(const c of d.conversations){const p={id:c.userId,username:c.username,profile:c.profile};const row=personNode(p,selectedPerson?.id===p.id);const sub=document.createElement("div");sub.className="muted small";sub.textContent=c.lastMessage;row.append(sub);root.append(row)}}
+async function selectPerson(p){selectedPerson=p;$("chatTitle").textContent=p.profile?.displayName||p.username;for(const id of ["chatText","chatPhoto","sendChat"])$(id).disabled=false;await loadPeople();await loadMessages();if(chatPoll)clearInterval(chatPoll);chatPoll=setInterval(()=>loadMessages().catch(()=>{}),5000)}
+async function loadMessages(){if(!selectedPerson)return;const d=await request("/api/messages/"+selectedPerson.id);const root=$("chatMessages");root.replaceChildren();if(!d.messages.length){root.textContent="Saluda para comenzar la conversación.";return}for(const m of d.messages){const bubble=document.createElement("div");bubble.className="bubble"+(m.from===account.id?" mine":"");if(m.text){const t=document.createElement("div");t.textContent=m.text;bubble.append(t)}if(m.image){const img=document.createElement("img");img.src=m.image;img.alt="Foto compartida";bubble.append(img)}const stamp=document.createElement("div");stamp.className="muted small";stamp.textContent=new Date(m.createdAt).toLocaleString();bubble.append(stamp);root.append(bubble)}root.scrollTop=root.scrollHeight}
+async function sendChatMessage(e){e.preventDefault();if(!selectedPerson)return;const b=$("sendChat");b.disabled=true;try{const file=$("chatPhoto").files[0];const image=file?await readPhoto(file):"";await request("/api/messages/"+selectedPerson.id,{method:"POST",body:JSON.stringify({text:$("chatText").value,image})});$("chatText").value="";$("chatPhoto").value="";message("chatMsg","Mensaje enviado.","ok");await loadMessages();await loadConversations()}catch(e){message("chatMsg",e.message,"error")}finally{b.disabled=false}}
+async function loadChannels(){try{const d=await request("/api/channels");const root=$("channelsList");root.replaceChildren();if(!d.channels.length){root.textContent="Aún no se han detectado canales. Reenvía un mensaje de un canal a la cuenta principal de Ado-Bot.";return}for(const ch of d.channels){const row=document.createElement("div");row.className="item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=ch.name;const sub=document.createElement("span");sub.className="muted small";sub.textContent=ch.id+" · visto "+(ch.lastSeen?new Date(ch.lastSeen).toLocaleString():"—");info.append(title,sub);row.append(info);root.append(row)}}catch(e){$("channelsList").textContent=e.message}}
+async function loadGroups(){try{const d=await request("/api/chats");const root=$("groupsList");root.replaceChildren();if(!d.chats.length){root.textContent="No se encontraron grupos en la cuenta principal.";return}for(const ch of d.chats){const row=document.createElement("div");row.className="item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=ch.name;const sub=document.createElement("span");sub.className="muted small";sub.textContent=ch.size+" participantes · "+ch.id;info.append(title,sub);row.append(info);root.append(row)}}catch(e){$("groupsList").textContent=e.message}}
+
 async function loadWallet(){
- const [acc,reqs]=await Promise.all([request("/api/account"),request("/api/topups")]);renderAccount(acc.account);
+ const [acc,reqs]=await Promise.all([request("/api/account"),request("/api/topups")]);renderAccount(acc.account,acc.profile||{});
  $("walletRequests").textContent=reqs.topups.length;
  const root=$("topupHistory");root.replaceChildren();
  if(!reqs.topups.length&&!acc.ledger.length){root.textContent="Todavía no hay movimientos.";return}
@@ -130,7 +157,7 @@ function pollPair(phone){const started=Date.now();if(timer)clearInterval(timer);
 async function enter(){
  try{
   const auth=await request("/auth/me");
-  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");renderAccount(auth.account);
+  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");const current=await request("/api/account");renderAccount(auth.account,current.profile||{});
   let route=path==="/login"||path==="/codes"||path==="/"?"/profile":path;
   if(!routes[route])route="/profile";
   if(route==="/staff"&&!["owner","staff"].includes(auth.account.role))route="/profile";
@@ -140,6 +167,8 @@ async function enter(){
   if(route==="/wallet")await loadWallet();
   if(route==="/staff")await loadStaff();
   if(route==="/bots")await refreshBots();
+  if(route==="/chats"){await loadPeople();await loadConversations();await loadGroups()}
+  if(route==="/canal")await loadChannels();
  }catch{openAuth();if(path!=="/login")history.replaceState(null,"","/login")}
 }
 $("showRegister").onclick=()=>{$("loginPane").classList.add("hidden");$("registerPane").classList.remove("hidden")};
@@ -151,6 +180,11 @@ $("topupForm").addEventListener("submit",async e=>{e.preventDefault();try{await 
 $("staffSave").onclick=async()=>{try{const d=await request("/api/staff",{method:"POST",body:JSON.stringify({username:$("staffUsername").value,enabled:$("staffEnabled").value==="true"})});message("staffMsg",d.member.username+" actualizado: "+d.member.role,"ok")}catch(err){message("staffMsg",err.message,"error")}};
 $("pairBtn").onclick=async()=>{try{const phone=$("phone").value.replace(/\D/g,"");if(phone.length<8||phone.length>15)throw new Error("Introduce un número internacional válido.");message("pairResult","Solicitando código a WhatsApp…");const d=await request("/api/subbots/pair",{method:"POST",body:JSON.stringify({phone})});if(d.status==="connected"){message("pairResult","Este sub-bot ya está conectado.","ok");await refreshBots()}else pollPair(phone)}catch(err){message("pairResult",err.message,"error")}};
 $("refreshBtn").onclick=refreshBots;
+$("saveProfile").onclick=saveProfile;
+$("peopleSearch").addEventListener("input",()=>loadPeople().catch(e=>message("chatMsg",e.message,"error")));
+$("chatForm").addEventListener("submit",sendChatMessage);
+$("refreshChannels").onclick=loadChannels;
+$("refreshGroups").onclick=loadGroups;
 enter();
 })();
 </script>
