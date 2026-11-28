@@ -22,7 +22,44 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
 .footer{padding:30px 0 0;text-align:center;color:#648172;font-size:11px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:sticky;top:0;z-index:5;padding:10px 13px;border-right:0;border-bottom:1px solid #ffffff18;gap:10px;background:#091711f2;backdrop-filter:blur(15px)}.brand{padding:0 5px}.brandmark{width:35px;height:35px;border-radius:12px;font-size:18px}.brand strong{font-size:15px}.brand small{font-size:9px}.navlabel,.sidebottom{display:none}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:2px}.nav a{white-space:nowrap;padding:8px 10px;font-size:12px}.nav .ico{width:auto}.main{padding:20px 15px 35px}.topbar{margin-bottom:22px}.stats{grid-template-columns:1fr}.stat{padding:16px}.grid{grid-template-columns:1fr}}
 @media(max-width:420px){.profilehero{align-items:flex-start;padding:17px;gap:13px}.profileavatar{width:58px;height:58px;flex-basis:58px;border-radius:19px}.profilehero h2{font-size:20px}.topbar{align-items:flex-start}}
-</style>
+
+/* Experiencia de chat estilo WhatsApp */
+#chatsPage .heading{margin-bottom:14px}
+#socialGrid{grid-template-columns:minmax(0,1fr);gap:0}
+#chatListPane{margin:0;min-height:58vh}
+#chatListPane h2{font-size:20px}
+#peopleList,#conversationList{gap:0}
+#peopleList .item,#conversationList .item{border:0;border-bottom:1px solid #ffffff12;border-radius:0;background:transparent;padding:13px 8px}
+#peopleList .item:hover,#conversationList .item:hover{background:#ffffff09}
+#peopleList .personpic,#conversationList .personpic{width:48px;height:48px;flex-basis:48px}
+#chatPane{margin:0;min-height:70vh;padding:0;overflow:hidden;background:#0b1712}
+.chat-header{display:flex;align-items:center;gap:12px;padding:13px 17px;background:#14271e;border-bottom:1px solid var(--line)}
+.chat-back{width:42px;height:42px;padding:0;font-size:27px;line-height:1;border-radius:50%;flex:0 0 42px}
+.chat-contact h2{margin:0;font-size:17px}
+#chatMessages{height:min(62vh,650px);max-height:none;min-height:350px;border:0;border-radius:0;padding:18px;background-color:#0b1712;background-image:radial-gradient(#24433755 1px,transparent 1px);background-size:18px 18px}
+#chatPane form{padding:12px 16px;background:#14271e;border-top:1px solid var(--line)}
+#chatPane form .field{margin:5px 0}
+#chatPane form label{display:none}
+#chatText{border-radius:24px;padding:13px 17px}
+#chatPane form button[type=submit]{border-radius:22px;padding:11px 22px}
+#chatPane .status{margin-top:7px}
+#chatPane .bubble{border-radius:14px 14px 14px 4px;box-shadow:0 2px 5px #0003}
+#chatPane .bubble.mine{border-radius:14px 14px 4px 14px}
+body.chat-open .sidebar,body.chat-open .topbar{display:none!important}
+body.chat-open .main{padding:0!important;max-width:none}
+body.chat-open #chatsPage>.heading,body.chat-open #chatsPage>#groupsList,body.chat-open #chatsPage>.card:not(#chatPane),body.chat-open #chatListPane{display:none!important}
+body.chat-open #chatsPage{margin:0}
+body.chat-open #socialGrid{display:block}
+body.chat-open #chatPane{display:block!important;min-height:100vh;height:100vh;border:0;border-radius:0;margin:0}
+body.chat-open #chatMessages{height:calc(100vh - 190px);min-height:250px}
+body.chat-open #chatPane form{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+@media(max-width:850px){
+ #chatListPane{min-height:calc(100vh - 150px)}
+ #chatPane{min-height:65vh}
+ #chatMessages{height:52vh;min-height:260px}
+ body.chat-open #chatMessages{height:calc(100vh - 190px)}
+}
+\n</style>
 </head>
 <body>
 <section id="authView" class="loginwrap hidden">
@@ -73,8 +110,8 @@ a{color:inherit;text-decoration:none}button,input,select{font:inherit}.hidden{di
   </section>
   <section id="chatsPage" class="page hidden">
    <div class="heading"><div class="eyebrow">Comunidad Ado-Bot</div><h1>Chats privados</h1><p>Busca usuarios registrados y conversa con texto o fotos.</p></div>
-   <div class="socialgrid"><div class="card"><h2>Buscar personas</h2><div class="field"><input id="peopleSearch" placeholder="Buscar por usuario…"></div><div id="peopleList" class="list"></div><h2 style="margin-top:20px">Conversaciones</h2><div id="conversationList" class="list"></div></div>
-   <div class="card"><h2 id="chatTitle">Selecciona una persona</h2><div id="chatMessages" class="chatbox"><span class="muted small">Tus conversaciones aparecerán aquí.</span></div><form id="chatForm"><div class="field"><label for="chatText">Mensaje</label><input id="chatText" maxlength="2000" placeholder="Escribe un mensaje…" disabled></div><div class="field"><label for="chatPhoto">Adjuntar foto</label><input id="chatPhoto" type="file" accept="image/png,image/jpeg,image/webp" disabled></div><button id="sendChat" type="submit" disabled>Enviar mensaje</button><div id="chatMsg" class="status">Selecciona un usuario para comenzar.</div></form></div></div>
+   <div class="socialgrid" id="socialGrid"><div class="card" id="chatListPane"><h2>Chats</h2><div class="field"><input id="peopleSearch" placeholder="Buscar por usuario…"></div><div id="peopleList" class="list"></div><h2 style="margin-top:20px">Conversaciones</h2><div id="conversationList" class="list"></div></div>
+   <div class="card hidden" id="chatPane"><div class="chat-header"><button type="button" class="chat-back secondary" id="chatBack" aria-label="Volver a conversaciones">←</button><div class="chat-contact"><h2 id="chatTitle">Selecciona una persona</h2><span class="muted small">Ado-Bot · Chat privado</span></div></div><div id="chatMessages" class="chatbox"><span class="muted small">Tus conversaciones aparecerán aquí.</span></div><form id="chatForm"><div class="field"><label for="chatText">Mensaje</label><input id="chatText" maxlength="2000" placeholder="Escribe un mensaje…" disabled></div><div class="field"><label for="chatPhoto">Adjuntar foto</label><input id="chatPhoto" type="file" accept="image/png,image/jpeg,image/webp" disabled></div><button id="sendChat" type="submit" disabled>Enviar mensaje</button><div id="chatMsg" class="status">Selecciona un usuario para comenzar.</div></form></div></div>
    <div class="card"><div class="topbar" style="margin:0"><h2>Grupos de WhatsApp</h2><button class="secondary" id="refreshGroups">Actualizar</button></div><div id="groupsList" class="list" style="margin-top:12px">Cargando grupos…</div></div>
   </section>
   <section id="canalPage" class="page hidden"><div class="heading"><div class="eyebrow">WhatsApp</div><h1>Canales</h1><p>Canales que la cuenta principal de Ado-Bot ha detectado.</p></div><div class="card"><div class="actions"><button class="secondary" id="refreshChannels">Actualizar</button></div><div id="channelsList" class="list">Cargando canales…</div></div></section>
@@ -126,7 +163,7 @@ async function saveProfile(){try{const file=$("profilePhoto").files[0];if(file)p
 function personNode(p,selected=false){const row=document.createElement("div");row.className="item person"+(selected?" selected":"");const pic=document.createElement("div");pic.className="personpic";if(p.profile?.avatar){const img=document.createElement("img");img.src=p.profile.avatar;img.alt="";pic.append(img)}else pic.textContent=(p.profile?.displayName||p.username).slice(0,1).toUpperCase();const info=document.createElement("div");const name=document.createElement("strong");name.textContent=p.profile?.displayName||p.username;const sub=document.createElement("span");sub.className="muted small";sub.textContent="@"+p.username+(p.profile?.bio?" · "+p.profile.bio:"");info.append(name,sub);row.append(pic,info);row.onclick=()=>selectPerson(p);return row}
 async function loadPeople(){const q=$("peopleSearch").value.trim();const d=await request("/api/people?q="+encodeURIComponent(q));const root=$("peopleList");root.replaceChildren();if(!d.people.length){root.textContent="No se encontraron usuarios.";return}d.people.forEach(p=>root.append(personNode(p,selectedPerson?.id===p.id)))}
 async function loadConversations(){const d=await request("/api/conversations");const root=$("conversationList");root.replaceChildren();if(!d.conversations.length){root.textContent="Todavía no tienes conversaciones.";return}for(const c of d.conversations){const p={id:c.userId,username:c.username,profile:c.profile};const row=personNode(p,selectedPerson?.id===p.id);const sub=document.createElement("div");sub.className="muted small";sub.textContent=c.lastMessage;row.append(sub);root.append(row)}}
-async function selectPerson(p){selectedPerson=p;$("chatTitle").textContent=p.profile?.displayName||p.username;for(const id of ["chatText","chatPhoto","sendChat"])$(id).disabled=false;await loadPeople();await loadMessages();if(chatPoll)clearInterval(chatPoll);chatPoll=setInterval(()=>loadMessages().catch(()=>{}),5000)}
+async function selectPerson(p){selectedPerson=p;document.body.classList.add("chat-open");$("chatPane").classList.remove("hidden");$("chatTitle").textContent=p.profile?.displayName||p.username;for(const id of ["chatText","chatPhoto","sendChat"])$(id).disabled=false;await loadPeople();await loadMessages();if(chatPoll)clearInterval(chatPoll);chatPoll=setInterval(()=>loadMessages().catch(()=>{}),5000)}
 async function loadMessages(){if(!selectedPerson)return;const d=await request("/api/messages/"+selectedPerson.id);const root=$("chatMessages");root.replaceChildren();if(!d.messages.length){root.textContent="Saluda para comenzar la conversación.";return}for(const m of d.messages){const bubble=document.createElement("div");bubble.className="bubble"+(m.from===account.id?" mine":"");if(m.text){const t=document.createElement("div");t.textContent=m.text;bubble.append(t)}if(m.image){const img=document.createElement("img");img.src=m.image;img.alt="Foto compartida";bubble.append(img)}const stamp=document.createElement("div");stamp.className="muted small";stamp.textContent=new Date(m.createdAt).toLocaleString();bubble.append(stamp);root.append(bubble)}root.scrollTop=root.scrollHeight}
 async function sendChatMessage(e){e.preventDefault();if(!selectedPerson)return;const b=$("sendChat");b.disabled=true;try{const file=$("chatPhoto").files[0];const image=file?await readPhoto(file):"";await request("/api/messages/"+selectedPerson.id,{method:"POST",body:JSON.stringify({text:$("chatText").value,image})});$("chatText").value="";$("chatPhoto").value="";message("chatMsg","Mensaje enviado.","ok");await loadMessages();await loadConversations()}catch(e){message("chatMsg",e.message,"error")}finally{b.disabled=false}}
 async function loadChannels(){try{const d=await request("/api/channels");const root=$("channelsList");root.replaceChildren();if(!d.channels.length){root.textContent="Aún no se han detectado canales. Reenvía un mensaje de un canal a la cuenta principal de Ado-Bot.";return}for(const ch of d.channels){const row=document.createElement("div");row.className="item";const info=document.createElement("div");const title=document.createElement("strong");title.textContent=ch.name;const sub=document.createElement("span");sub.className="muted small";sub.textContent=ch.id+" · visto "+(ch.lastSeen?new Date(ch.lastSeen).toLocaleString():"—");info.append(title,sub);row.append(info);root.append(row)}}catch(e){$("channelsList").textContent=e.message}}
@@ -182,7 +219,7 @@ $("pairBtn").onclick=async()=>{try{const phone=$("phone").value.replace(/\D/g,""
 $("refreshBtn").onclick=refreshBots;
 $("saveProfile").onclick=saveProfile;
 $("peopleSearch").addEventListener("input",()=>loadPeople().catch(e=>message("chatMsg",e.message,"error")));
-$("chatForm").addEventListener("submit",sendChatMessage);
+$("chatForm").addEventListener("submit",sendChatMessage);\n$("chatBack").onclick=()=>{document.body.classList.remove("chat-open");$("chatPane").classList.add("hidden");selectedPerson=null;if(chatPoll)clearInterval(chatPoll);chatPoll=null};
 $("refreshChannels").onclick=loadChannels;
 $("refreshGroups").onclick=loadGroups;
 enter();
