@@ -53,3 +53,17 @@ El registro es público desde `/codes`. Cada usuario elige un nombre (3–24 car
 - Los datos se guardan en `data/panel-store.json` en el VPS. La carpeta `data/` está ignorada por Git. Haz copias de seguridad privadas del directorio `data/`.
 
 El panel no muestra ni inventa datos de pago del destinatario. Configura y comunica tus datos oficiales de cobro por separado antes de aceptar recargas. No compartas claves privadas ni números completos de tarjetas en el campo de comprobante.
+
+## Rutas del panel
+
+El servidor del VPS publica la web por rutas independientes dentro del mismo dominio:
+
+- `/`: página pública de Ado-Bot.
+- `/login`: acceso y registro.
+- `/profile`: perfil y estado de la cuenta.
+- `/wallet`: saldos CUP/ADO, recargas e historial.
+- `/staff`: revisión de recargas y gestión de staff (según permisos).
+- `/bots`: administración de sub-bots.
+- `/codes`: ruta antigua; redirige a `/login`.
+
+Estas son rutas del mismo dominio, no subdominios separados. Las páginas protegidas requieren la cookie de sesión firmada y la API vuelve a comprobar los permisos en el servidor.
