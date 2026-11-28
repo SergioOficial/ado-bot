@@ -42,14 +42,14 @@
     <div id="summary" class="muted small">Conecta la API para consultar las sesiones.</div>
     <div id="bots" class="list" style="margin-top:14px"></div>
   </section>
-  <div class="foot">Ado-Bot · Las sesiones permanecen en el VPS. GitHub Pages solo publica esta interfaz.</div>
+  <div class="foot">Ado-Bot · El panel se conecta por HTTPS; las sesiones permanecen en el servidor.</div>
 </main>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
   let timer = null;
   let busy = false;
-  const savedUrl = sessionStorage.getItem("ado-panel-url") || "";
+  const savedUrl = sessionStorage.getItem("ado-panel-url") || window.location.origin;
   $("apiUrl").value = savedUrl;
   $("apiToken").value = sessionStorage.getItem("ado-panel-token") || "";
   const apiBase = () => $("apiUrl").value.trim().replace(/\/+$/, "");
