@@ -521,7 +521,7 @@ export async function arrancar() {
   };
 
   // La API del panel se inicia una sola vez y queda detrás del proxy HTTPS del VPS.
-  iniciarPanelApi();
+  iniciarPanelApi().catch((err) => console.error("❌ No se pudo iniciar el panel web:", err?.message || err));
 
   return sock;
 }
