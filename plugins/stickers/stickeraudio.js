@@ -1547,7 +1547,7 @@ export default {
     const { m, sock, from, args, texto, PREFIX, comando, enviartexto, sender } = ctx;
     const quoteInfo = m?.message?.extendedTextMessage?.contextInfo;
     const quotedMessage = quoteInfo?.quotedMessage || null;
-    const quoted = quotedMessage ? {
+    const quotedNode = quotedMessage ? {
       key: {
         remoteJid: from,
         id: quoteInfo.stanzaId,
@@ -1561,7 +1561,7 @@ export default {
       ...m,
       chat: from,
       sender: sender || m?.key?.participant || m?.key?.remoteJid,
-      quoted,
+      quoted: quotedNode,
       reply: (value) => enviartexto(value),
     };
     const prefix = PREFIX || '#';
