@@ -1543,10 +1543,30 @@ export default {
   category: 'stickers',
   description: 'Crea un sticker estático o animado con sonido.',
 
-  run: async ({ msg, sock, args, text, usedPrefix, command }) => {
-    const prefix = usedPrefix || '#';
-    const cmd = command || 'audiosticker';
-    const rawText = String(text || (Array.isArray(args) ? args.join(' ') : '')).trim();
+  execute: async (ctx) => {
+    const { m, sock, from, args, texto, PREFIX, comando, enviartexto, sender } = ctx;
+    const quoteInfo = m?.message?.extendedTextMessage?.contextInfo;
+    const quotedMessage = quoteInfo?.quotedMessage || null;
+    const quoted = quotedMessage ? {
+      key: {
+        remoteJid: from,
+        id: quoteInfo.stanzaId,
+        participant: quoteInfo.participant || sender,
+      },
+      message: quotedMessage,
+      chat: from,
+      sender: quoteInfo.participant || sender,
+    } : null;
+    const msg = {
+      ...m,
+      chat: from,
+      sender: sender || m?.key?.participant || m?.key?.remoteJid,
+      quoted,
+      reply: (value) => enviartexto(value),
+    };
+    const prefix = PREFIX || '#';
+    const cmd = comando || 'audiosticker';
+    const rawText = String(texto || (Array.isArray(args) ? args.join(' ') : '')).trim();
     const flagWords = rawText.split(/\s+/).filter(Boolean);
     const look = { shape: null, effects: [], fit: 'cover' };
     const restWords = [];
