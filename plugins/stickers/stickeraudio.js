@@ -197,12 +197,28 @@ let baileysCache = null;
 
 async function getBaileys() {
   if (baileysCache) return baileysCache;
-  const mod = await import('@ado/baileys');
-  const target = mod?.proto ? mod : mod?.default?.proto ? mod.default : mod;
-  if (!target?.prepareWAMessageMedia || !target?.proto || typeof target.patchAudioStickerProto !== 'function') {
-    throw new Error('@ado/baileys no expone las utilidades necesarias para Audio Sticker.');
+  const [runtime, adoModule] = await Promise.all([
+    import('../../lib/baileys.js'),
+    import('@ado/baileys'),
+  ]);
+  const ado = adoModule?.default && typeof adoModule.default === 'object'
+    ? adoModule.default
+    : adoModule;
+  if (
+    !runtime?.proto ||
+    !runtime?.prepareWAMessageMedia ||
+    typeof ado?.patchAudioStickerProto !== 'function' ||
+    typeof ado?.sendAudioStickerMessage !== 'function'
+  ) {
+    throw new Error('Ado-Bot o @ado/baileys no exponen las utilidades necesarias para Audio Sticker.');
   }
-  baileysCache = target;
+  // El socket y sus funciones multimedia salen del mismo motor Baileys que usa
+  // el bot. Ado-Baileys aporta el protocolo Audio Sticker, sin mezclar v6/v7.
+  baileysCache = {
+    ...runtime,
+    patchAudioStickerProto: ado.patchAudioStickerProto,
+    sendAudioStickerMessage: ado.sendAudioStickerMessage,
+  };
   return baileysCache;
 }
 
@@ -1418,6 +1434,7 @@ export async function forwardAudioSticker(sock, jid, stickerBuffer, isAnimated, 
   await b.sendAudioStickerMessage(sock, jid, stickerBuffer, audioMessage, {
     isAnimated,
     messageSecret: !isChannel,
+    baileys: b,
   });
 }
 
@@ -1426,6 +1443,7 @@ async function sendCombinedAudioSticker(sock, chat, stickerBuffer, isAnimated, a
   await b.sendAudioStickerMessage(sock, chat, stickerBuffer, audioMsg, {
     isAnimated,
     quotedMessage: quotedMsg,
+    baileys: b,
   });
   await saveAudioSticker(stickerBuffer, audioMsg);
 }
