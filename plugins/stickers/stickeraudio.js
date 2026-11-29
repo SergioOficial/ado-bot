@@ -1539,7 +1539,7 @@ async function consumeSessionWithAudio(msg, sock, send, react, session, audioNod
 }
 
 export default {
-  command: ['audiosticker', 'asticker', 'stickeraudio', 'saudio', 'ss'],
+  command: ['audiosticker', 'asticker', 'ss'],
   category: 'stickers',
   description: 'Crea un sticker estático o animado con sonido.',
 
