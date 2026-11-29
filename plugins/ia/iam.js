@@ -1,19 +1,8 @@
-/**
- * riokuroxi — https://github.com/riokuroxi-svg
- * Copyright (C) 2026 riokuroxi-svg
- * SPDX-License-Identifier: AGPL-3.0-only
- */
-import { SunoAPI } from "sunoapi-sdk";
 import { pedirSeguro } from "../../lib/red-segura.js";
+import { generarMusica } from "../../lib/iamusica.js";
 
-// riokuroxi-svg: la clave se configura únicamente en el entorno.
-
-let sunoClient = null;
-function getSuno() {
-  if (!sunoClient) {
-    sunoClient = new SunoAPI({ apiKey: process.env.SUNO_API_KEY });
-  }
-  return sunoClient;
+function nombreSeguro(value) {
+  return String(value || "Ado-Song").replace(/[\\/:*?"<>|\r\n]+/g, "-").slice(0, 80) || "Ado-Song";
 }
 
 export default {
@@ -21,81 +10,45 @@ export default {
   category: "ia",
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, BOT_NAME, config } = ctx;
-
-    // Detección del prompt (mismo patrón que ia.js)
     let prompt = (Array.isArray(args) ? args.join(" ") : "").trim();
-    if (!prompt) prompt = (m.quoted?.text || "").trim();
+    if (!prompt) prompt = String(m.quoted?.text || "").trim();
     if (!prompt) {
       return enviartexto(
-        `✧ *${BOT_NAME}* ✧\n\nEscribe una descripción para la canción.\n` +
-        `> Ejemplo: *${config.prefix[0]}iam* una balada pop sobre el atardecer en la playa`
+        `✧ *${BOT_NAME}* ✧\n\nEscribe una descripción para tu canción.\n` +
+        `> Ejemplo: *${config.prefix[0]}iamusica* una bachata romántica sobre La Habana al atardecer`
       );
     }
 
-    if (!process.env.SUNO_API_KEY) {
-      return enviartexto("⚠️ El administrador debe configurar SUNO_API_KEY en el entorno del servidor.");
-    }
-
     await sock.sendMessage(from, { react: { text: "🎵", key: m.key } });
-
     const waitMsg = await sock.sendMessage(
       from,
-      { text: `❀ *Generando tu canción con Suno...* 🎶\n> _${prompt}_` },
+      { text: `❀ *Creando tu canción con Ado Música...* 🎶\n> _${prompt.slice(0, 500)}_` },
       { quoted: m }
     );
 
     try {
-      const suno = getSuno();
-
-      const { taskId } = await suno.music.generate({
-        prompt: prompt,
-        customMode: false,
-        instrumental: false,
-        model: SunoAPI.Model.V6,
-      });
-
-      const record = await suno.waitForMusic(taskId);
-      const track = record.response.sunoData[0];
-
-      if (!track?.audioUrl) {
-        throw new Error("Suno no devolvió un enlace de audio válido.");
-      }
-
-      // riokuroxi-svg: límite de tamaño y plazo antes de cargar el audio.
-      const audioRes = await pedirSeguro(track.audioUrl, { max: 15 * 1024 * 1024, plazo: 30000 });
-      if (audioRes.estado !== 200) throw new Error(`El audio respondió HTTP ${audioRes.estado}.`);
-      const audioBuffer = audioRes.buffer;
-
-      await sock.sendMessage(
-        from,
-        {
-          audio: audioBuffer,
-          mimetype: "audio/mp4",
-          fileName: `${track.title || "suno_track"}.mp3`,
-          caption: `✨ *${track.title || "Canción generada"}*\n> 🎤 ${prompt}`,
-        },
-        { quoted: m }
-      );
-
+      const track = await generarMusica(prompt);
+      const audioRes = await pedirSeguro(track.audioUrl, { max: 15 * 1024 * 1024, plazo: 45_000 });
+      if (audioRes.estado !== 200) throw new Error(`No se pudo descargar el audio (HTTP ${audioRes.estado}).`);
       await sock.sendMessage(from, {
-        text: `✅ *¡Canción lista!* 🎶\n> _${track.title || "Sin título"}_`,
+        audio: audioRes.buffer,
+        mimetype: "audio/mpeg",
+        fileName: `${nombreSeguro(track.title)}.mp3`,
+        caption: `✨ *${track.title}*\n> 🎤 ${prompt.slice(0, 700)}`,
+      }, { quoted: m });
+      await sock.sendMessage(from, {
+        text: `✅ *¡Canción lista!* 🎶\n> _${track.title}_`,
         edit: waitMsg.key,
       });
-
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
-    } catch (e) {
-      console.error("Error en #iam:", e.message);
+    } catch (error) {
+      console.error("Error en iamusica:", error?.stack || error);
       await sock.sendMessage(from, { react: { text: "❌", key: m.key } });
-
-      let errorMsg = e.message;
-      if (e.message.includes("credits") || e.message.includes("quota")) {
-        errorMsg = "Se agotaron los créditos gratuitos de Suno por hoy. Intenta mañana.";
-      } else if (e.message.includes("timeout")) {
-        errorMsg = "La generación tardó demasiado. Intenta con un prompt más corto.";
-      }
-
+      let detail = String(error?.message || "Error desconocido");
+      if (/credits|quota|429/i.test(detail)) detail = "Suno no tiene créditos disponibles o alcanzó el límite temporal.";
+      else if (/timeout|timed out/i.test(detail)) detail = "La generación tardó demasiado. Prueba otra vez con una descripción más corta.";
       await sock.sendMessage(from, {
-        text: `⚠️ No se pudo crear la canción.\n_${errorMsg}_`,
+        text: `⚠️ No se pudo crear la canción.\n_${detail.slice(0, 300)}_`,
         edit: waitMsg.key,
       }).catch(() => {});
     }
