@@ -6,10 +6,8 @@ import { existsSync, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import axios from 'axios';
-import fetch from 'node-fetch';
 import path from 'node:path';
 import os from 'node:os';
-import db from '../../lib/system/database.js';
 
 const execFileAsync = promisify(execFile);
 const MAX_WEBP_SECONDS = 45;
@@ -558,11 +556,8 @@ async function fetchLinkVideo(url, dest, precheck, probe) {
 }
 
 async function resolvePackAuthor(msg, cleanText) {
-  let user = {};
-  try {
-    user = (await db.getUser(msg.sender)) || {};
-  } catch {}
-  const userName = user.name || '';
+  const user = global.db?.data?.users?.[msg.sender] || global.db?.users?.[msg.sender] || {};
+  const userName = user.name || msg.pushName || '';
   const meta1 = user.metadatos ? String(user.metadatos).trim() : '';
   const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
   const texto1 = meta1 || '🔮 ✧･ﾟ: *𝑾𝒊𝒛 𝐁𝐨𝐭*:･ﾟ✧ 🔮';
