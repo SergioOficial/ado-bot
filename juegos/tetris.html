@@ -369,6 +369,7 @@ function spawnNext() {
 
 function endGame() {
   gameOver = true;
+  window.AdoGames?.submit('tetris', score);
   showOverlay('¡Game Over! 💀', `Puntos: ${score} · Líneas: ${lines}`, 'Jugar de nuevo');
 }
 
@@ -570,5 +571,6 @@ document.getElementById('ovBtn').addEventListener('click', () => {
 reset();
 requestAnimationFrame(loop);
 </script>
+<script src="/game-bridge.js"></script>
 </body>
 </html>

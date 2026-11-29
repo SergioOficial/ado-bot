@@ -515,6 +515,7 @@ function terminarPartida(ganador, msg) {
     titulo = '¡Empate! 🤝';
     texto = `Ambos: ${t1}`;
   }
+  if (mode === 'cpu' && t1 > t2) window.AdoGames?.submit('generala', t1);
   document.getElementById('ovTitulo').textContent = titulo;
   document.getElementById('ovTexto').textContent = texto;
   document.getElementById('overlay').classList.add('on');
@@ -555,5 +556,6 @@ function nuevaPartida() {
 
 nuevaPartida();
 </script>
+<script src="/game-bridge.js"></script>
 </body>
 </html>
