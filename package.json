@@ -23,7 +23,8 @@
     "wa-sticker-formatter": "^5.0.0",
     "ws": "^8.22.2",
     "yt-search": "^2.13.1",
-    "node-webpmux": "^3.2.1"
+    "node-webpmux": "^3.2.1",
+    "@ffmpeg-installer/ffmpeg": "^1.1.0"
   },
   "overrides": {
     "sharp": "^0.35.5",
