@@ -36,8 +36,8 @@ main{min-width:0;padding:25px clamp(16px,4vw,48px) 48px}.top{display:flex;justif
 <header class="top"><div class="crumb">Ado-Bot / Zona arcade / <span id="crumb">Inicio</span></div><div class="user"><div class="avatar" id="avatar">A</div><span id="username">Jugador</span></div></header>
 <section class="hero"><div class="eyebrow">Ado games · temporada abierta</div><h1>Tu próxima partida empieza aquí</h1><p>Elige un juego, rompe tu récord y conquista su clasificación. Cada juego tiene su propio ranking.</p><div class="orb">✧</div></section>
 <div class="stats">
-<div class="stat"><small>Juegos disponibles</small><b id="gameCount">3</b></div>
-<div class="stat"><small>Rankings independientes</small><b>03</b></div>
+<div class="stat"><small>Juegos disponibles</small><b id="gameCount">7</b></div>
+<div class="stat"><small>Rankings independientes</small><b>07</b></div>
 <div class="stat"><small>Tu posición</small><b id="myPosition">—</b></div>
 </div>
 <div class="sectionhead"><div><h2 id="sectionTitle">Selecciona tu juego</h2><p id="sectionSub">Cada clasificación pertenece únicamente a ese juego.</p></div></div>
@@ -45,6 +45,10 @@ main{min-width:0;padding:25px clamp(16px,4vw,48px) 48px}.top{display:flex;justif
 <button class="game" data-game="tetris"><div class="emoji">🧱</div><h3>Tetris</h3><p>Completa líneas y consigue la máxima puntuación.</p><span class="tag">Mayor puntuación</span></button>
 <button class="game" data-game="snake"><div class="emoji">🐍</div><h3>Snake</h3><p>Come, crece y evita chocar contigo mismo.</p><span class="tag">Mayor puntuación</span></button>
 <button class="game" data-game="memoria"><div class="emoji">🧠</div><h3>Memoria</h3><p>Encuentra todos los pares en el menor tiempo.</p><span class="tag">Menor tiempo</span></button>
+<button class="game" data-game="papel"><div class="emoji">✊</div><h3>Piedra, papel o tijera</h3><p>Gana partidas contra la CPU y suma victorias.</p><span class="tag">Más victorias</span></button>
+<button class="game" data-game="generala"><div class="emoji">🎲</div><h3>Generala</h3><p>Consigue la mayor puntuación contra la CPU.</p><span class="tag">Mayor puntuación</span></button>
+<button class="game" data-game="cerito"><div class="emoji">⭕</div><h3>Cerito</h3><p>Supera a la CPU y acumula victorias.</p><span class="tag">Más victorias</span></button>
+<button class="game" data-game="ajedrez2"><div class="emoji">♟️</div><h3>Ajedrez</h3><p>Derrota a la inteligencia artificial.</p><span class="tag">Más victorias</span></button>
 </div>
 <div class="content">
 <section class="card playbox"><div class="playhead"><div><h2 id="playTitle">Zona de juego</h2><small id="playSub">Selecciona un minijuego para comenzar</small></div><button class="back" id="closeGame" hidden>Ocultar</button></div><div id="playArea" class="empty"><div><div style="font-size:40px">🎮</div><b>¡A jugar!</b>Escoge una tarjeta de arriba para abrir el juego aquí.</div></div></section>
@@ -56,7 +60,7 @@ main{min-width:0;padding:25px clamp(16px,4vw,48px) 48px}.top{display:flex;justif
 <script>
 (()=> {
 const $=id=>document.getElementById(id);
-const games={tetris:{name:"Tetris",icon:"🧱",url:"/juegos/tetris.html",unit:"puntos"},snake:{name:"Snake",icon:"🐍",url:"/juegos/snake.html",unit:"puntos"},memoria:{name:"Memoria",icon:"🧠",url:"/juegos/memoria.html",unit:"segundos"}};
+const games={tetris:{name:"Tetris",icon:"🧱",url:"/juegos/tetris.html",unit:"puntos"},snake:{name:"Snake",icon:"🐍",url:"/juegos/snake.html",unit:"puntos"},memoria:{name:"Memoria",icon:"🧠",url:"/juegos/memoria.html",unit:"segundos"},papel:{name:"Piedra, papel o tijera",icon:"✊",url:"/juegos/papel.html",unit:"victorias"},generala:{name:"Generala",icon:"🎲",url:"/juegos/generala.html",unit:"puntos"},cerito:{name:"Cerito",icon:"⭕",url:"/juegos/Cerito.html",unit:"victorias"},ajedrez2:{name:"Ajedrez",icon:"♟️",url:"/juegos/ajedrez2.html",unit:"victorias"}};
 let account=null,current="";
 async function api(url,options={}){const r=await fetch(url,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Error "+r.status);return d}
 function say(t){$("status").textContent=t}
