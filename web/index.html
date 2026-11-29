@@ -104,6 +104,7 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
    <a href="/bots" data-route="/bots"><span class="ico">⌘</span> Mis sub-bots</a>
    <a href="/chats"><span class="ico">✉</span> Chats</a>
    <a href="/minijuegos" target="_blank" rel="noopener"><span class="ico">🎮</span> Minijuegos</a>
+   <a href="/musica" data-route="/musica"><span class="ico">♫</span> Crear música</a>
    <a href="/canal" data-route="/canal"><span class="ico">✧</span> Comunidad</a>
   </nav></div>
   <div class="sidebottom"><div class="eyebrow">Ado-Bot community</div><strong>Tu cuenta, tu espacio.</strong><p>Administra tus saldos y sesiones desde un solo lugar.</p></div>
@@ -128,6 +129,22 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
    <div class="card"><h2>Solicitudes pendientes</h2><div id="staffTopups" class="list muted small">Cargando…</div></div>
    <div class="card hidden" id="ownerStaffCard"><h2>Gestionar miembros del staff</h2><div class="grid"><div class="field"><label for="staffUsername">Usuario registrado</label><input id="staffUsername" placeholder="Nombre exacto de usuario"></div><div class="field"><label for="staffEnabled">Acción</label><select id="staffEnabled"><option value="true">Promover a staff Premium</option><option value="false">Quitar staff</option></select></div></div><div class="actions"><button id="staffSave">Guardar permisos</button></div><div id="staffMsg" class="status">Solo el propietario puede gestionar el staff.</div></div>
   </section>
+  <section id="musicPage" class="page hidden">
+   <div class="heading"><div class="eyebrow">Inteligencia artificial · Suno V6</div><h1>Crear música</h1><p>Describe tu idea y Ado generará una canción original. La generación puede tardar unos minutos.</p></div>
+   <div class="card">
+    <form id="musicForm">
+     <div class="field"><label for="musicPrompt">¿Qué canción quieres crear?</label><textarea id="musicPrompt" rows="5" maxlength="3000" required placeholder="Ejemplo: Una bachata moderna y romántica sobre dos personas que se reencuentran en La Habana, con guitarra suave y un estribillo pegadizo." style="width:100%;resize:vertical;border:1px solid #345746;border-radius:12px;background:#091711;color:white;padding:14px;font:inherit"></textarea></div>
+     <div class="grid">
+      <div class="field"><label for="musicStyle">Estilo musical (opcional)</label><input id="musicStyle" maxlength="1000" placeholder="Pop latino, bachata, reguetón, salsa…"></div>
+      <div class="field"><label for="musicInstrumental">Tipo de canción</label><select id="musicInstrumental"><option value="false">Con voz y letra</option><option value="true">Solo instrumental</option></select></div>
+     </div>
+     <div class="note">Usa una descripción propia. No incluyas nombres de artistas como sustituto de un estilo musical. Solo se permite una generación cada 90 segundos por cuenta.</div>
+     <div class="actions"><button id="musicGenerate" type="submit">♫ Generar canción</button></div>
+     <div id="musicMsg" class="status">Tu canción aparecerá aquí cuando termine la generación.</div>
+    </form>
+   </div>
+   <div id="musicResult" class="card hidden"><h2 id="musicTitle">Tu canción</h2><audio id="musicAudio" controls preload="none" style="width:100%;margin:8px 0"></audio><div class="actions"><a id="musicDownload" class="btn" target="_blank" rel="noopener noreferrer">Abrir / descargar audio ↗</a></div></div>
+  </section>
   <section id="canalPage" class="page hidden">
    <div class="heading"><div class="eyebrow">Comunidad Ado-Bot</div><h1>Comunidad oficial</h1><p>Únete únicamente a los espacios oficiales publicados en nuestro README.</p></div>
    <div class="official-grid">
@@ -149,7 +166,7 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
 (()=> {
 const $=id=>document.getElementById(id);
 const path=location.pathname.replace(/\/$/,"")||"/login";
-const routes={"/profile":["profilePage","Perfil"],"/wallet":["walletPage","Billetera"],"/staff":["staffPage","Centro staff"],"/bots":["botsPage","Sub-bots"],"/canal":["canalPage","Comunidad"]};
+const routes={"/profile":["profilePage","Perfil"],"/wallet":["walletPage","Billetera"],"/staff":["staffPage","Centro staff"],"/bots":["botsPage","Sub-bots"],"/canal":["canalPage","Comunidad"],"/musica":["musicPage","Crear música"]};
 let account=null,timer=null,busy=false,profileAvatarData="";
 const money=(n,unit)=>Number(n||0).toLocaleString("es")+" "+unit;
 function message(id,text,kind=""){const el=$(id);if(!el)return;el.className="status "+kind;el.textContent=text}
@@ -230,6 +247,17 @@ $("staffSave").onclick=async()=>{try{const d=await request("/api/staff",{method:
 $("pairBtn").onclick=async()=>{try{const phone=$("phone").value.replace(/\D/g,"");if(phone.length<8||phone.length>15)throw new Error("Introduce un número internacional válido.");message("pairResult","Solicitando código a WhatsApp…");const d=await request("/api/subbots/pair",{method:"POST",body:JSON.stringify({phone})});if(d.status==="connected"){message("pairResult","Este sub-bot ya está conectado.","ok");await refreshBots()}else pollPair(phone)}catch(err){message("pairResult",err.message,"error")}};
 $("refreshBtn").onclick=refreshBots;
 $("saveProfile").onclick=saveProfile;
+$("musicForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const button=$("musicGenerate");button.disabled=true;button.textContent="Generando…";
+ $("musicResult").classList.add("hidden");$("musicAudio").removeAttribute("src");message("musicMsg","Ado está creando tu canción con Suno V6. No cierres esta página…");
+ try{
+  const d=await request("/api/music/generate",{method:"POST",body:JSON.stringify({prompt:$("musicPrompt").value.trim(),style:$("musicStyle").value.trim(),instrumental:$("musicInstrumental").value==="true"})});
+  $("musicTitle").textContent=d.track.title||"Canción generada";$("musicAudio").src=d.track.audioUrl;$("musicDownload").href=d.track.audioUrl;$("musicResult").classList.remove("hidden");
+  message("musicMsg","¡Tu canción está lista! Puedes escucharla o abrir el audio.","ok");
+ }catch(err){message("musicMsg",err.message,"error")}
+ finally{button.disabled=false;button.textContent="♫ Generar canción"}
+});
 enter();
 })();
 </script>
