@@ -71,7 +71,21 @@ export default {
     try {
       let results = [];
 
-      // 1. API Principal (Natsu)
+      // 1. API de CrizZapp (Pinterest)
+      try {
+        const crizz = await axios.get("https://tester-web.onrender.com/api/pinterest", {
+          params: { query, limit: MAX_IMAGES },
+          timeout: 12_000
+        });
+        const items = Array.isArray(crizz.data?.results) ? crizz.data.results : [];
+        results = items
+          .filter((item) => item?.tipo === "imagen" && item?.descarga)
+          .map((item) => ({ image: item.descarga, title: item.titulo || "" }));
+      } catch (err) {
+        console.log("CrizZapp Pinterest falló; se probará Natsu...");
+      }
+
+      // 2. API Principal (Natsu)
       try {
         const natsuUrl = `https://natsu-api.darkcore.xyz/api/pinterest?q=${encodeURIComponent(query)}`;
         const res = await axios.get(natsuUrl, { timeout: 10000 });
@@ -80,7 +94,7 @@ export default {
         console.log("Natsu falló, usando Siputzx...");
       }
 
-      // 2. API de Respaldo (Siputzx)
+      // 3. API de Respaldo (Siputzx)
       if (!results || results.length === 0) {
         try {
           const siputzxUrl = `https://api.siputzx.my.id/api/s/pinterest?query=${encodeURIComponent(query)}&type=image`;
