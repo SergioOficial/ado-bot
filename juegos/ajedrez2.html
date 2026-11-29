@@ -547,6 +547,7 @@ var estado = inicial();
 var historial = [];
 var nivelActual = 0;
 var colorJugador = 'w';
+var victoriasAjedrez = 0;
 var tableroGirado = false;
 var sel = -1;
 var movsLegales = [];
@@ -842,7 +843,7 @@ modalT.textContent = 'Tablas';
 modalT.className = 'modal-t tablas';
 modalX.textContent = 'Rey ahogado. No hay movimientos legales.';
 }
-if (modalT.textContent === '¡Ganaste!') window.AdoGames?.submit('ajedrez2', 1);
+if (modalT.textContent === '¡Ganaste!') { victoriasAjedrez++; window.AdoGames?.submit('ajedrez2', victoriasAjedrez); }
 modal.hidden = false;
 }
 }
