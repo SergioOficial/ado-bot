@@ -7,14 +7,14 @@ function limpiar(texto = "") {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&amp;/g, "&")
-    .replace(/\\s+/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
 }
 
 async function consultar(url) {
   const respuesta = await fetch(url, {
     headers: {
-      "accept": "application/json",
+      accept: "application/json",
       "user-agent": "Ado-Bot/1.0 (diccionario; https://github.com/SergioOficial/ado-bot)"
     },
     signal: AbortSignal.timeout(12000)
@@ -28,10 +28,10 @@ async function consultar(url) {
 
 function extraerEtimologia(extracto = "") {
   const coincidencia = extracto.match(
-    /={2,4}\\s*(?:Etimología|Etimologia)\\s*={2,4}([\\s\\S]*?)(?=\\n={2,4}[^=]|$)/i
+    /={2,4}\s*(?:Etimología|Etimologia)\s*={2,4}([\s\S]*?)(?=\n={2,4}[^=]|$)/i
   );
   if (!coincidencia) return "";
-  return limpiar(coincidencia[1].replace(/\\[\\[(?:[^|\\]]*\\|)?([^\\]]+)\\]\\]/g, "$1"))
+  return limpiar(coincidencia[1].replace(/\[\[(?:[^|\]]*\|)?([^\]]+)\]\]/g, "$1"))
     .slice(0, 420);
 }
 
@@ -39,15 +39,15 @@ export default {
   command: ["diccionario", "significado", "definir"],
   execute: async (ctx) => {
     const { sock, from, m, args = [], PREFIX = "." } = ctx;
-    const palabra = args.join(" ").trim().replace(/\\s+/g, " ");
+    const palabra = args.join(" ").trim().replace(/\s+/g, " ");
 
     if (!palabra) {
       return sock.sendMessage(from, {
-        text: `📚 *DICCIONARIO ADO*\\n\\nEscribe una palabra después del comando.\\n\\n✧ Ejemplo: *${PREFIX}diccionario serendipia*\\n✧ También: *${PREFIX}significado palabra*`
+        text: `📚 *DICCIONARIO ADO*\n\nEscribe una palabra después del comando.\n\n✧ Ejemplo: *${PREFIX}diccionario serendipia*\n✧ También: *${PREFIX}significado palabra*`
       }, { quoted: m });
     }
 
-    if (palabra.length > 70 || /[\\r\\n]/.test(palabra)) {
+    if (palabra.length > 70 || /[\r\n]/.test(palabra)) {
       return sock.sendMessage(from, { text: "⚠️ Escribe una palabra o expresión de hasta 70 caracteres." }, { quoted: m });
     }
 
@@ -63,9 +63,6 @@ export default {
       const paginas = pagina?.query?.pages || [];
       const extracto = paginas[0]?.extract || "";
       const etimologia = extraerEtimologia(extracto);
-
-      // Prioriza el apartado en español; si no existe, muestra la entrada
-      // disponible y deja claro el idioma en que está documentada.
       const grupos = definiciones
         ? Object.entries(definiciones).flatMap(([codigo, entradas]) =>
             (Array.isArray(entradas) ? entradas : []).map((entrada) => ({ ...entrada, codigo }))
@@ -75,15 +72,15 @@ export default {
 
       if (!elegido?.definitions?.length && !etimologia) {
         return sock.sendMessage(from, {
-          text: `🔎 No encontré una entrada fiable para *${palabra}*.\\n\\nPrueba con otra escritura o una forma más sencilla.`
+          text: `🔎 No encontré una entrada fiable para *${palabra}*.\n\nPrueba con otra escritura o una forma más sencilla.`
         }, { quoted: m });
       }
 
-      const idioma = elegido?.language || (grupos[0]?.language) || "No especificado";
+      const idioma = elegido?.language || "No especificado";
       const categoria = elegido?.partOfSpeech || "No especificada";
       const sentidos = (elegido?.definitions || []).slice(0, 3);
       const lineas = [
-        `📚 *DICCIONARIO ADO*`,
+        "📚 *DICCIONARIO ADO*",
         `🔤 *Palabra:* ${palabra}`,
         `🌎 *Idioma de la entrada:* ${idioma}`,
         `🧩 *Categoría:* ${categoria}`,
@@ -104,16 +101,11 @@ export default {
         typeof x === "string" ? limpiar(x) : limpiar(x?.text || x?.example || "")
       ).find(Boolean);
 
-      if (etimologia) {
-        lineas.push("", `🧬 *Origen / etimología:* ${etimologia}`);
-      } else {
-        lineas.push("", "🧬 *Origen / etimología:* No aparece documentado en esta entrada.");
-      }
-
+      lineas.push("", `🧬 *Origen / etimología:* ${etimologia || "No aparece documentado en esta entrada."}`);
       lineas.push("", `💬 *Ejemplo:* ${ejemplo || `«Hoy aprendí qué significa la palabra ${termino}».`}`);
       lineas.push("", "_Fuente: Wikcionario (Wikimedia). La información puede variar según el idioma y la acepción._");
 
-      return sock.sendMessage(from, { text: lineas.join("\\n") }, { quoted: m });
+      return sock.sendMessage(from, { text: lineas.join("\n") }, { quoted: m });
     } catch (error) {
       console.error("[diccionario] Error consultando Wikcionario:", error?.message || error);
       return sock.sendMessage(from, {
