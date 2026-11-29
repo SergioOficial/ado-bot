@@ -2,7 +2,7 @@ import { pedirSeguro } from "../../lib/red-segura.js";
 import { generarMusica } from "../../lib/iamusica.js";
 
 function nombreSeguro(value) {
-  return String(value || "Ado-Song").replace(/[\\/:*?"<>|\r\n]+/g, "-").slice(0, 80) || "Ado-Song";
+  return String(value || "Ado-Song").replace(/[\\/:*?"<>|\\r\\n]+/g, "-").slice(0, 80) || "Ado-Song";
 }
 
 export default {
@@ -14,7 +14,7 @@ export default {
     if (!prompt) prompt = String(m.quoted?.text || "").trim();
     if (!prompt) {
       return enviartexto(
-        `✧ *${BOT_NAME}* ✧\n\nEscribe una descripción para tu canción.\n` +
+        `✧ *${BOT_NAME}* ✧\\n\\nEscribe una descripción para tu canción.\\n` +
         `> Ejemplo: *${config.prefix[0]}iamusica* una bachata romántica sobre La Habana al atardecer`
       );
     }
@@ -22,7 +22,7 @@ export default {
     await sock.sendMessage(from, { react: { text: "🎵", key: m.key } });
     const waitMsg = await sock.sendMessage(
       from,
-      { text: `❀ *Creando tu canción con Ado Música...* 🎶\n> _${prompt.slice(0, 500)}_` },
+      { text: `❀ *Creando tu canción con Ado Música...* 🎶\\n> _${prompt.slice(0, 500)}_` },
       { quoted: m }
     );
 
@@ -34,21 +34,35 @@ export default {
         audio: audioRes.buffer,
         mimetype: "audio/mpeg",
         fileName: `${nombreSeguro(track.title)}.mp3`,
-        caption: `✨ *${track.title}*\n> 🎤 ${prompt.slice(0, 700)}`,
+        caption: `✨ *${track.title}*\\n> 🎤 ${prompt.slice(0, 700)}`,
       }, { quoted: m });
       await sock.sendMessage(from, {
-        text: `✅ *¡Canción lista!* 🎶\n> _${track.title}_`,
+        text: `✅ *¡Canción lista!* 🎶\\n> _${track.title}_`,
         edit: waitMsg.key,
       });
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
     } catch (error) {
       console.error("Error en iamusica:", error?.stack || error);
       await sock.sendMessage(from, { react: { text: "❌", key: m.key } });
-      let detail = String(error?.message || "Error desconocido");
-      if (/credits|quota|429/i.test(detail)) detail = "Suno no tiene créditos disponibles o alcanzó el límite temporal.";
-      else if (/timeout|timed out/i.test(detail)) detail = "La generación tardó demasiado. Prueba otra vez con una descripción más corta.";
+      const detail = String(error?.message || "Error desconocido");
+      let response;
+      if (/credits|quota|429/i.test(detail)) {
+        response =
+          "⚠️ *Suno se quedó sin créditos.*\\n\\n" +
+          "Puedes generar esta canción gratis mientras tanto en ACE Music:\\n" +
+          "https://acemusic.ai/ace-step/\\n\\n" +
+          "1. Inicia sesión y termina la bienvenida.\\n" +
+          "2. En Create, selecciona *ACE-Step v1.5 XL*.\\n" +
+          "3. En Custom, pega tu letra y escribe el estilo musical.\\n" +
+          "4. Genera y descarga el MP3 gratis.\\n\\n" +
+          "_Esta alternativa se abre en la web; todavía no tiene una API pública disponible para conectarla automáticamente a Ado-Bot._";
+      } else {
+        let message = detail;
+        if (/timeout|timed out/i.test(message)) message = "La generación tardó demasiado. Prueba otra vez con una descripción más corta.";
+        response = `⚠️ No se pudo crear la canción.\\n_${message.slice(0, 300)}_`;
+      }
       await sock.sendMessage(from, {
-        text: `⚠️ No se pudo crear la canción.\n_${detail.slice(0, 300)}_`,
+        text: response,
         edit: waitMsg.key,
       }).catch(() => {});
     }
