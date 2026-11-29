@@ -47,7 +47,7 @@ const emojis = ['🐶','🐱','🦊','🐼','🦁','🐸','🐵','🦄'];
 let mazo = [...emojis, ...emojis];
 let primeraCarta = null, segundaCarta = null;
 let bloqueo = false, paresEncontrados = 0;
-const inicioPartida = Date.now();
+let inicioPartida = Date.now();
 
 // Mezclar cartas
 mazo.sort(() => Math.random() - 0.5);
@@ -115,6 +115,7 @@ function resetearTablero() {
 }
 
 function reiniciar() {
+  inicioPartida = Date.now();
   modal.classList.remove('on');
   paresEncontrados = 0;
   contador.textContent = '0 / 8 Pares';
