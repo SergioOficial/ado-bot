@@ -6,10 +6,8 @@ import { existsSync, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { Readable } from 'node:stream';
 import axios from 'axios';
-import fetch from 'node-fetch';
 import path from 'node:path';
 import os from 'node:os';
-import db from '../../lib/system/database.js';
 
 const execFileAsync = promisify(execFile);
 const MAX_WEBP_SECONDS = 45;
@@ -197,17 +195,29 @@ let baileysCache = null;
 
 async function getBaileys() {
   if (baileysCache) return baileysCache;
-  for (const pkg of ['@whiskeysockets/baileys', 'baileys', '@rexxhayanasi/elaina-baileys']) {
-    try {
-      const mod = await import(pkg);
-      const target = mod?.proto ? mod : mod?.default?.proto ? mod.default : mod;
-      if (target?.prepareWAMessageMedia && target?.proto) {
-        baileysCache = target;
-        return baileysCache;
-      }
-    } catch {}
+  const [runtime, adoModule] = await Promise.all([
+    import('../../lib/baileys.js'),
+    import('@ado/baileys'),
+  ]);
+  const ado = adoModule?.default && typeof adoModule.default === 'object'
+    ? adoModule.default
+    : adoModule;
+  if (
+    !runtime?.proto ||
+    !runtime?.prepareWAMessageMedia ||
+    typeof ado?.patchAudioStickerProto !== 'function' ||
+    typeof ado?.sendAudioStickerMessage !== 'function'
+  ) {
+    throw new Error('Ado-Bot o @ado/baileys no exponen las utilidades necesarias para Audio Sticker.');
   }
-  throw new Error('No se encontró ningún paquete de Baileys instalado.');
+  // El socket y sus funciones multimedia salen del mismo motor Baileys que usa
+  // el bot. Ado-Baileys aporta el protocolo Audio Sticker, sin mezclar v6/v7.
+  baileysCache = {
+    ...runtime,
+    patchAudioStickerProto: ado.patchAudioStickerProto,
+    sendAudioStickerMessage: ado.sendAudioStickerMessage,
+  };
+  return baileysCache;
 }
 
 function getFfmpegBin() {
@@ -249,202 +259,9 @@ async function runFfmpeg(args, { stats = false, bin = null, quiet = false } = {}
   }
 }
 
-function readVarintAt(buf, pos) {
-  let result = 0;
-  let shift = 0;
-  while (pos < buf.length) {
-    const b = buf[pos++];
-    result += (b & 0x7f) * 2 ** shift;
-    if (!(b & 0x80)) return [result, pos];
-    shift += 7;
-    if (shift > 63) break;
-  }
-  return [null, pos];
-}
-
-function findLenFields(buf, start, end, field) {
-  const out = [];
-  let pos = start;
-  while (pos < end) {
-    const [tag, afterTag] = readVarintAt(buf, pos);
-    if (tag === null) break;
-    pos = afterTag;
-    const wire = tag % 8;
-    const num = Math.floor(tag / 8);
-    if (wire === 0) {
-      const [, p] = readVarintAt(buf, pos);
-      pos = p;
-    } else if (wire === 1) {
-      pos += 8;
-    } else if (wire === 5) {
-      pos += 4;
-    } else if (wire === 2) {
-      const [len, p] = readVarintAt(buf, pos);
-      if (len === null) break;
-      pos = p;
-      if (num === field && pos + len <= end) out.push([pos, pos + len]);
-      pos += len;
-    } else {
-      break;
-    }
-  }
-  return out;
-}
-
-function patchDecodeInstance(p) {
-  const M = p?.Message;
-  if (!M || M.__audioStickerDecodePatchedV2 || typeof M.decode !== 'function') return;
-
-  const span = (reader, length) => {
-    if (reader && typeof reader === 'object' && reader.buf && typeof reader.pos === 'number') {
-      return { buf: reader.buf, start: reader.pos, end: length === undefined ? reader.len : reader.pos + length };
-    }
-    if (reader instanceof Uint8Array) {
-      return { buf: reader, start: 0, end: length === undefined ? reader.length : length };
-    }
-    return null;
-  };
-
-  if (M.StickerMessage && typeof M.StickerMessage.decode === 'function' && M.AudioMessage) {
-    const prevSticker = M.StickerMessage.__rawDecode || M.StickerMessage.decode;
-    M.StickerMessage.__rawDecode = prevSticker;
-    M.StickerMessage.decode = function (reader, length, error) {
-      const sp = span(reader, length);
-      const msg = prevSticker.call(this, reader, length, error);
-      try {
-        if (sp && msg && !msg.audioMessage) {
-          const hits = findLenFields(sp.buf, sp.start, sp.end, 26);
-          if (hits.length) {
-            const [s, e] = hits[hits.length - 1];
-            msg.audioMessage = M.AudioMessage.decode(sp.buf.subarray(s, e));
-          }
-        }
-        if (msg && msg.audioMessage && typeof globalThis.__audioStickerRemember === 'function') {
-          globalThis.__audioStickerRemember(msg);
-        }
-      } catch {}
-      return msg;
-    };
-  }
-
-  const prevMessage = M.__rawDecode || M.decode;
-  M.__rawDecode = prevMessage;
-  M.decode = function (reader, length, error) {
-    const sp = span(reader, length);
-    const msg = prevMessage.call(this, reader, length, error);
-    try {
-      const hasContent =
-        msg &&
-        Object.keys(msg).some((k) => (k === 'conversation' || /Message$/.test(k)) && k !== 'senderKeyDistributionMessage');
-      if (sp && msg && !hasContent) {
-        const hits = findLenFields(sp.buf, sp.start, sp.end, 134);
-        if (hits.length) {
-          const [s, e] = hits[hits.length - 1];
-          const inner = findLenFields(sp.buf, s, e, 1);
-          if (inner.length) {
-            const [s2, e2] = inner[inner.length - 1];
-            msg.audioStickerMessage = { message: M.decode(sp.buf.subarray(s2, e2)) };
-          }
-        }
-      }
-    } catch {}
-    return msg;
-  };
-
-  M.__audioStickerDecodePatchedV2 = true;
-}
-
-function patchProtoInstance(p) {
-  const M = p?.Message;
-  if (!M || M.__audioStickerPatchedV3) return;
-
-  if (M.StickerMessage) {
-    const prevStickerEncode = M.StickerMessage.encode;
-    M.StickerMessage.encode = function (message, writer) {
-      const audio = message?.audioMessage;
-      if (audio && Object.prototype.hasOwnProperty.call(message, 'audioMessage')) {
-        delete message.audioMessage;
-      }
-      const w = prevStickerEncode.call(this, message, writer);
-      if (audio && M.AudioMessage) {
-        message.audioMessage = audio;
-        M.AudioMessage.encode(audio, w.uint32(210).fork()).ldelim();
-      }
-      return w;
-    };
-
-    if (typeof M.StickerMessage.fromObject === 'function') {
-      const prevStickerFromObj = M.StickerMessage.fromObject;
-      M.StickerMessage.fromObject = function (object) {
-        const msg = prevStickerFromObj.call(this, object);
-        if (object?.audioMessage) {
-          msg.audioMessage = M.AudioMessage?.fromObject
-            ? M.AudioMessage.fromObject(object.audioMessage)
-            : object.audioMessage;
-        }
-        return msg;
-      };
-    }
-  }
-
-  const prevMsgEncode = M.encode;
-  M.encode = function (message, writer) {
-    const asm = message?.audioStickerMessage;
-    if (asm) {
-      if (Object.prototype.hasOwnProperty.call(message, 'stickerMessage')) {
-        delete message.stickerMessage;
-      }
-      if (Object.prototype.hasOwnProperty.call(message, 'audioStickerMessage')) {
-        delete message.audioStickerMessage;
-      }
-    }
-    const w = prevMsgEncode.call(this, message, writer);
-    if (asm && M.FutureProofMessage) {
-      message.audioStickerMessage = asm;
-      M.FutureProofMessage.encode(asm, w.uint32(1074).fork()).ldelim();
-    }
-    return w;
-  };
-
-  if (typeof M.fromObject === 'function') {
-    const prevMsgFromObj = M.fromObject;
-    M.fromObject = function (object) {
-      const msg = prevMsgFromObj.call(this, object);
-      if (object?.audioStickerMessage) {
-        const inner = object.audioStickerMessage.message || object.audioStickerMessage;
-        if (inner?.stickerMessage && object.audioStickerMessage.message?.stickerMessage?.audioMessage) {
-          inner.stickerMessage.audioMessage = object.audioStickerMessage.message.stickerMessage.audioMessage;
-        }
-        msg.audioStickerMessage = { message: inner };
-        delete msg.stickerMessage;
-        if (inner) {
-          Object.setPrototypeOf(msg, inner);
-        }
-      }
-      return msg;
-    };
-  }
-
-  M.__audioStickerPatchedV3 = true;
-}
-
 async function ensurePatched() {
   const b = await getBaileys();
-  patchProtoInstance(b.proto);
-  patchDecodeInstance(b.proto);
-  for (const pkg of ['@whiskeysockets/baileys', 'baileys', '@rexxhayanasi/elaina-baileys']) {
-    try {
-      const mod = await import(pkg);
-      if (mod?.proto) {
-        patchProtoInstance(mod.proto);
-        patchDecodeInstance(mod.proto);
-      }
-      if (mod?.default?.proto) {
-        patchProtoInstance(mod.default.proto);
-        patchDecodeInstance(mod.default.proto);
-      }
-    } catch {}
-  }
+  b.patchAudioStickerProto(b.proto);
   return b;
 }
 
@@ -739,11 +556,8 @@ async function fetchLinkVideo(url, dest, precheck, probe) {
 }
 
 async function resolvePackAuthor(msg, cleanText) {
-  let user = {};
-  try {
-    user = (await db.getUser(msg.sender)) || {};
-  } catch {}
-  const userName = user.name || '';
+  const user = global.db?.data?.users?.[msg.sender] || global.db?.users?.[msg.sender] || {};
+  const userName = user.name || msg.pushName || '';
   const meta1 = user.metadatos ? String(user.metadatos).trim() : '';
   const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
   const texto1 = meta1 || '🔮 ✧･ﾟ: *𝑾𝒊𝒛 𝐁𝐨𝐭*:･ﾟ✧ 🔮';
@@ -1601,78 +1415,31 @@ export async function extractAudioStickerFromQuoted(quoted) {
 }
 
 export async function forwardAudioSticker(sock, jid, stickerBuffer, isAnimated, stored) {
-  const { prepareWAMessageMedia } = await ensurePatched();
+  const b = await ensurePatched();
   const isChannel = String(jid).endsWith('@newsletter');
   const uploadOpts = { upload: sock.waUploadToServer, jid };
-
-  const prepared = await prepareWAMessageMedia({ sticker: stickerBuffer, isAnimated }, uploadOpts);
-  const { audioMessage } = await prepareWAMessageMedia(
+  const { audioMessage } = await b.prepareWAMessageMedia(
     { audio: stored.audio, mimetype: stored.mimetype || 'audio/ogg; codecs=opus', ptt: true },
     uploadOpts,
   );
-
   audioMessage.seconds = Math.max(1, Math.round(stored.seconds || 1));
   audioMessage.ptt = true;
   audioMessage.mimetype = stored.mimetype || 'audio/ogg; codecs=opus';
   audioMessage.waveform = stored.waveform && stored.waveform.length ? stored.waveform : generateWaveform(stored.audio);
-
-  prepared.stickerMessage.isAnimated = Boolean(isAnimated);
-  prepared.stickerMessage.audioMessage = audioMessage;
-
-  const payload = {
-    __proto__: prepared,
-    audioStickerMessage: { message: prepared },
-    ...(isChannel ? {} : { messageContextInfo: { messageSecret: randomBytes(32) } }),
-  };
-
-  await sock.relayMessage(jid, payload, {});
-}
-
-function buildQuotedContext(quotedMsg, jidNormalize) {
-  try {
-    const key = quotedMsg?.key;
-    if (!key?.id) return null;
-    const content = unwrapMessageContainer(quotedMsg.message || {});
-    const type = Object.keys(content).find((k) => k !== 'messageContextInfo' && content[k]);
-    const rawParticipant = key.participant || quotedMsg.sender || key.remoteJid;
-    const ctx = {
-      stanzaId: key.id,
-      participant: typeof jidNormalize === 'function' ? jidNormalize(rawParticipant) : rawParticipant,
-    };
-    if (type) {
-      const inner = content[type];
-      const copy = inner && typeof inner === 'object' ? { ...inner } : inner;
-      if (copy && typeof copy === 'object') delete copy.contextInfo;
-      ctx.quotedMessage = { [type]: copy };
-    }
-    if (key.remoteJid && quotedMsg.chat && key.remoteJid !== quotedMsg.chat) ctx.remoteJid = key.remoteJid;
-    return ctx;
-  } catch {
-    return null;
-  }
+  await b.sendAudioStickerMessage(sock, jid, stickerBuffer, audioMessage, {
+    isAnimated,
+    messageSecret: !isChannel,
+    baileys: b,
+  });
 }
 
 async function sendCombinedAudioSticker(sock, chat, stickerBuffer, isAnimated, audioMsg, quotedMsg = null) {
-  const { prepareWAMessageMedia, jidNormalizedUser } = await ensurePatched();
-
-  const prepared = await prepareWAMessageMedia(
-    { sticker: stickerBuffer, isAnimated },
-    { upload: sock.waUploadToServer },
-  );
-
-  prepared.stickerMessage.isAnimated = Boolean(isAnimated);
-  prepared.stickerMessage.audioMessage = audioMsg;
-
-  const quotedCtx = quotedMsg ? buildQuotedContext(quotedMsg, jidNormalizedUser) : null;
-  if (quotedCtx) prepared.stickerMessage.contextInfo = quotedCtx;
-
-  const payload = {
-    __proto__: prepared,
-    audioStickerMessage: { message: prepared },
-    messageContextInfo: { messageSecret: randomBytes(32) },
-  };
-
-  await sock.relayMessage(chat, payload, {});
+  const b = await ensurePatched();
+  await b.sendAudioStickerMessage(sock, chat, stickerBuffer, audioMsg, {
+    isAnimated,
+    quotedMessage: quotedMsg,
+    baileys: b,
+  });
   await saveAudioSticker(stickerBuffer, audioMsg);
 }
 
