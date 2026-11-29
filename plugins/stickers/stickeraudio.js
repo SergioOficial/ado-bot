@@ -560,7 +560,7 @@ async function resolvePackAuthor(msg, cleanText) {
   const userName = user.name || msg.pushName || '';
   const meta1 = user.metadatos ? String(user.metadatos).trim() : '';
   const meta2 = user.metadatos2 ? String(user.metadatos2).trim() : '';
-  const texto1 = meta1 || '🔮 ✧･ﾟ: *𝑾𝒊𝒛 𝐁𝐨𝐭*:･ﾟ✧ 🔮';
+  const texto1 = meta1 || '《✧》 *Ado Audio Stickers*';
   const texto2 = meta1 ? (meta2 || '') : '@' + userName;
   const marca = cleanText.split(/[\u2022|]/).map((x) => x.trim());
   const packname = marca[0] || texto1;
@@ -1539,7 +1539,7 @@ async function consumeSessionWithAudio(msg, sock, send, react, session, audioNod
 }
 
 export default {
-  command: ['audiosticker', 'asticker', 'stickeraudio', 'saudio', 'ss'],
+  command: ['audiosticker', 'asticker', 'ss'],
   category: 'stickers',
   description: 'Crea un sticker estático o animado con sonido.',
 
