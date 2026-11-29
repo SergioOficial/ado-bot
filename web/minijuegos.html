@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#130d22">
+<title>Ado-Bot · Minijuegos</title>
+<style>
+:root{color-scheme:dark;--bg:#100b1b;--panel:#1a1228;--panel2:#211733;--line:#3a2852;--purple:#b58aff;--pink:#f0a0e8;--text:#f7f0ff;--muted:#b4a3c8;--gold:#ffd98c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% -12%,#64369b66,transparent 38%),radial-gradient(ellipse at 0 55%,#48236b33,transparent 40%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer}
+.layout{max-width:1500px;min-height:100vh;margin:auto;display:grid;grid-template-columns:255px minmax(0,1fr)}
+aside{padding:24px 17px;border-right:1px solid #ffffff14;background:#130d20cc;display:flex;flex-direction:column;gap:25px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 7px}.brand img{width:43px;height:43px;object-fit:cover;border-radius:14px;border:1px solid #b58aff88;box-shadow:0 8px 24px #a45cff33}.brand b{display:block;font-size:17px;letter-spacing:.5px}.brand small{color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}
+.navtitle{font-size:10px;letter-spacing:1.8px;color:#9b83b5;font-weight:900;padding:0 11px;text-transform:uppercase}.nav{display:grid;gap:7px}.nav button,.back{border:1px solid transparent;background:transparent;color:#cbb9df;text-align:left;border-radius:12px;padding:11px 12px}.nav button:hover,.nav button.active{background:linear-gradient(100deg,#4a2d69,#2a1c3d);border-color:#76549c;color:#fff}.nav button span{display:inline-block;width:27px}
+.sidefoot{margin-top:auto;padding:14px;border:1px solid var(--line);background:#1a1228;border-radius:15px;color:var(--muted);font-size:12px}.sidefoot b{color:var(--pink)}
+main{min-width:0;padding:25px clamp(16px,4vw,48px) 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:28px}.crumb{font-size:12px;color:var(--muted)}.back{border-color:var(--line);padding:9px 13px}.user{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e8b4ff,#7650a8);color:#241332;font-weight:900}
+.hero{position:relative;overflow:hidden;padding:26px;border:1px solid #79549b;border-radius:23px;background:radial-gradient(ellipse at 90% 0,#a05bdb55,transparent 48%),linear-gradient(120deg,#2c1c42,#1b1329);box-shadow:0 18px 50px #0003}.eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--pink);font-weight:900}.hero h1{font-size:clamp(28px,4vw,42px);letter-spacing:-1.5px;margin:7px 0}.hero p{margin:0;color:#d2c2e4;max-width:650px}.hero .orb{position:absolute;right:5%;top:-35px;font-size:130px;opacity:.12;transform:rotate(-15deg)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat,.card{border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#211632,#181124);padding:17px}.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat b{display:block;font-size:25px;margin-top:5px}.sectionhead{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:27px 0 12px}.sectionhead h2{font-size:18px;margin:0}.sectionhead p{font-size:11px;color:var(--muted);margin:3px 0 0}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.game{padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#241835,#181124);transition:.2s;cursor:pointer}.game:hover,.game.selected{transform:translateY(-2px);border-color:#a77bd4;box-shadow:0 12px 30px #0003}.game .emoji{font-size:30px}.game h3{margin:9px 0 2px;font-size:16px}.game p{margin:0;color:var(--muted);font-size:11px}.game .tag{display:inline-block;margin-top:12px;padding:4px 8px;border:1px solid #5a4078;border-radius:99px;color:#d9b9ff;font-size:10px}
+.content{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);gap:14px;margin-top:15px}.playbox{padding:0;overflow:hidden}.playhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.playhead h2{font-size:15px;margin:0}.playhead small{color:var(--muted)}.playframe{width:100%;height:620px;border:0;background:#0b1220;display:block}.empty{min-height:260px;display:grid;place-items:center;text-align:center;padding:30px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin:8px}
+.rank{padding:0;overflow:hidden}.rankhead{padding:15px 17px;border-bottom:1px solid var(--line)}.rankhead h2{font-size:15px;margin:0}.rankhead p{font-size:11px;color:var(--muted);margin:3px 0 0}.rankrow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 15px;border-bottom:1px solid #ffffff0c}.rankrow:last-child{border-bottom:0}.place{font-weight:900;color:#c6a4f1}.place.gold{color:var(--gold)}.rankname{font-weight:750;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rankmeta{font-size:10px;color:var(--muted)}.rankscore{font-weight:900;font-size:13px}.me{background:#69418b33}.hint{font-size:11px;color:var(--muted);padding:12px 15px}.status{padding:11px 13px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:11px;margin-top:12px}
+@media(max-width:950px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}.content{grid-template-columns:1fr}.playframe{height:570px}}
+@media(max-width:700px){.layout{grid-template-columns:1fr}aside{position:sticky;top:0;z-index:4;padding:9px 12px;gap:9px;border-right:0;border-bottom:1px solid #ffffff18;backdrop-filter:blur(14px)}.brand img{width:34px;height:34px}.brand b{font-size:14px}.brand small{font-size:8px}.navtitle,.sidefoot{display:none}.nav{display:flex;overflow:auto;gap:5px}.nav button{white-space:nowrap;padding:8px 10px;font-size:11px}.nav button span{width:auto;margin-right:5px}main{padding:17px 13px 35px}.hero{padding:20px}.hero .orb{font-size:90px}.stats{gap:7px}.stat{padding:12px}.stat b{font-size:20px}.games{gap:9px}.game{padding:13px}.playframe{height:68vh;min-height:430px}.user{display:none}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+<a class="brand" href="/profile"><img src="https://i.postimg.cc/tCxLWwN2/1795823999862.jpg" alt="Ado"><div><b>ADO · ARCADE</b><small>Zona de minijuegos</small></div></a>
+<div><div class="navtitle">Explorar</div><nav class="nav">
+<button class="active" id="navAll"><span>✦</span>Todos los juegos</button>
+<button id="navRanks"><span>♛</span>Rankings</button>
+<button id="navBack"><span>←</span>Volver al panel</button>
+</nav></div>
+<div class="sidefoot"><b>ADO ARCADE</b><br>Juega, supera tu récord y escala en el ranking de cada juego. Los resultados se guardan en tu cuenta.</div>
+</aside>
+<main>
+<header class="top"><div class="crumb">Ado-Bot / Zona arcade / <span id="crumb">Inicio</span></div><div class="user"><div class="avatar" id="avatar">A</div><span id="username">Jugador</span></div></header>
+<section class="hero"><div class="eyebrow">Ado games · temporada abierta</div><h1>Tu próxima partida empieza aquí</h1><p>Elige un juego, rompe tu récord y conquista su clasificación. Cada juego tiene su propio ranking.</p><div class="orb">✧</div></section>
+<div class="stats">
+<div class="stat"><small>Juegos disponibles</small><b id="gameCount">3</b></div>
+<div class="stat"><small>Rankings independientes</small><b>03</b></div>
+<div class="stat"><small>Tu posición</small><b id="myPosition">—</b></div>
+</div>
+<div class="sectionhead"><div><h2 id="sectionTitle">Selecciona tu juego</h2><p id="sectionSub">Cada clasificación pertenece únicamente a ese juego.</p></div></div>
+<div class="games" id="games">
+<button class="game" data-game="tetris"><div class="emoji">🧱</div><h3>Tetris</h3><p>Completa líneas y consigue la máxima puntuación.</p><span class="tag">Mayor puntuación</span></button>
+<button class="game" data-game="snake"><div class="emoji">🐍</div><h3>Snake</h3><p>Come, crece y evita chocar contigo mismo.</p><span class="tag">Mayor puntuación</span></button>
+<button class="game" data-game="memoria"><div class="emoji">🧠</div><h3>Memoria</h3><p>Encuentra todos los pares en el menor tiempo.</p><span class="tag">Menor tiempo</span></button>
+</div>
+<div class="content">
+<section class="card playbox"><div class="playhead"><div><h2 id="playTitle">Zona de juego</h2><small id="playSub">Selecciona un minijuego para comenzar</small></div><button class="back" id="closeGame" hidden>Ocultar</button></div><div id="playArea" class="empty"><div><div style="font-size:40px">🎮</div><b>¡A jugar!</b>Escoge una tarjeta de arriba para abrir el juego aquí.</div></div></section>
+<section class="card rank"><div class="rankhead"><h2 id="rankTitle">Ranking del juego</h2><p>Top 100 · récord personal de cada cuenta</p></div><div id="rankRows" class="empty">Selecciona un juego para ver su clasificación.</div><div id="rankHint" class="hint">Los rankings no mezclan puntuaciones de distintos juegos.</div></section>
+</div>
+<div class="status" id="status">Cargando tu cuenta…</div>
+</main>
+</div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id);
+const games={tetris:{name:"Tetris",icon:"🧱",url:"/juegos/tetris.html",unit:"puntos"},snake:{name:"Snake",icon:"🐍",url:"/juegos/snake.html",unit:"puntos"},memoria:{name:"Memoria",icon:"🧠",url:"/juegos/memoria.html",unit:"segundos"}};
+let account=null,current="";
+async function api(url,options={}){const r=await fetch(url,{...options,credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Error "+r.status);return d}
+function say(t){$("status").textContent=t}
+function setGame(id){const g=games[id];if(!g)return;current=id;document.querySelectorAll(".game").forEach(x=>x.classList.toggle("selected",x.dataset.game===id));$("playTitle").textContent=g.icon+" "+g.name;$("playSub").textContent="Tu partida se registra en el ranking individual de "+g.name;$("closeGame").hidden=false;$("playArea").className="";$("playArea").innerHTML='<iframe class="playframe" title="'+g.name+'" src="'+g.url+'"></iframe>';loadRank(id);$("crumb").textContent=g.name;$("sectionTitle").textContent="Jugando: "+g.name}
+function rankMarkup(data){const rows=data.rows||[];if(!rows.length)return '<div class="empty">🏆<b>Aún no hay récords</b>¡Sé el primero en aparecer aquí!</div>';return rows.map((r,i)=>'<div class="rankrow '+(account&&r.userId===account.id?'me':'')+'"><div class="place '+(i===0?'gold':'')+'">'+(i+1)+'</div><div><div class="rankname">'+escapeHtml(r.username)+(account&&r.userId===account.id?' · Tú':'')+'</div><div class="rankmeta">Récord personal</div></div><div class="rankscore">'+Number(r.score).toLocaleString("es")+' '+data.unit+'</div></div>').join("")}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadRank(id){try{const d=await api("/api/games/leaderboard?game="+encodeURIComponent(id));$("rankTitle").textContent="♛ Ranking · "+d.label;$("rankRows").className="";$("rankRows").innerHTML=rankMarkup(d);const pos=d.rows.findIndex(r=>account&&r.userId===account.id);$("myPosition").textContent=pos<0?"—":"#"+(pos+1)}catch(e){$("rankRows").textContent=e.message}}
+async function init(){try{const d=await api("/auth/me");account=d.account||null;$("username").textContent=account?.username||"Jugador";$("avatar").textContent=(account?.username||"A").charAt(0).toUpperCase();say("Sesión iniciada · tus récords se guardan en Ado-Bot.");}catch(e){location.href="/login";return}
+const params=new URLSearchParams(location.search);if(games[params.get("game")])setGame(params.get("game"));else loadRank("tetris")}
+$("games").addEventListener("click",e=>{const b=e.target.closest("[data-game]");if(b)setGame(b.dataset.game)});
+$("closeGame").addEventListener("click",()=>{$("playArea").className="empty";$("playArea").innerHTML="<div><div style='font-size:40px'>🎮</div><b>¡A jugar!</b>Escoge un minijuego para comenzar.</div>";$("closeGame").hidden=true;$("playTitle").textContent="Zona de juego";$("playSub").textContent="Selecciona un minijuego para comenzar"});
+$("navBack").addEventListener("click",()=>location.href="/profile");
+$("navAll").addEventListener("click",()=>{window.scrollTo({top:0,behavior:"smooth"})});
+$("navRanks").addEventListener("click",()=>document.querySelector(".rank").scrollIntoView({behavior:"smooth"}));
+window.addEventListener("message",e=>{if(e.origin!==location.origin||e.data?.type!=="ado-game-score")return;loadRank(e.data.game);say("¡Récord enviado! Tu clasificación se ha actualizado.")});
+init();
+})();
+</script>
+</body></html>
