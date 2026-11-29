@@ -85,13 +85,15 @@ export default {
         console.log("CrizZapp Pinterest falló; se probará Natsu...");
       }
 
-      // 2. API Principal (Natsu)
-      try {
-        const natsuUrl = `https://natsu-api.darkcore.xyz/api/pinterest?q=${encodeURIComponent(query)}`;
-        const res = await axios.get(natsuUrl, { timeout: 10000 });
-        if (res.data && res.data.results) results = res.data.results;
-      } catch (err) {
-        console.log("Natsu falló, usando Siputzx...");
+      // 2. API Principal de respaldo (Natsu)
+      if (!results.length) {
+        try {
+          const natsuUrl = `https://natsu-api.darkcore.xyz/api/pinterest?q=${encodeURIComponent(query)}`;
+          const res = await axios.get(natsuUrl, { timeout: 10000 });
+          if (res.data && res.data.results) results = res.data.results;
+        } catch (err) {
+          console.log("Natsu falló, usando Siputzx...");
+        }
       }
 
       // 3. API de Respaldo (Siputzx)
