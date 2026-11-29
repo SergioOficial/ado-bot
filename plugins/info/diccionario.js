@@ -1,4 +1,5 @@
 const BASE = "https://es.wiktionary.org";
+const API = "https://en.wiktionary.org/api/rest_v1";
 
 function limpiar(texto = "") {
   return String(texto)
@@ -56,7 +57,7 @@ export default {
 
     try {
       const [definiciones, pagina] = await Promise.all([
-        consultar(`${BASE}/api/rest_v1/page/definition/${encoded}`),
+        consultar(`${API}/page/definition/${encoded}`),
         consultar(`${BASE}/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&titles=${encoded}&format=json&formatversion=2`)
       ]);
 
