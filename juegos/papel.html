@@ -115,6 +115,7 @@ function determinarGanador(jugador, bot) {
   // Si alguien llega a 5, reiniciar marcador
   if (puntos.jugador === 5 || puntos.bot === 5) {
     setTimeout(() => {
+      if (puntos.jugador === 5) window.AdoGames?.submit('papel', 1);
       alert(puntos.jugador === 5 ? '¡Has ganado la partida! 🏆' : 'El bot ha ganado la partida 🤖');
       puntos = { jugador: 0, bot: 0 };
       puntosJugadorEl.textContent = '0';
@@ -127,5 +128,6 @@ function determinarGanador(jugador, bot) {
   }
 }
 </script>
+<script src="/game-bridge.js"></script>
 </body>
 </html>
