@@ -47,6 +47,7 @@ const emojis = ['🐶','🐱','🦊','🐼','🦁','🐸','🐵','🦄'];
 let mazo = [...emojis, ...emojis];
 let primeraCarta = null, segundaCarta = null;
 let bloqueo = false, paresEncontrados = 0;
+const inicioPartida = Date.now();
 
 // Mezclar cartas
 mazo.sort(() => Math.random() - 0.5);
@@ -95,7 +96,7 @@ function deshabilitarCartas() {
   paresEncontrados++;
   contador.textContent = `${paresEncontrados} / 8 Pares`;
   resetearTablero();
-  if (paresEncontrados === 8) setTimeout(() => modal.classList.add('on'), 600);
+  if (paresEncontrados === 8) setTimeout(() => { modal.classList.add('on'); window.AdoGames?.submit('memoria', Math.max(1, Math.round((Date.now() - inicioPartida) / 1000))); }, 600);
 }
 
 function voltearCartas() {
@@ -124,5 +125,6 @@ function reiniciar() {
 
 crearTablero();
 </script>
+<script src="/game-bridge.js"></script>
 </body>
 </html>
