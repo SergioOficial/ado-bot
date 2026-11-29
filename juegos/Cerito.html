@@ -450,6 +450,7 @@ function terminar(res) {
     res.linea.forEach(i => celdas[i].classList.add("ganadora"));
     estadoEl.textContent = `¡Ganó ${nombre(res.ganador)}! 🎉`;
   }
+  if (modo !== "2p" && res.ganador === "X") window.AdoGames?.submit("cerito", puntos.X);
   actualizarMarcador();
 }
 
@@ -548,5 +549,6 @@ actualizarEtiquetas();
 actualizarMarcador();
 iniciarRonda();
 </script>
+<script src="/game-bridge.js"></script>
 </body>
 </html>
