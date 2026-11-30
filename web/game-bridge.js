@@ -1,3 +1,4 @@
+/* global window, location, fetch, console */
 (() => {
   const allowed = new Set(["tetris", "snake", "memoria", "papel", "generala", "cerito", "ajedrez2"]);
   window.AdoGames = {
