@@ -64,7 +64,7 @@ export const pruebas = [
     const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
     assert.ok(script); assert.doesNotMatch(html, /(?:src|href)=["']https?:/i);
     const listeners = {};
-    const elementos = Object.fromEntries(["c", "inicio", "score", "over", "final"].map((id) => [id, {
+    const elementos = Object.fromEntries(["c", "start", "score", "overlay", "overlayText", "overlayTitle"].map((id) => [id, {
       style: {}, textContent: "", addEventListener: (tipo, cb) => { listeners[`${id}:${tipo}`] = cb; },
     }]));
     elementos.c.getContext = () => ({ fillRect() {}, set fillStyle(_v) {} });
@@ -77,11 +77,11 @@ export const pruebas = [
     vm.runInNewContext(script, { document, Math: math, window: {}, localStorage: { getItem: () => "0", setItem() {} }, clearInterval() {}, setInterval(cb) { tick = cb; intervalos++; return 1; } });
     assert.equal(intervalos, 0);
     listeners["document:keydown"]({ key: "ArrowUp", preventDefault() {} });
-    listeners["inicio:click"]();
+    listeners["start:click"]();
     assert.equal(intervalos, 1);
-    assert.equal(elementos.score.textContent, "Puntos: 0");
+    assert.equal(elementos.score.textContent, "0");
     for (let i = 0; i < 8; i++) tick();
-    assert.match(elementos.final.textContent, /Fin de la partida/);
-    assert.equal(elementos.over.style.display, "block");
+    assert.match(elementos.overlayTitle.textContent, /Fin de la partida/);
+    assert.equal(elementos.overlay.style.display, "flex");
   }],
 ];
