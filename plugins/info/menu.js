@@ -165,19 +165,28 @@ export default {
     texto = marcar(texto.trim(), p, commands);
 
     try {
+      // WhatsApp/Baileys espera la miniatura como Buffer para renderizar
+      // correctamente la tarjeta; thumbnailUrl por sí solo puede mostrarse negro.
+      const imageResponse = await fetch(pfp, { signal: AbortSignal.timeout(12000) });
+      if (!imageResponse.ok) throw new Error(`No se pudo descargar el banner: HTTP ${imageResponse.status}`);
+      const thumbnail = Buffer.from(await imageResponse.arrayBuffer());
+
+      const textoConCreditos = texto +
+        `\\n\\n*ᴍᴀᴅᴇ ʙʏ ᴛʜᴇ sᴇʀɢɪᴏ ᴅᴇᴠ*\\n*ᴛʜᴇsᴇʀɢɪᴏ_ʏᴛ* · *ᴛʜᴇsᴇʀɢɪᴏʏᴛ_2214*`;
+
       await sock.sendMessage(
         from,
         {
-          text: texto,
+          text: textoConCreditos,
           mentions: [sender],
           contextInfo: {
             forwardingScore: 1,
             isForwarded: true,
             externalAdReply: {
               title: BOT_NAME || "Ado-Bot",
-              body: "Tu asistente de WhatsApp: herramientas, descargas y mucho más.",
+              body: "Made by The Sergio Dev",
               sourceUrl: "https://ado.bot-keep.xyz",
-              thumbnailUrl: pfp,
+              thumbnail,
               mediaType: 1,
               previewType: 0,
               renderLargerThumbnail: true,
