@@ -74,7 +74,7 @@ export const pruebas = [
       addEventListener: (tipo, cb) => { listeners[`document:${tipo}`] = cb; },
     };
     const math = Object.create(Math); math.random = () => 0;
-    vm.runInNewContext(script, { document, Math: math, clearInterval() {}, setInterval(cb) { tick = cb; intervalos++; return 1; } });
+    vm.runInNewContext(script, { document, Math: math, window: {}, localStorage: { getItem: () => "0", setItem() {} }, clearInterval() {}, setInterval(cb) { tick = cb; intervalos++; return 1; } });
     assert.equal(intervalos, 0);
     listeners["document:keydown"]({ key: "ArrowUp", preventDefault() {} });
     listeners["inicio:click"]();
