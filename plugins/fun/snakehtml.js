@@ -7,7 +7,7 @@
 import { readFile } from "node:fs/promises";
 import { enviarJuegoHtml } from "../../lib/juego-html.js";
 
-const archivo = new URL("../../juegos/snake.html", import.meta.url);
+const archivo = new URL("../../juegos/snake-whatsapp.html", import.meta.url);
 
 export default {
   command: ["snake", "snakehtml"],
