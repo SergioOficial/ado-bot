@@ -11,8 +11,21 @@
 </style>
 </head>
 <body>
-  <iframe src="https://SergioOficial/geometry-cubano/index.html"
+  <iframe src="https://sergiooficial.github.io/geometry-cubano/"
           title="Geometry Dash"
           scrolling="no" allowtransparency="true" allowfullscreen></iframe>
+<style id="ado-global-game-skin">
+:root{color-scheme:dark}
+html,body{min-height:100%;background-color:#100d20!important;background-image:radial-gradient(ellipse at 12% 8%,#512d7955,transparent 38%),radial-gradient(ellipse at 90% 85%,#7e285044,transparent 35%),linear-gradient(145deg,#100d20,#17102b 55%,#0d1725)!important}
+body:before,body:after{position:fixed;z-index:0;pointer-events:none;opacity:.14;filter:drop-shadow(0 0 12px #e879f9);font-size:clamp(25px,5vw,52px);animation:adoRoseFloat 8s ease-in-out infinite}
+body:before{content:"🌹";left:2vw;top:16vh}body:after{content:"🌹";right:3vw;bottom:10vh;animation-delay:-3s}
+@keyframes adoRoseFloat{50%{transform:translateY(-13px) rotate(10deg)}}
+#ado-fullscreen{position:fixed;z-index:9999;right:12px;top:12px;border:1px solid #d8b4fe66;border-radius:12px;padding:9px 12px;background:#211735eF;color:#f5eaff;font:700 12px system-ui;box-shadow:0 5px 22px #0007;backdrop-filter:blur(8px)}
+#ado-fullscreen:active{transform:scale(.96)}
+</style>
+<button id="ado-fullscreen" type="button" aria-label="Pantalla completa">⛶ Pantalla completa</button>
+<script>
+(()=>{const b=document.getElementById('ado-fullscreen');if(!b)return;b.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();else await document.exitFullscreen?.()}catch{}b.textContent=document.fullscreenElement?'↙ Salir de pantalla completa':'⛶ Pantalla completa'});document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'↙ Salir de pantalla completa':'⛶ Pantalla completa'})})();
+</script>
 </body>
 </html>
