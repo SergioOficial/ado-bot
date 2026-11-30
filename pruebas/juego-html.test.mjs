@@ -64,7 +64,7 @@ export const pruebas = [
     const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
     assert.ok(script); assert.doesNotMatch(html, /(?:src|href)=["']https?:/i);
     const listeners = {};
-    const elementos = Object.fromEntries(["c", "start", "score", "best", "level", "difficulty", "overlay", "overlayText", "overlayTitle"].map((id) => [id, {
+    const elementos = Object.fromEntries(["c", "start", "score", "best", "level", "difficulty", "pause", "restart", "overlay", "overlayText", "overlayTitle"].map((id) => [id, {
       style: {}, textContent: "", addEventListener: (tipo, cb) => { listeners[`${id}:${tipo}`] = cb; },
     }]));
     elementos.c.getContext = () => ({ fillRect() {}, createLinearGradient() { return { addColorStop() {} }; }, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {}, save() {}, restore() {}, ellipse() {}, set fillStyle(_v) {}, set strokeStyle(_v) {}, set lineWidth(_v) {}, set shadowColor(_v) {}, set shadowBlur(_v) {} });
