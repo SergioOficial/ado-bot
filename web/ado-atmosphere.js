@@ -1,4 +1,4 @@
-/* global window, document, setTimeout */
+/* global window, document */
 (()=>{if(window.__ADO_ATMOSPHERE__)return;window.__ADO_ATMOSPHERE__=true;
 const css=`
 :root{color-scheme:dark;--ado-violet:#b58aff;--ado-pink:#f0a0e8;--ado-line:#49345f}
