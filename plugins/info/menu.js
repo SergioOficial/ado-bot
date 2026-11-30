@@ -168,12 +168,21 @@ export default {
       await sock.sendMessage(
         from,
         {
-          image: { url: pfp },
-          caption: texto,
+          text: texto,
           mentions: [sender],
           contextInfo: {
             forwardingScore: 1,
             isForwarded: true,
+            externalAdReply: {
+              title: BOT_NAME || "Ado-Bot",
+              body: "Tu asistente de WhatsApp: herramientas, descargas y mucho más.",
+              sourceUrl: "https://ado.bot-keep.xyz",
+              thumbnailUrl: pfp,
+              mediaType: 1,
+              previewType: 0,
+              renderLargerThumbnail: true,
+              showAdAttribution: false,
+            },
             forwardedNewsletterMessageInfo: {
               newsletterJid: CANAL_JID,
               newsletterName: CANAL_NOMBRE,
