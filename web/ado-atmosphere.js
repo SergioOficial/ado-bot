@@ -14,7 +14,8 @@ body:has(#authView) #ado-music-toggle{bottom:18px}
 `;
 const style=document.createElement("style");style.id="ado-global-atmosphere";style.textContent=css;document.head.appendChild(style);
 const gamePaths=new Set(["/snake","/ajedrez","/tetris","/geometry","/memoria","/papel","/generala","/cerito","/juegos/snake.html","/juegos/ajedrez2.html","/juegos/tetris.html","/juegos/geo.html","/juegos/memoria.html","/juegos/papel.html","/juegos/generala.html","/juegos/Cerito.html"]);
-if(!gamePaths.has(window.location.pathname))return;\nconst button=document.createElement("button");button.id="ado-music-toggle";button.type="button";button.setAttribute("aria-pressed","false");button.textContent="♫ Música Ado: apagada";button.setAttribute("aria-label","Activar o desactivar música ambiental");document.body.appendChild(button);
+if(!gamePaths.has(window.location.pathname))return;
+const button=document.createElement("button");button.id="ado-music-toggle";button.type="button";button.setAttribute("aria-pressed","false");button.textContent="♫ Música Ado: apagada";button.setAttribute("aria-label","Activar o desactivar música ambiental");document.body.appendChild(button);
 let ctx=null,master=null,nodes=[];
 function start(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=ctx||new AC();if(ctx.state==="suspended")ctx.resume();master=ctx.createGain();master.gain.setValueAtTime(0,ctx.currentTime);master.gain.linearRampToValueAtTime(.035,ctx.currentTime+1.8);master.connect(ctx.destination);
 const notes=[130.81,164.81,196,246.94];notes.forEach((hz,i)=>{const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=i===3?"sine":"triangle";osc.frequency.value=hz;gain.gain.value=i===0?.38:.16;osc.connect(gain);gain.connect(master);osc.start();nodes.push(osc,gain)});return true}
