@@ -25,12 +25,15 @@
     -webkit-user-select: none;
   }
   .juego {
-    width: min(100%, 320px);
+    width: min(100%, 560px);
     max-height: 100%;
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
+  body:before,body:after{content:'🌹';position:fixed;z-index:0;opacity:.14;pointer-events:none;font-size:clamp(26px,5vw,52px);filter:drop-shadow(0 0 12px #e879f9)}
+  body:before{left:2vw;top:14vh}body:after{right:3vw;bottom:9vh}
+  .juego { position:relative;z-index:1; }
   .top {
     display: flex;
     justify-content: space-between;
@@ -69,15 +72,18 @@
     min-height: 0;
   }
   #board {
-    background: #0b1120;
+    background: #100d20;
     border: 1px solid #1e293b;
     border-radius: 10px;
+    width: min(100%, calc((100dvh - 190px) / 2));
     max-width: 100%;
+    max-height: calc(100dvh - 190px);
     height: auto;
     display: block;
     box-shadow: 0 0 0 1px #0f172a, 0 15px 40px -15px rgba(0,0,0,.8);
     touch-action: none;
   }
+  @media(min-width:700px){.juego{width:min(92vw,760px);gap:10px}.top{padding:10px 16px}.stats{gap:22px;font-size:.85rem}.btn{min-height:52px}}
   .controls {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -572,5 +578,18 @@ reset();
 requestAnimationFrame(loop);
 </script>
 <script src="/game-bridge.js"></script>
+<style id="ado-global-game-skin">
+:root{color-scheme:dark}
+html,body{min-height:100%;background-color:#100d20!important;background-image:radial-gradient(ellipse at 12% 8%,#512d7955,transparent 38%),radial-gradient(ellipse at 90% 85%,#7e285044,transparent 35%),linear-gradient(145deg,#100d20,#17102b 55%,#0d1725)!important}
+body:before,body:after{position:fixed;z-index:0;pointer-events:none;opacity:.14;filter:drop-shadow(0 0 12px #e879f9);font-size:clamp(25px,5vw,52px);animation:adoRoseFloat 8s ease-in-out infinite}
+body:before{content:"🌹";left:2vw;top:16vh}body:after{content:"🌹";right:3vw;bottom:10vh;animation-delay:-3s}
+@keyframes adoRoseFloat{50%{transform:translateY(-13px) rotate(10deg)}}
+#ado-fullscreen{position:fixed;z-index:9999;right:12px;top:12px;border:1px solid #d8b4fe66;border-radius:12px;padding:9px 12px;background:#211735eF;color:#f5eaff;font:700 12px system-ui;box-shadow:0 5px 22px #0007;backdrop-filter:blur(8px)}
+#ado-fullscreen:active{transform:scale(.96)}
+</style>
+<button id="ado-fullscreen" type="button" aria-label="Pantalla completa">⛶ Pantalla completa</button>
+<script>
+(()=>{const b=document.getElementById('ado-fullscreen');if(!b)return;b.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();else await document.exitFullscreen?.()}catch{}b.textContent=document.fullscreenElement?'↙ Salir de pantalla completa':'⛶ Pantalla completa'});document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'↙ Salir de pantalla completa':'⛶ Pantalla completa'})})();
+</script>
 </body>
 </html>
