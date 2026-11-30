@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ajedrez</title>
 <style>
-:root {--fondo:#0b1220;--panel:#111a2c;--panel2:#16223a;--linea:#22304d;--texto:#eef3ff;--suave:#93a3c4;--azul:#4d7cff;--celeste:#57d4ff;--rosa:#ff4d8d;--verde:#3ddc97;--claro:#f0d9b5;--oscuro:#b58863;--ultimo:#f6e7a8;--ultimo2:#cfae74;}
+:root {--fondo:#100d20;--panel:#1b1730;--panel2:#241b3a;--linea:#49336b;--texto:#f5f3ff;--suave:#b5a8cf;--azul:#a78bfa;--celeste:#d8b4fe;--rosa:#f0abfc;--verde:#6ee7b7;--claro:#f0d9b5;--oscuro:#b58863;--ultimo:#f6e7a8;--ultimo2:#cfae74;}
 #app[data-tema="clasico"] {--claro:#f0d9b5;--oscuro:#b58863;--ultimo:#f6e7a8;--ultimo2:#cfae74;}
 #app[data-tema="verde"] {--claro:#eeeed2;--oscuro:#769656;--ultimo:#f4f0a0;--ultimo2:#8baa6b;}
 #app[data-tema="azul"] {--claro:#dee3e6;--oscuro:#8ca2ad;--ultimo:#f7e9a0;--ultimo2:#a3b8c1;}
 #app[data-tema="violeta"] {--claro:#e6dcff;--oscuro:#8b62d6;--ultimo:#ffe6a8;--ultimo2:#b98ad8;}
 #app[data-tema="noche"] {--claro:#4a4459;--oscuro:#2b2536;--ultimo:#6b5c86;--ultimo2:#43384f;}
-html {overflow-x:hidden;}
-body {margin:0;padding:0;background-color:#0b1220;background-image:linear-gradient(180deg,#0e1729,#0a1120);color:var(--texto);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
+html {overflow-x:hidden;min-height:100%;background:#100d20;}
+body {margin:0;padding:0;min-height:100dvh;background-color:#100d20;background-image:radial-gradient(ellipse at 12% 8%,#512d7955,transparent 38%),radial-gradient(ellipse at 90% 85%,#7e285044,transparent 35%),linear-gradient(145deg,#100d20,#17102b 55%,#0d1725);color:var(--texto);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden;}
 ::-webkit-scrollbar {width:0;height:0;}
 * {box-sizing:border-box;}
 .app {width:100%;padding:12px 12px 14px;}
@@ -882,5 +882,18 @@ setTimeout(turnoIA, 300);
 initUI();
 </script>
 <script src="/game-bridge.js"></script>
+<style id="ado-global-game-skin">
+:root{color-scheme:dark}
+html,body{min-height:100%;background-color:#100d20!important;background-image:radial-gradient(ellipse at 12% 8%,#512d7955,transparent 38%),radial-gradient(ellipse at 90% 85%,#7e285044,transparent 35%),linear-gradient(145deg,#100d20,#17102b 55%,#0d1725)!important}
+body:before,body:after{position:fixed;z-index:0;pointer-events:none;opacity:.14;filter:drop-shadow(0 0 12px #e879f9);font-size:clamp(25px,5vw,52px);animation:adoRoseFloat 8s ease-in-out infinite}
+body:before{content:"🌹";left:2vw;top:16vh}body:after{content:"🌹";right:3vw;bottom:10vh;animation-delay:-3s}
+@keyframes adoRoseFloat{50%{transform:translateY(-13px) rotate(10deg)}}
+#ado-fullscreen{position:fixed;z-index:9999;right:12px;top:12px;border:1px solid #d8b4fe66;border-radius:12px;padding:9px 12px;background:#211735eF;color:#f5eaff;font:700 12px system-ui;box-shadow:0 5px 22px #0007;backdrop-filter:blur(8px)}
+#ado-fullscreen:active{transform:scale(.96)}
+</style>
+<button id="ado-fullscreen" type="button" aria-label="Pantalla completa">⛶ Pantalla completa</button>
+<script>
+(()=>{const b=document.getElementById('ado-fullscreen');if(!b)return;b.addEventListener('click',async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen?.();else await document.exitFullscreen?.()}catch{}b.textContent=document.fullscreenElement?'↙ Salir de pantalla completa':'⛶ Pantalla completa'});document.addEventListener('fullscreenchange',()=>{b.textContent=document.fullscreenElement?'↙ Salir de pantalla completa':'⛶ Pantalla completa'})})();
+</script>
 </body>
 </html>
