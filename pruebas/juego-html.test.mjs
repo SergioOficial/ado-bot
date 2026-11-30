@@ -67,7 +67,7 @@ export const pruebas = [
     const elementos = Object.fromEntries(["c", "start", "score", "best", "level", "difficulty", "pause", "restart", "overlay", "overlayText", "overlayTitle"].map((id) => [id, {
       style: {}, textContent: "", addEventListener: (tipo, cb) => { listeners[`${id}:${tipo}`] = cb; },
     }]));
-    elementos.c.getContext = () => ({ fillRect() {}, createLinearGradient() { return { addColorStop() {} }; }, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {}, save() {}, restore() {}, ellipse() {}, set fillStyle(_v) {}, set strokeStyle(_v) {}, set lineWidth(_v) {}, set shadowColor(_v) {}, set shadowBlur(_v) {} });
+    elementos.c.getContext = () => ({ fillRect() {}, createLinearGradient() { return { addColorStop() {} }; }, beginPath() {}, roundRect() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {}, save() {}, restore() {}, ellipse() {}, set fillStyle(_v) {}, set strokeStyle(_v) {}, set lineWidth(_v) {}, set shadowColor(_v) {}, set shadowBlur(_v) {} });
     let intervalos = 0, tick;
     const document = {
       getElementById: (id) => elementos[id], querySelectorAll: () => [],
