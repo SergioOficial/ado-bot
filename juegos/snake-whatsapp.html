@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Snake</title>
+<style>
+body{margin:0;padding:12px;background:#111b21;color:#e9edef;font:15px system-ui;text-align:center}h2{color:#25d366}#score{font-weight:bold;color:#25d366;margin:8px}canvas{width:min(92vw,300px);height:auto;background:#0b141a;border:2px solid #25d366;border-radius:8px;touch-action:none}.pad{display:grid;grid-template-columns:repeat(3,58px);gap:5px;justify-content:center;margin:12px auto}.pad button,button{border:0;border-radius:9px;padding:10px;background:#202c33;color:#fff;font-size:18px}.pad button:active,button:active{background:#25d366;color:#111}#over{display:none}
+</style></head><body>
+<h2>🐍 Snake</h2><div id="score">Puntos: 0</div><button id="start">▶ Jugar</button><canvas id="c" width="300" height="300"></canvas><div id="over"><p id="final"></p><button id="again">↻ Otra vez</button></div>
+<div class="pad"><span></span><button data-d="up">⬆</button><span></span><button data-d="left">⬅</button><button data-d="down">⬇</button><button data-d="right">➡</button></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),N=15,S=20;let snake,dir,next,food,score,timer;
+function place(){do{food={x:Math.random()*N|0,y:Math.random()*N|0}}while(snake.some(p=>p.x===food.x&&p.y===food.y))}
+function draw(){x.fillStyle='#0b141a';x.fillRect(0,0,300,300);x.fillStyle='#ff5252';x.fillRect(food.x*S+2,food.y*S+2,S-4,S-4);snake.forEach((p,i)=>{x.fillStyle=i?'#25d366':'#a7f3c9';x.fillRect(p.x*S+1,p.y*S+1,S-2,S-2)})}
+function end(){clearInterval(timer);document.getElementById('final').textContent='Fin de la partida · Puntos: '+score;document.getElementById('over').style.display='block';window.AdoGames?.submit('snake',score)}
+function tick(){dir=next;let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y},eat=h.x===food.x&&h.y===food.y,body=eat?snake:snake.slice(0,-1);if(h.x<0||h.y<0||h.x>=N||h.y>=N||body.some(p=>p.x===h.x&&p.y===h.y))return end();snake.unshift(h);if(eat){score+=10;document.getElementById('score').textContent='Puntos: '+score;place()}else snake.pop();draw()}
+function start(){clearInterval(timer);snake=[{x:7,y:7}];dir=next={x:1,y:0};score=0;place();document.getElementById('score').textContent='Puntos: 0';document.getElementById('over').style.display='none';document.getElementById('start').style.display='none';timer=setInterval(tick,135);draw()}
+const D={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};function turn(k){let d=D[k];if(d&&!(d.x===-dir.x&&d.y===-dir.y))next=d}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>turn(b.dataset.d));document.onkeydown=e=>{let k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(k){turn(k);e.preventDefault()}};let sx=0,sy=0;c.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};c.ontouchend=e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>18)turn(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up')};document.getElementById('start').onclick=start;document.getElementById('again').onclick=start;draw();
+</script><script src="/game-bridge.js"></script></body></html>
