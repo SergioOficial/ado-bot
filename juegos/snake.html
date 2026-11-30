@@ -8,49 +8,109 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=yes">
-<title>Snake</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#100d20">
+<title>Ado Snake</title>
 <style>
-  body{margin:0;background:#111b21;color:#e9edef;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px}
-  h1{font-size:20px;margin:6px} #score{font-size:16px;margin:4px;color:#25d366;font-weight:700}
-  canvas{max-width:100%;height:auto;background:#0b141a;border:2px solid #25d366;border-radius:8px;touch-action:none}
-  .pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;margin-top:12px}
-  .pad button{height:52px;font-size:22px;border:0;border-radius:10px;background:#202c33;color:#e9edef}
-  .pad button:active{background:#25d366;color:#111}
-  #over{display:none;text-align:center;margin-top:10px}
-  #over button{background:#25d366;color:#111;border:0;padding:10px 22px;border-radius:8px;font-weight:700;font-size:16px}
+:root{color-scheme:dark;--bg:#100d20;--panel:#1b1730;--purple:#a78bfa;--pink:#f0abfc;--mint:#6ee7b7;--text:#f5f3ff;--muted:#aaa3c2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#493078 0,transparent 55%),linear-gradient(160deg,#100d20,#111827 65%,#17102b);color:var(--text);font-family:system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px 12px 28px}
+main{width:min(100%,430px);display:flex;flex-direction:column;align-items:center;gap:13px}
+h1{margin:0;font-size:28px;letter-spacing:.5px;text-shadow:0 0 22px #c084fc88}
+.sub{margin:-9px 0 0;color:var(--muted);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+.stats{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#ffffff0b;border:1px solid #c4b5fd24;border-radius:14px;padding:9px 5px;text-align:center;box-shadow:inset 0 1px #ffffff0a}
+.stat span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.stat strong{font-size:19px;color:#e9d5ff;font-variant-numeric:tabular-nums}
+.options{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid #c4b5fd30;border-radius:13px;padding:10px 12px}
+.options label{font-size:13px;color:var(--muted)}
+select{background:#29213f;color:var(--text);border:1px solid #8b5cf688;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;outline:none}
+.board{position:relative;width:min(100%,360px);aspect-ratio:1;border-radius:18px;padding:5px;background:linear-gradient(135deg,#c084fc,#6d28d9,#f0abfc);box-shadow:0 12px 38px #0008,0 0 28px #a855f744}
+canvas{display:block;width:100%;height:100%;border-radius:14px;background:#100d20;touch-action:none}
+.overlay{position:absolute;inset:5px;border-radius:14px;background:#100d20d9;backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.overlay h2{margin:0 0 6px;font-size:24px}.overlay p{margin:0 0 14px;color:#d8cfee;font-size:13px}
+button{border:0;border-radius:11px;background:linear-gradient(135deg,#c084fc,#8b5cf6);color:#170e2a;font-weight:800;padding:11px 19px;font-size:14px;box-shadow:0 5px 18px #8b5cf644;cursor:pointer}
+button:active{transform:scale(.97)}
+#pause{background:#ffffff12;color:var(--text);border:1px solid #c4b5fd44;box-shadow:none;padding:9px 15px}
+.actions{display:flex;gap:9px;align-items:center}
+.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);gap:6px;margin-top:2px}
+.pad button{padding:0;font-size:21px;border:1px solid #c4b5fd30;background:#ffffff10;color:var(--text);box-shadow:none}
+.pad button:active{background:#a78bfa;color:#160d27}
+.hint{font-size:11px;color:var(--muted);text-align:center;margin:0}
+@media(min-width:600px){body{padding-top:25px}}
 </style>
 </head>
 <body>
-<h1>🐍 Snake</h1>
-<div id="score">Puntos: 0</div>
-<button id="inicio" type="button">▶ Jugar</button>
-<canvas id="c" width="330" height="330"></canvas>
-<div id="over"><p id="final"></p><button onclick="reset()">▶ Jugar de nuevo</button></div>
-<div class="pad">
-  <span></span><button data-d="up">⬆️</button><span></span>
-  <button data-d="left">⬅️</button><button data-d="down">⬇️</button><button data-d="right">➡️</button>
-</div>
+<main>
+  <h1>🐍 Ado Snake</h1>
+  <p class="sub">Eat · Grow · Survive</p>
+  <section class="stats" aria-label="Marcador">
+    <div class="stat"><span>Puntuación</span><strong id="score">0</strong></div>
+    <div class="stat"><span>Récord</span><strong id="best">0</strong></div>
+    <div class="stat"><span>Nivel</span><strong id="level">1</strong></div>
+  </section>
+  <div class="options"><label for="difficulty">Dificultad</label>
+    <select id="difficulty">
+      <option value="easy">🟢 Fácil</option>
+      <option value="normal" selected>🟡 Normal</option>
+      <option value="hard">🔴 Difícil</option>
+    </select>
+  </div>
+  <div class="board">
+    <canvas id="c" width="360" height="360" aria-label="Tablero de Snake"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="overlayTitle">¡Prepárate!</h2>
+      <p id="overlayText">Come las frutas, crece y evita chocar.</p>
+      <button id="start">▶ Jugar</button>
+    </div>
+  </div>
+  <div class="actions"><button id="pause" type="button">Ⅱ Pausar</button><button id="restart" type="button">↻ Reiniciar</button></div>
+  <div class="pad" aria-label="Controles táctiles">
+    <span></span><button data-d="up" aria-label="Arriba">▲</button><span></span>
+    <button data-d="left" aria-label="Izquierda">◀</button><button data-d="down" aria-label="Abajo">▼</button><button data-d="right" aria-label="Derecha">▶</button>
+  </div>
+  <p class="hint">Usa las flechas del teclado o los controles táctiles.</p>
+</main>
 <script>
-const cv=document.getElementById('c'),x=cv.getContext('2d'),N=15,S=22;
-let snake,dir,next,food,score,timer;
-function reset(){document.getElementById('inicio').style.display='none';snake=[{x:7,y:7}];dir=next={x:1,y:0};score=0;place();document.getElementById('score').textContent='Puntos: 0';document.getElementById('over').style.display='none';clearInterval(timer);timer=setInterval(tick,130)}
-function place(){food={x:Math.floor(Math.random()*N),y:Math.floor(Math.random()*N)};if(snake.some(s=>s.x===food.x&&s.y===food.y))place()}
-function tick(){dir=next;const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};
-  if(h.x<0||h.y<0||h.x>=N||h.y>=N||snake.some(s=>s.x===h.x&&s.y===h.y)){clearInterval(timer);document.getElementById('final').textContent='Fin de la partida. Puntos: '+score;document.getElementById('over').style.display='block';window.AdoGames?.submit('snake',score);return}
-  snake.unshift(h);
-  if(h.x===food.x&&h.y===food.y){score+=10;document.getElementById('score').textContent='Puntos: '+score;if(snake.length===N*N){clearInterval(timer);document.getElementById('final').textContent='¡Ganaste! Puntos: '+score;document.getElementById('over').style.display='block';window.AdoGames?.submit('snake',score);return}place()}else snake.pop();
-  x.fillStyle='#0b141a';x.fillRect(0,0,330,330);
-  x.fillStyle='#ff5252';x.fillRect(food.x*S+2,food.y*S+2,S-4,S-4);
-  snake.forEach((s,i)=>{x.fillStyle=i?'#25d366':'#a7f3c9';x.fillRect(s.x*S+1,s.y*S+1,S-2,S-2)})}
-const DIRS={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-function turn(d){const nd=DIRS[d];if(dir&&nd&&!(nd.x===-dir.x&&nd.y===-dir.y))next=nd}
+const cv=document.getElementById('c'),ctx=cv.getContext('2d'),N=18,C=20;
+const $=id=>document.getElementById(id);
+const speeds={easy:175,normal:125,hard:82};
+let snake=[],dir={x:1,y:0},next={x:1,y:0},food={x:12,y:9},score=0,timer=null,state='ready',tickCount=0;
+let best=Number(localStorage.getItem('ado-snake-best')||0);
+$('best').textContent=best;
+function rand(n){return Math.floor(Math.random()*n)}
+function placeFood(){do{food={x:rand(N),y:rand(N)}}while(snake.some(s=>s.x===food.x&&s.y===food.y))}
+function draw(){
+  const g=ctx.createLinearGradient(0,0,360,360);g.addColorStop(0,'#17112b');g.addColorStop(1,'#0d1725');ctx.fillStyle=g;ctx.fillRect(0,0,360,360);
+  ctx.strokeStyle='#c4b5fd12';ctx.lineWidth=1;
+  for(let i=0;i<=N;i++){ctx.beginPath();ctx.moveTo(i*C,0);ctx.lineTo(i*C,360);ctx.stroke();ctx.beginPath();ctx.moveTo(0,i*C);ctx.lineTo(360,i*C);ctx.stroke()}
+  // Fruta brillante con tallo y halo
+  const fx=food.x*C+C/2,fy=food.y*C+C/2;ctx.save();ctx.shadowColor='#fb7185';ctx.shadowBlur=18;ctx.fillStyle='#fb547b';ctx.beginPath();ctx.arc(fx,fy+1,7,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#86efac';ctx.beginPath();ctx.ellipse(fx+4,fy-7,4,2, -.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#bbf7d0';ctx.beginPath();ctx.moveTo(fx,fy-4);ctx.lineTo(fx+1,fy-9);ctx.stroke();ctx.restore();
+  snake.forEach((s,i)=>{const px=s.x*C+2,py=s.y*C+2;const grad=ctx.createLinearGradient(px,py,px+C,py+C);if(i===0){grad.addColorStop(0,'#f0abfc');grad.addColorStop(1,'#a78bfa')}else{grad.addColorStop(0,'#6ee7b7');grad.addColorStop(1,'#34d399')}ctx.fillStyle=grad;ctx.shadowColor=i===0?'#c084fc':'#34d399';ctx.shadowBlur=i===0?12:4;roundRect(px,py,C-4,C-4,6);ctx.fill();ctx.shadowBlur=0;
+    if(i===0){ctx.fillStyle='#24133c';const ex=s.x*C+(dir.x===1?14:dir.x===-1?5:dir.y===1?6:14),ey=s.y*C+(dir.y===1?14:dir.y===-1?5:dir.x!==0?6:14);ctx.beginPath();ctx.arc(ex,ey,1.8,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(ex+(dir.x===0?5:0),ey+(dir.y===0?5:0),1.8,0,Math.PI*2);ctx.fill()}
+  });
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r)}
+function updateStats(){$('score').textContent=score;$('best').textContent=best;$('level').textContent=1+Math.floor(score/50)}
+function setOverlay(title,message,button){$('overlayTitle').textContent=title;$('overlayText').textContent=message;$('start').textContent=button;$('overlay').style.display='flex'}
+function start(){clearInterval(timer);snake=[{x:8,y:9},{x:7,y:9},{x:6,y:9}];dir={x:1,y:0};next={x:1,y:0};score=0;tickCount=0;placeFood();updateStats();state='playing';$('overlay').style.display='none';schedule();draw()}
+function schedule(){clearInterval(timer);if(state==='playing'){const base=speeds[$('difficulty').value];timer=setInterval(tick,Math.max(48,base-Math.floor(score/50)*5))}}
+function finish(won=false){clearInterval(timer);state='over';if(score>best){best=score;localStorage.setItem('ado-snake-best',best)}updateStats();window.AdoGames?.submit('snake',score);setOverlay(won?'🏆 ¡Victoria!':'💥 Fin de la partida',won?'¡Has completado todo el tablero! Puntos: '+score:'Puntuación final: '+score+' · Récord: '+best,'↻ Jugar otra vez')}
+function tick(){dir=next;const h={x:snake[0].x+dir.x,y:snake[0].y+dir.y},eats=h.x===food.x&&h.y===food.y;const body=eats?snake:snake.slice(0,-1);
+ if(h.x<0||h.y<0||h.x>=N||h.y>=N||body.some(s=>s.x===h.x&&s.y===h.y)){finish();return}
+ snake.unshift(h);if(eats){score+=10;placeFood();updateStats();if(snake.length===N*N){finish(true);return}const expected=Math.max(48,speeds[$('difficulty').value]-Math.floor(score/50)*5);if(expected!==currentSpeed){currentSpeed=expected;schedule()}}else snake.pop();draw()}
+let currentSpeed=0;
+function pause(){if(state==='playing'){state='paused';clearInterval(timer);setOverlay('⏸ Pausado','Tómate un respiro. Tu partida sigue aquí.','▶ Continuar')}else if(state==='paused'){state='playing';$('overlay').style.display='none';schedule()}}
+$('start').addEventListener('click',()=>state==='paused'?(state='playing',$('overlay').style.display='none',schedule()):start());
+$('pause').addEventListener('click',pause);$('restart').addEventListener('click',start);
+$('difficulty').addEventListener('change',()=>{if(state==='playing'){currentSpeed=speeds[$('difficulty').value];schedule()}});
+const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
+function turn(d){const v=dirs[d];if(v&&!(v.x===-dir.x&&v.y===-dir.y))next=v}
 document.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>turn(b.dataset.d)));
-document.addEventListener('keydown',e=>{const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(k){turn(k);e.preventDefault()}});
-let tx,ty;cv.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
-cv.addEventListener('touchmove',e=>{const dx=e.touches[0].clientX-tx,dy=e.touches[0].clientY-ty;if(Math.abs(dx)+Math.abs(dy)>24){turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'));tx=e.touches[0].clientX;ty=e.touches[0].clientY}e.preventDefault()},{passive:false});
-document.getElementById('inicio').addEventListener('click',reset);
-x.fillStyle='#0b141a';x.fillRect(0,0,330,330);
+document.addEventListener('keydown',e=>{const k={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',' ':'pause'}[e.key];if(k==='pause'){pause();e.preventDefault()}else if(k){turn(k);e.preventDefault()}});
+let sx=0,sy=0;cv.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>18)turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up'))},{passive:true});
+draw();
 </script>
 <script src="/game-bridge.js"></script>
 </body>
