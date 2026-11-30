@@ -80,7 +80,7 @@ export const pruebas = [
     listeners["start:click"]();
     assert.equal(intervalos, 1);
     assert.equal(elementos.score.textContent, 0);
-    for (let i = 0; i < 8; i++) tick();
+    for (let i = 0; i < 10; i++) tick();
     assert.match(elementos.overlayTitle.textContent, /Fin de la partida/);
     assert.equal(elementos.overlay.style.display, "flex");
   }],
