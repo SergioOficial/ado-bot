@@ -79,7 +79,7 @@ export const pruebas = [
     listeners["document:keydown"]({ key: "ArrowUp", preventDefault() {} });
     listeners["start:click"]();
     assert.equal(intervalos, 1);
-    assert.equal(elementos.score.textContent, "0");
+    assert.equal(elementos.score.textContent, 0);
     for (let i = 0; i < 8; i++) tick();
     assert.match(elementos.overlayTitle.textContent, /Fin de la partida/);
     assert.equal(elementos.overlay.style.display, "flex");
