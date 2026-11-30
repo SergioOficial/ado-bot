@@ -64,24 +64,24 @@ export const pruebas = [
     const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1];
     assert.ok(script); assert.doesNotMatch(html, /(?:src|href)=["']https?:/i);
     const listeners = {};
-    const elementos = Object.fromEntries(["c", "inicio", "score", "over", "final"].map((id) => [id, {
+    const elementos = Object.fromEntries(["c", "start", "score", "best", "level", "difficulty", "pause", "restart", "overlay", "overlayText", "overlayTitle"].map((id) => [id, {
       style: {}, textContent: "", addEventListener: (tipo, cb) => { listeners[`${id}:${tipo}`] = cb; },
     }]));
-    elementos.c.getContext = () => ({ fillRect() {}, set fillStyle(_v) {} });
+    elementos.c.getContext = () => ({ fillRect() {}, createLinearGradient() { return { addColorStop() {} }; }, beginPath() {}, roundRect() {}, moveTo() {}, lineTo() {}, stroke() {}, arc() {}, fill() {}, save() {}, restore() {}, ellipse() {}, set fillStyle(_v) {}, set strokeStyle(_v) {}, set lineWidth(_v) {}, set shadowColor(_v) {}, set shadowBlur(_v) {} });
     let intervalos = 0, tick;
     const document = {
       getElementById: (id) => elementos[id], querySelectorAll: () => [],
       addEventListener: (tipo, cb) => { listeners[`document:${tipo}`] = cb; },
     };
     const math = Object.create(Math); math.random = () => 0;
-    vm.runInNewContext(script, { document, Math: math, clearInterval() {}, setInterval(cb) { tick = cb; intervalos++; return 1; } });
+    vm.runInNewContext(script, { document, Math: math, window: {}, localStorage: { getItem: () => "0", setItem() {} }, clearInterval() {}, setInterval(cb) { tick = cb; intervalos++; return 1; } });
     assert.equal(intervalos, 0);
     listeners["document:keydown"]({ key: "ArrowUp", preventDefault() {} });
-    listeners["inicio:click"]();
+    listeners["start:click"]();
     assert.equal(intervalos, 1);
-    assert.equal(elementos.score.textContent, "Puntos: 0");
-    for (let i = 0; i < 8; i++) tick();
-    assert.match(elementos.final.textContent, /Fin de la partida/);
-    assert.equal(elementos.over.style.display, "block");
+    assert.equal(elementos.score.textContent, 0);
+    for (let i = 0; i < 10; i++) tick();
+    assert.match(elementos.overlayTitle.textContent, /Fin de la partida/);
+    assert.equal(elementos.overlay.style.display, "flex");
   }],
 ];

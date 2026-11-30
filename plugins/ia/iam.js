@@ -19,6 +19,10 @@ export default {
       );
     }
 
+    if (!String(process.env.SUNO_API_KEY || "").trim()) {
+      return enviartexto("⚠️ El administrador debe configurar SUNO_API_KEY en el entorno del VPS para activar Ado Música.");
+    }
+
     await sock.sendMessage(from, { react: { text: "🎵", key: m.key } });
     const waitMsg = await sock.sendMessage(
       from,
