@@ -172,7 +172,7 @@ export default {
       const thumbnail = Buffer.from(await imageResponse.arrayBuffer());
 
       const textoConCreditos = texto +
-        `\\n\\n*ᴍᴀᴅᴇ ʙʏ ᴛʜᴇ sᴇʀɢɪᴏ ᴅᴇᴠ*\\n*ᴛʜᴇsᴇʀɢɪᴏ_ʏᴛ* · *ᴛʜᴇsᴇʀɢɪᴏʏᴛ_2214*`;
+        `\n\n*ᴍᴀᴅᴇ ʙʏ ᴛʜᴇ sᴇʀɢɪᴏ ᴅᴇᴠ*\n*ᴛʜᴇsᴇʀɢɪᴏ_ʏᴛ* · *ᴛʜᴇsᴇʀɢɪᴏʏᴛ_2214*`;
 
       await sock.sendMessage(
         from,
