@@ -61,6 +61,11 @@ export const pruebas = [
       esVerdad(ejecutar({ "node_modules/desconocido": { link: true } }).status !== 0, "permitió un enlace local");
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }],
+  ["el lock no reinstala paquetes huérfanos retirados", () => {
+    const paquetes = JSON.parse(leer("package-lock.json")).packages;
+    esVerdad(!paquetes["node_modules/git"], "volvió el paquete git no utilizado");
+    esVerdad(!paquetes["node_modules/baileys_helper"], "volvió un paquete sin uso");
+  }],
   ["Termux se detecta aunque el sistema se identifique como Linux", () => {
     const texto = leer("instalar.sh");
     const parte = texto.slice(texto.indexOf("detectar_entorno() {"), texto.indexOf("version_de()"));
