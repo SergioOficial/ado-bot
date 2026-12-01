@@ -26,9 +26,11 @@ on:
 permissions:
   contents: read
 
+# riokuroxi-svg: cada ejecución conserva sus resultados; una prueba manual no
+# debe cancelar los checks del push ni dejar un estado engañoso en el commit.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   suite:
