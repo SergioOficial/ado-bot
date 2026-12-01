@@ -235,7 +235,7 @@ const pkg = JSON.parse(readFileSync(join(RAIZ, "package.json"), "utf8"));
 const conteo = await contarPlugins();
 const pruebas = CON_PRUEBAS ? contarPruebas() : null;
 
-/** La versión de Node que pide el bot, en corto: «20.9+». */
+/** La versión de Node que pide el bot, en corto: «22.13+». */
 function versionDeNode() {
   const minimo = (pkg.engines && pkg.engines.node) || ">=20";
   const m = String(minimo).match(/(\d+)(?:\.(\d+))?/);

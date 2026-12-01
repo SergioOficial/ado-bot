@@ -158,6 +158,10 @@ export default {
       lineas.push("");
       lineas.push(LEYENDA);
       lineas.push("");
+      // Corrección de Roxi: no atribuir al bot un canal ajeno a Ado.
+      // Si el dueño configuró otro canal, solo se usa su metadata de newsletter:
+      // un JID numérico no permite reconstruir un enlace público de invitación.
+      if (!canalPropio) lineas.push("📢 Canal: https://whatsapp.com/channel/0029Vb758GP6rsQkqWy5Xm2j");
       lineas.push(CREDITO);
       texto = lineas.join("\n");
     }

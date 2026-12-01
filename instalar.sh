@@ -43,8 +43,8 @@ REPO="https://github.com/SergioOficial/ado-bot.git"
 NOMBRE="Ado-Bot"
 DIR="${ADO_DIR:-$HOME/ado-bot}"
 RAMA="${ADO_BRANCH:-main}"
-MIN_NODE_MAYOR=20
-MIN_NODE_MENOR=9
+MIN_NODE_MAYOR=22
+MIN_NODE_MENOR=13
 SOLO_ACTUALIZAR=0
 QUIERE_ARRANCAR="${ADO_ARRANCAR:-auto}"
 
@@ -116,8 +116,6 @@ detectar_entorno() {
   esac
 
   ENTORNO="$SO"
-  case "${PREFIX:-}" in */com.termux/*) ENTORNO="Termux (Android)" ;; esac
-  [ -n "${TERMUX_VERSION:-}" ] && ENTORNO="Termux (Android)"
   case "$SO" in
     Darwin) ENTORNO="macOS" ;;
     Linux)
@@ -126,6 +124,9 @@ detectar_entorno() {
       grep -qi microsoft /proc/version 2>/dev/null && ENTORNO="WSL ($ENTORNO)"
       ;;
   esac
+  # Corrección de Roxi: Linux no debe sobrescribir la detección de Termux.
+  case "${PREFIX:-}" in */com.termux/*) ENTORNO="Termux (Android)" ;; esac
+  [ -n "${TERMUX_VERSION:-}" ] && ENTORNO="Termux (Android)"
   { [ -f /.dockerenv ] || [ -f /run/.containerenv ]; } && ENTORNO="$ENTORNO · contenedor"
 
   TERMUX=0
@@ -208,11 +209,11 @@ else
 fi
 if [ -f package-lock.json ] && [ ! -d node_modules ]; then
   # Instalación limpia: `npm ci` respeta el lock al milímetro y no lo reescribe.
-  SALIDA_NPM="$(npm ci --no-audit --no-fund --loglevel=error 2>&1)" || SALIDA_NPM=""
-  [ -n "$SALIDA_NPM" ] || SALIDA_NPM="$(npm install --no-audit --no-fund --loglevel=error 2>&1)" || {
+  # Corrección de Roxi: comprobar el código de salida, no si npm imprimió texto.
+  if ! SALIDA_NPM="$(npm ci --no-audit --no-fund --loglevel=error 2>&1)"; then
     printf '%s\n' "$SALIDA_NPM" >&2
-    morir "Falló la instalación de dependencias." "Prueba a mano:  cd $DIR && npm install"
-  }
+    morir "Falló npm ci; no se modificó el lockfile de forma automática." "Revisa el error y vuelve a intentarlo en $DIR."
+  fi
 else
   SALIDA_NPM="$(npm install --no-audit --no-fund --loglevel=error 2>&1)" || {
     printf '%s\n' "$SALIDA_NPM" >&2

@@ -46,4 +46,5 @@ for (const archivo of archivos) {
 }
 
 console.log(`\n${pasan} pruebas pasan · ${fallan.length} fallan`);
-process.exit(fallan.length ? 1 : 0);
+// Dejar que Node procese errores asíncronos pendientes antes de terminar.
+process.exitCode = fallan.length ? 1 : 0;

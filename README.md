@@ -21,7 +21,7 @@
 </picture></a>
 <a href="#instalacion"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/insignia-node-oscura.svg">
-  <img src="docs/assets/insignia-node-clara.svg" height="50" alt="Node 20.9 o superior">
+  <img src="docs/assets/insignia-node-clara.svg" height="50" alt="Node 22.13 o superior">
 </picture></a>
 
 [![CI](https://github.com/SergioOficial/ado-bot/actions/workflows/test.yml/badge.svg)](https://github.com/SergioOficial/ado-bot/actions/workflows/test.yml)
@@ -110,7 +110,7 @@ Si el código caduca sin confirmarse, avisa y te dice cómo pedir otro.
 | Paso | Qué hace |
 |---|---|
 | 1 | Mira dónde corre (Termux, Linux, macOS, WSL, contenedor) y con qué arquitectura. |
-| 2 | Comprueba `git` y que Node sea **20.9 o superior**; si falta algo, da la orden exacta y no toca nada más. |
+| 2 | Comprueba `git` y que Node sea **22.13 o superior**; si falta algo, da la orden exacta y no toca nada más. |
 | 3 | Clona el bot en `~/ado-bot`, o lo actualiza. Si ya estaba al día lo dice y no reescribe nada. |
 | 4 | Instala las dependencias. La primera vez es el paso lento: descarga `sharp` y sus binarios. |
 | 5 | Copia `.env.example` a `.env` **solo si no existe**. Tu `.env` nunca se toca. |
@@ -205,7 +205,7 @@ cargados de verdad. Si añades un comando, aparece; si lo borras, desaparece.
 <details>
 <summary><strong>🩸 Instalaciones</strong> — Paso a paso</summary>
 
-Requisitos en todos los casos: **Node.js 20 o superior**, `git` y conexión a
+Requisitos en todos los casos: **Node.js 22.13 o superior**, `git` y conexión a
 internet. Nada más.
 
 1. Instala Termux **desde F-Droid o GitHub**, no desde Play Store (esa versión
@@ -301,7 +301,7 @@ comentadas en `.env.example`.
    ```bash
    sudo apt update && sudo apt upgrade -y
    ```
-2. Instala Node 20 (el de los repositorios suele ser viejo) y las herramientas
+2. Instala Node 22.13 o superior (el de los repositorios suele ser viejo) y las herramientas
    de compilación:
    ```bash
    curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
@@ -335,7 +335,7 @@ comentadas en `.env.example`.
 <details>
 <summary><strong>☁️ Hosting con panel</strong> — (BotKeep, Railway, Pterodactyl…)</summary>
 1. Sube el repositorio a tu cuenta (o haz un fork) y conéctalo al panel.
-2. Pon el proyecto en Node 20.
+2. Pon el proyecto en Node 22.13 o superior.
 3. En Variables de entorno añade:
    · WHATSAPP_NUMBER — tu número con código de país.
    · GITHUB_TOKEN — opcional, solo para .reporte e .invite.

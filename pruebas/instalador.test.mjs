@@ -15,7 +15,9 @@
  *     instalador decía «todo en su sitio» con un plugin roto dentro. Como los
  *     dos se encadenan, el error se tapaba entre los dos.
  */
-import { readFileSync } from "fs";
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from "fs";
+import { tmpdir } from "os";
+import { spawnSync } from "child_process";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { esVerdad } from "./ayuda.mjs";
@@ -31,6 +33,29 @@ const codigo = (texto) =>
     .join("\n");
 
 export const pruebas = [
+  ["la suite no oculta errores asíncronos después de las pruebas", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ado-suite-"));
+    try {
+      mkdirSync(join(dir, "node_modules"));
+      mkdirSync(join(dir, "pruebas"));
+      writeFileSync(join(dir, "pruebas", "error.test.mjs"),
+        'setTimeout(() => Promise.reject(new Error("fallo tardío")), 20); export const pruebas = [["ok", () => {}]];');
+      const resultado = spawnSync(process.execPath, [join(RAIZ, "scripts/probar.mjs")], { cwd: dir, encoding: "utf8", timeout: 5000 });
+      esVerdad(resultado.status !== 0 && resultado.stderr.includes("fallo tardío"), "se ocultó el fallo asíncrono");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }],
+  ["Termux se detecta aunque el sistema se identifique como Linux", () => {
+    const texto = leer("instalar.sh");
+    const parte = texto.slice(texto.indexOf("detectar_entorno() {"), texto.indexOf("version_de()"));
+    const script = `${parte}\nTERMUX_VERSION=0.118 PREFIX=/data/data/com.termux/files/usr; detectar_entorno; echo TERMUX=$TERMUX`;
+    const resultado = spawnSync("bash", ["-c", script], { encoding: "utf8" });
+    esVerdad(resultado.status === 0 && resultado.stdout.includes("TERMUX=1"), "Termux fue tratado como Linux genérico");
+  }],
+  ["npm ci fallido no se confunde con éxito ni modifica el lockfile", () => {
+    const texto = leer("instalar.sh");
+    esVerdad(/if ! SALIDA_NPM="\$\(npm ci/.test(texto), "el resultado de npm ci debe decidirse por su código de salida");
+    esVerdad(texto.includes("Falló npm ci; no se modificó el lockfile"), "falta diagnóstico sin sustitución silenciosa");
+  }],
   ["el instalador no escribe en /tmp a pelo", () => {
     const ejecutable = codigo(leer("instalar.sh"));
     esVerdad(!/\/tmp\//.test(ejecutable), "volvió a aparecer una ruta /tmp en el código");

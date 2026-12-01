@@ -127,7 +127,7 @@ export function portada(datos, tema = "oscura") {
   const reclamo = "El bot de WhatsApp modular, sin cajas negras.";
   const apoyo = "Se conecta con Baileys, arranca con un código de vinculación";
   const apoyo2 = "y cada comando es un archivo que puedes leer, cambiar o borrar.";
-  const chips = ["Node 20.9+", "AGPL-3.0", "Baileys", `${datos.categorias} categorías`];
+  const chips = ["Node 22.13+", "AGPL-3.0", "Baileys", `${datos.categorias} categorías`];
 
   let x = 66;
   const chipSvg = chips

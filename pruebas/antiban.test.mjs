@@ -347,9 +347,9 @@ pruebas.push(
     esVerdad(LEYENDA.includes("Ⓓ Dueño • Ⓟ Premium • Ⓐ Admin"), "renglón de símbolos");
     esVerdad(LEYENDA.includes("Ⓖ Grupos • Ⓛ Límite"), "grupos y límite");
     esVerdad(LEYENDA.includes("〔 🔖 GUÍA RÁPIDA 〕"), "título");
-    esVerdad(CREDITO.includes("Shin-MD · Bot de WhatsApp Profesional"), "nombre");
+    esVerdad(CREDITO.includes("Base: Shin-MD · mensajería multidispositivo"), "nombre");
     esVerdad(CREDITO.includes("github.com/riokuroxi-svg/Shin-MD"), "repo");
-    esVerdad(CREDITO.includes("https://whatsapp.com/channel/0029VbDVFpSGJP89hfZUe522"), "canal");
+    esVerdad(!CREDITO.includes("whatsapp.com/channel/"), "el crédito no reemplaza el canal de Ado");
   }],
 
   ["las marcas salen de los plugins, no de una lista a mano", () => {
