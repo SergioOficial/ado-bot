@@ -181,9 +181,7 @@ if [ -d "$DIR/.git" ]; then
     fi
     [ -n "$SUCIO" ] && dato "ojo: tienes cambios propios sin guardar en $DIR"
   else
-    aviso "no pude actualizar solo: hay cambios locales que chocan"
-    dato "mira qué es con:  git -C $DIR status"
-    dato "yo sigo con lo que hay instalado"
+    morir "No pude actualizar sin sobrescribir cambios locales." "Revisa: git -C $DIR status. No se modificaron las dependencias."
   fi
 elif [ -e "$DIR" ]; then
   morir "$DIR ya existe y no es una instalación del bot." "Muévelo, o instala en otro sitio:  --dir /otra/ruta"
@@ -206,6 +204,14 @@ if [ -d node_modules ]; then
   dato "ya había dependencias: solo se toca lo que haya cambiado"
 else
   dato "la primera vez descarga sharp y sus binarios: es el paso lento"
+fi
+# npm 12 bloquea dependencias Git por defecto. Este lock usa dos repositorios
+# necesarios; se permiten SOLO para esta ejecución tras comprobar origen y SHA.
+# Corrección de Roxi: sin esta comprobación Termux falla con EALLOWGIT.
+NPM_MAYOR="$(npm -v | cut -d. -f1)"
+if [ "$NPM_MAYOR" -ge 12 ]; then
+  node scripts/verificar-lock-git.mjs || morir "El lock contiene dependencias Git no autorizadas." "Revisa package-lock.json antes de instalar."
+  export npm_config_allow_git=all
 fi
 if [ -f package-lock.json ] && [ ! -d node_modules ]; then
   # Instalación limpia: `npm ci` respeta el lock al milímetro y no lo reescribe.
@@ -261,7 +267,7 @@ else
   aviso "el verificador encontró algo; esto es lo último que dijo:"
   tail -n 12 "$REGISTRO" | sed 's/^/     /' >&2
   dato "el registro completo: $REGISTRO"
-  dato "se puede repetir cuando quieras con: ado verify"
+  morir "La verificación falló; se detiene la instalación." "Registro: $REGISTRO. Después de corregir, vuelve a ejecutar el instalador."
 fi
 
 # ── 6. El comando `ado` ──────────────────────────────────────────────────────

@@ -44,6 +44,23 @@ export const pruebas = [
       esVerdad(resultado.status !== 0 && resultado.stderr.includes("fallo tardío"), "se ocultó el fallo asíncrono");
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }],
+  ["npm 12 solo habilita Git con un lock de orígenes conocidos y revisiones fijas", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ado-lock-"));
+    const ejecutar = (packages) => {
+      writeFileSync(join(dir, "package-lock.json"), JSON.stringify({ packages }));
+      return spawnSync(process.execPath, [join(RAIZ, "scripts/verificar-lock-git.mjs")], { cwd: dir, encoding: "utf8" });
+    };
+    try {
+      const ruta = "node_modules/libsignal";
+      const valido = "git+https://github.com/whiskeysockets/libsignal-node.git#" + "a".repeat(40);
+      esVerdad(ejecutar({ [ruta]: { resolved: valido } }).status === 0, "rechazó un origen y SHA válidos");
+      esVerdad(ejecutar({ [ruta]: { resolved: valido.replace("a".repeat(40), "main") } }).status !== 0, "permitió una rama mutable");
+      esVerdad(ejecutar({ [ruta]: { resolved: valido.replace("whiskeysockets", "otro") } }).status !== 0, "permitió otro origen");
+      esVerdad(ejecutar({ "node_modules/desconocido": { resolved: valido } }).status !== 0, "permitió otro paquete");
+      esVerdad(ejecutar({ "node_modules/desconocido": { resolved: "https://ejemplo.invalid/x.tgz" } }).status !== 0, "permitió otro servidor");
+      esVerdad(ejecutar({ "node_modules/desconocido": { link: true } }).status !== 0, "permitió un enlace local");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }],
   ["Termux se detecta aunque el sistema se identifique como Linux", () => {
     const texto = leer("instalar.sh");
     const parte = texto.slice(texto.indexOf("detectar_entorno() {"), texto.indexOf("version_de()"));
