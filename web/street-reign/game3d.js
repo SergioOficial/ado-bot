@@ -7,15 +7,25 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   const cashEl=document.getElementById('cash'), heatEl=document.getElementById('heat');
   const missionTitle=document.getElementById('missionTitle'), missionText=document.getElementById('missionText');
   const toastEl=document.getElementById('toast'), vehicleTag=document.getElementById('vehicleTag');
-  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x91b7c4); scene.fog=new THREE.Fog(0x91b7c4,100,560);
+  const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9bbdca); scene.fog=new THREE.Fog(0x9bbdca,150,680);
   const camera=new THREE.PerspectiveCamera(62,1,.1,1000);
   const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6)); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=true;
   renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.12;
   const hemi=new THREE.HemisphereLight(0xd9efff,0x4b554b,2.1); scene.add(hemi);
-  const sun=new THREE.DirectionalLight(0xffedcf,2.6); sun.position.set(-100,180,90); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
+  const sun=new THREE.DirectionalLight(0xffedcf,2.6); sun.position.set(-100,180,90); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.00018;sun.shadow.normalBias=0.025; sun.shadow.camera.left=-180;sun.shadow.camera.right=180;sun.shadow.camera.top=180;sun.shadow.camera.bottom=-180;scene.add(sun);
   const mat=(color,roughness=.86)=>new THREE.MeshStandardMaterial({color,roughness});
-  const mats={grass:mat(0x647c59),road:mat(0x30383c),side:mat(0xa8a18d),line:mat(0xd9c99b),glass:mat(0x283f4a,.35),black:mat(0x14191d),white:mat(0xe5e2d8),green:mat(0xb9ec37),skin:mat(0xb9825f),shirt:mat(0x202a37),roof:mat(0x66747a)};
+  const mats={grass:mat(0x647c59),road:mat(0x30383c),side:mat(0xa8a18d),line:mat(0xd9c99b),glass:mat(0x283f4a,.22),black:mat(0x101417,.92),white:mat(0xe5e2d8),green:mat(0xb9ec37),skin:mat(0xb9825f),shirt:mat(0x202a37),roof:mat(0x66747a)};
+  // Small procedural surface maps add visual detail without downloading heavy assets.
+  function noiseTexture(base, speckle, repeatX, repeatY, count=18000){
+    const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');
+    ctx.fillStyle=base;ctx.fillRect(0,0,256,256);
+    for(let i=0;i<count;i++){const v=Math.floor(Math.random()*90)+35;ctx.fillStyle=`rgba(${v},${v},${v},${Math.random()*.16})`;ctx.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*2,1+Math.random()*2);}
+    const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeatX,repeatY);t.colorSpace=THREE.SRGBColorSpace;return t;
+  }
+  mats.road.map=noiseTexture('#30363a',true,90,90);mats.road.roughness=.98;
+  mats.grass.map=noiseTexture('#647c59',true,120,120);mats.grass.roughness=1;
+  mats.side.map=noiseTexture('#a8a18d',true,65,65);
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),mats.grass);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   const WORLD=1500, ROAD=30, BLOCK=150, STEP=BLOCK+ROAD;
   const box=(w,h,d,material,x,y,z,parent=scene)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m;};
@@ -75,13 +85,47 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
   // Three detailed drivable cars.
   function makeCar(color,x,z,rotation=0){
     const g=new THREE.Group();scene.add(g);g.position.set(x,0,z);g.rotation.y=rotation;
-    const paint=mat(color,.38), windowMat=mat(0x263e4b,.22);
-    box(8,2.1,15,paint,0,2,0,g);box(6.6,2.2,7,windowMat,0,4,0,g);
-    box(6.2,.35,6.5,paint,0,5.1,0,g);
-    for(const sx of [-1,1])for(const sz of [-1,1]){
-      const wheel=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.8,12),mats.black);wheel.rotation.z=Math.PI/2;wheel.position.set(sx*4.15,1.25,sz*4.8);wheel.castShadow=true;g.add(wheel);
+    const paint=new THREE.MeshStandardMaterial({color,metalness:.62,roughness:.27});
+    const trim=mat(0x171d20,.62), glass=new THREE.MeshStandardMaterial({color:0x182d39,metalness:.35,roughness:.16});
+    const chrome=new THREE.MeshStandardMaterial({color:0xb8c2c4,metalness:.85,roughness:.2});
+    const lamp=new THREE.MeshStandardMaterial({color:0xffe8b5,emissive:0x9a6b28,emissiveIntensity:.35});
+    const redLamp=new THREE.MeshStandardMaterial({color:0xb51f20,emissive:0x5b0909,emissiveIntensity:.3});
+    // Lower frame, sculpted body, hood and rear deck.
+    box(7.9,1.05,15.2,trim,0,1.45,0,g);
+    box(8.5,1.45,14.5,paint,0,2.05,0,g);
+    box(8.1,.48,4.1,paint,0,2.9,5.0,g);
+    box(8.1,.48,3.2,paint,0,2.9,-5.25,g);
+    // Cabin with windshield, rear glass and side windows.
+    box(6.5,2.15,6.3,glass,0,4.05,-.25,g);
+    box(6.8,.35,6.5,paint,0,5.12,-.25,g);
+    const pillar=mat(0x11191e,.35);
+    for(const sx of [-1,1]){
+      box(.22,2.15,.22,pillar,sx*3.28,4.05,2.65,g);
+      box(.22,2.15,.22,pillar,sx*3.28,4.05,-3.1,g);
+      box(.18,.18,5.4,paint,sx*3.32,5.05,-.2,g);
+      box(.28,.55,.45,paint,sx*4.25,3.15,.1,g); // mirrors
+      box(.22,.7,1.2,glass,sx*4.29,3.15,.1,g);
     }
-    const light=mat(0xffe4a5);box(1.4,.45,.25,light,-2.3,2.2,7.6,g);box(1.4,.45,.25,light,2.3,2.2,7.6,g);
+    // Front and rear bumpers, grille and lamps.
+    box(7.9,.45,.55,trim,0,1.55,7.35,g);box(7.9,.45,.55,trim,0,1.55,-7.35,g);
+    box(2.8,.55,.16,trim,0,2.0,7.34,g);
+    box(1.7,.36,.18,chrome,0,2.0,7.45,g);
+    for(const sx of [-1,1]){
+      box(1.55,.5,.2,lamp,sx*2.65,2.35,7.34,g);
+      box(1.45,.48,.2,redLamp,sx*2.65,2.35,-7.34,g);
+      box(.5,.14,.18,chrome,sx*3.55,1.95,7.3,g);
+    }
+    // Four rubber tyres with metallic rims and central hubs.
+    for(const sx of [-1,1])for(const sz of [-1,1]){
+      const wheel=new THREE.Group();wheel.position.set(sx*4.12,1.25,sz*4.8);g.add(wheel);
+      const tyre=new THREE.Mesh(new THREE.CylinderGeometry(1.18,1.18,.72,20),trim);tyre.rotation.z=Math.PI/2;tyre.castShadow=true;wheel.add(tyre);
+      const rim=new THREE.Mesh(new THREE.CylinderGeometry(.68,.68,.76,16),chrome);rim.rotation.z=Math.PI/2;wheel.add(rim);
+      const hub=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,.79,12),trim);hub.rotation.z=Math.PI/2;wheel.add(hub);
+      for(let k=0;k<5;k++){const spoke=box(.1,.12,.58,chrome,sx*.0,0,0,wheel);spoke.rotation.y=k*Math.PI/5;spoke.rotation.x=Math.PI/2;}
+    }
+    // Subtle underbody shadow and glass highlights.
+    const shadow=new THREE.Mesh(new THREE.PlaneGeometry(10,18),new THREE.MeshBasicMaterial({color:0x05090b,transparent:true,opacity:.3,depthWrite:false}));
+    shadow.rotation.x=-Math.PI/2;shadow.position.y=.08;g.add(shadow);
     return {mesh:g,speed:0,name:['RAPTOR','VORTEX','SULTAN'][cars.length]||'COUPE'};
   }
   const cars=[];cars.push(makeCar(0xb74335,-72,-105));cars.push(makeCar(0xd6a833,170,65,Math.PI/2));cars.push(makeCar(0x398ca5,-230,260,Math.PI));
