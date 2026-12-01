@@ -31,31 +31,15 @@ async function descargarDeMediafire(enlace) {
     if (!esDeMediafire(destino)) {
       throw new Error(`la descarga apunta a ${destino.hostname}, que no es Mediafire.`);
     }
-    const res = await fetch(destino, {
-      redirect: 'manual',
-      headers: { 'User-Agent': UA },
-      signal: AbortSignal.timeout(120_000),
-    });
-    if (res.status >= 300 && res.status < 400) {
-      const siguiente = res.headers.get('location');
-      if (!siguiente) throw new Error('Mediafire redirigió a ninguna parte.');
-      actual = new URL(siguiente, destino).href;
+    // Cada salto se conecta a una dirección validada, sin resolver dos veces.
+    const res = await pedirSeguro(destino.href, { max: MAX_ARCHIVO, plazo: 120_000, permitirRedireccion: true, headers: { 'User-Agent': UA } });
+    if (res.estado >= 300 && res.estado < 400) {
+      if (!res.ubicacion) throw new Error('Mediafire redirigió a ninguna parte.');
+      actual = new URL(res.ubicacion, destino).href;
       continue;
     }
-    if (!res.ok) throw new Error(`Mediafire respondió ${res.status}.`);
-
-    const largo = Number(res.headers.get('content-length') || 0);
-    if (largo > MAX_ARCHIVO) {
-      throw new Error(`el archivo pesa ${(largo / 1048576).toFixed(1)} MB y el máximo son ${MAX_ARCHIVO / 1048576} MB.`);
-    }
-    const trozos = [];
-    let total = 0;
-    for await (const trozo of res.body) {
-      total += trozo.length;
-      if (total > MAX_ARCHIVO) throw new Error('el archivo pasó del tope mientras se descargaba.');
-      trozos.push(trozo);
-    }
-    return { buffer: Buffer.concat(trozos), tipo: res.headers.get('content-type') || '' };
+    if (res.estado < 200 || res.estado >= 300) throw new Error(`Mediafire respondió ${res.estado}.`);
+    return { buffer: res.buffer, tipo: res.tipo };
   }
   throw new Error('demasiadas redirecciones; pásame el enlace directo.');
 }

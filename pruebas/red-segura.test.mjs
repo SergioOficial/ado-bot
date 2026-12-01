@@ -1,6 +1,9 @@
 /** riokuroxi — https://github.com/riokuroxi-svg · Copyright (C) 2026 riokuroxi-svg · AGPL-3.0-only · ver LICENSE y NOTICE */
 import { igual, esVerdad } from "./ayuda.mjs";
-import { ipPrivada, validarURL, ipv4Privada, ipv6Privada } from "../lib/red-segura.js";
+import http from "node:http";
+import { EventEmitter } from "node:events";
+import { Readable } from "node:stream";
+import { ipPrivada, validarURL, ipv4Privada, ipv6Privada, pedirSeguro } from "../lib/red-segura.js";
 
 const resolverFalso = (mapa) => async (host) => mapa[host] || [];
 
@@ -14,6 +17,55 @@ async function rechaza(url, resolver, motivo) {
 }
 
 export const pruebas = [
+  ["IPv6 mapeadas y todo el rango link-local se rechazan", async () => {
+    for (const ip of ["::ffff:7f00:1", "::ffff:a00:1", "fe90::1", "febf::1"]) esVerdad(ipPrivada(ip), ip);
+    esVerdad((await rechaza("http://[::ffff:7f00:1]/")).includes("interna"), "IPv4 en hexadecimal");
+  }],
+  ["la descarga usa el DNS validado y no sigue redirecciones", async () => {
+    const original = http.get;
+    let resoluciones = 0;
+    let conectada = null;
+    try {
+      http.get = (_url, opciones, devolver) => {
+        const request = new EventEmitter();
+        opciones.lookup("publico.test", { all: true }, (err, direcciones) => {
+          if (err) throw err;
+          conectada = direcciones[0].address;
+        });
+        queueMicrotask(() => {
+          const respuesta = Readable.from([]);
+          respuesta.statusCode = 302;
+          respuesta.headers = { location: "http://127.0.0.1/" };
+          devolver(respuesta);
+        });
+        return request;
+      };
+      let mensaje = "";
+      try { await pedirSeguro("http://publico.test", { resolver: async () => { resoluciones++; return ["8.8.8.8"]; } }); }
+      catch (error) { mensaje = error.message; }
+      igual(resoluciones, 1, "una sola resolución");
+      igual(conectada, "8.8.8.8", "el socket usa la IP validada");
+      esVerdad(mensaje.includes("redirige"), "no se sigue la redirección");
+    } finally { http.get = original; }
+  }],
+  ["la descarga rechaza respuestas más grandes que el límite", async () => {
+    const original = http.get;
+    try {
+      http.get = (_url, _opciones, devolver) => {
+        const request = new EventEmitter();
+        queueMicrotask(() => {
+          const respuesta = Readable.from([Buffer.from("123456")]);
+          respuesta.statusCode = 200; respuesta.headers = {};
+          devolver(respuesta);
+        });
+        return request;
+      };
+      let error = "";
+      try { await pedirSeguro("http://publico.test", { max: 5, resolver: async () => ["8.8.8.8"] }); }
+      catch (err) { error = err.message; }
+      esVerdad(error.includes("pasa de"), "se debe cortar al superar el tope");
+    } finally { http.get = original; }
+  }],
   ["ips internas de IPv4", () => {
     for (const ip of ["127.0.0.1", "10.0.0.5", "192.168.1.1", "172.16.0.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "255.255.255.255"]) {
       esVerdad(ipv4Privada(ip), ip);
