@@ -105,6 +105,24 @@ aviso() { printf '  %s!%s %s\n' "$AM" "$R" "$*" >&2; }
 morir() { printf '\n  %s✗ %s%s\n\n' "$RJ" "$*" "$R" >&2; exit 1; }
 hay()   { command -v "$1" >/dev/null 2>&1; }
 
+# Roxi: el arranque puede funcionar sin estas herramientas, pero algunas
+# funciones multimedia no. No instalar paquetes del sistema sin permiso.
+comprobar_multimedia() {
+  paso "Herramientas multimedia opcionales"
+  if hay ffmpeg && ffmpeg -version >/dev/null 2>&1; then
+    bien "ffmpeg disponible para conversión de audio y vídeo"
+  else
+    aviso "ffmpeg no está disponible: algunas conversiones y stickers pueden fallar."
+    if [ "$TERMUX" = "1" ]; then dato "Termux: pkg install ffmpeg"; else dato "Instala ffmpeg con el gestor de paquetes de tu sistema."; fi
+  fi
+  if hay "${YT_DLP_PATH:-yt-dlp}"; then
+    bien "yt-dlp disponible para descargas locales"
+  else
+    aviso "falta yt-dlp: algunas descargas locales no estarán disponibles."
+    if [ "$TERMUX" = "1" ]; then dato "Termux: pkg install yt-dlp"; else dato "Instala yt-dlp con el gestor de paquetes de tu sistema."; fi
+  fi
+}
+
 # ─────────────────────── dónde estamos ───────────────────────
 detectar_entorno() {
   SO="$(uname -s 2>/dev/null || echo desconocido)"
@@ -260,6 +278,8 @@ else
   dato "el registro completo: $REGISTRO"
   morir "La verificación falló; se detiene la instalación." "Registro: $REGISTRO. Después de corregir, vuelve a ejecutar el instalador."
 fi
+
+comprobar_multimedia
 
 # ── 6. El comando `ado` ──────────────────────────────────────────────────────
 # Instalar está bien; acordarse de la ruta cada vez, no. El lanzador son veinte

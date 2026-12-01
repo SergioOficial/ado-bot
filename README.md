@@ -89,6 +89,13 @@ ado dir        # ¿dónde está instalado?
 Si prefieres que **no** arranque nada (un servidor, un script, una instalación
 para mirar): `--sin-arrancar`.
 
+El instalador no modifica paquetes del sistema sin tu permiso. Comprueba y
+avisa si faltan `ffmpeg` (conversiones multimedia) o `yt-dlp` (descargas
+locales); el bot puede arrancar sin ellos, pero esas funciones pueden fallar.
+En Termux puedes instalarlos con `pkg install ffmpeg yt-dlp`. Las dependencias
+nativas de compilación y `libvips` pueden ser necesarias según el dispositivo;
+consulta los pasos de Termux más abajo.
+
 <details>
 <summary><strong>📱 Qué pasa en el primer arranque</strong> — el código se queda en pantalla</summary>
 

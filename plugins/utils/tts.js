@@ -34,10 +34,12 @@ export default {
       let isPtt = false;
 
       try {
-        const ffmpegCmd = `ffmpeg -y -i "${inputFile}" -c:a libopus -ac 1 -b:a 32k -ar 16000 "${outputFile}"`;
-        
+        // Roxi: spawn no interpreta comillas de shell; pasarlas como parte de
+        // la ruta hacía fallar la conversión incluso con ffmpeg instalado.
+        const argumentos = ["-y", "-i", inputFile, "-c:a", "libopus", "-ac", "1", "-b:a", "32k", "-ar", "16000", outputFile];
+
         await new Promise((resolve, reject) => {
-          const child = spawn("ffmpeg", ffmpegCmd.split(" ").slice(1), { stdio: "ignore" });
+          const child = spawn("ffmpeg", argumentos, { stdio: "ignore" });
           child.on("error", (err) => reject(err));
           child.on("close", (code) => code === 0 ? resolve() : reject(new Error("Falló ffmpeg")));
         });

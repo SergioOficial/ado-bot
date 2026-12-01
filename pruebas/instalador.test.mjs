@@ -116,6 +116,13 @@ export const pruebas = [
       esVerdad(r.status !== 0 && r.stderr.includes("No existe una instalación"), "actualizar instaló desde cero");
     } finally { rmSync(dir, { recursive: true, force: true }); }
   }],
+  ["el instalador avisa cuando faltan herramientas multimedia", () => {
+    const texto = leer("instalar.sh");
+    const bloque = texto.slice(texto.indexOf("comprobar_multimedia() {"), texto.indexOf("# ─────────────────────── dónde estamos"));
+    const script = `hay() { return 1; }; paso() { :; }; bien() { :; }; aviso() { echo "$*"; }; dato() { echo "$*"; }; TERMUX=1; ${bloque}\ncomprobar_multimedia`;
+    const r = spawnSync("bash", ["-c", script], { encoding: "utf8" });
+    esVerdad(r.status === 0 && r.stdout.includes("ffmpeg") && r.stdout.includes("yt-dlp") && r.stdout.includes("pkg install"), "no informó qué falta ni cómo instalarlo");
+  }],
   ["el instalador respeta la variable para no arrancar", () => {
     const texto = leer("instalar.sh");
     esVerdad(texto.includes('[ "${ADO_SIN_ARRANCAR:-0}" != "1" ] || QUIERE_ARRANCAR=0'), "no usa ADO_SIN_ARRANCAR");
