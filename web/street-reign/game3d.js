@@ -128,7 +128,17 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
     camera.position.lerp(desired,1-Math.pow(.001,dt));camera.lookAt(target.x,target.y+4,target.z);
     const j=nearestJob();if(j&&Math.hypot(target.x-j.x,target.z-j.z)<13){cash+=j.reward;cashEl.textContent='$ '+cash.toLocaleString();toast('JOB COMPLETE  +$'+j.reward);markers[current].visible=false;current++;setJob();}
   }
-  function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000||0,.04);last=t;markers.forEach((m,i)=>{if(m.visible){m.rotation.y+=dt*.8;m.position.y=1+Math.sin(t*.002+i)*.7;}});move(dt);renderer.render(scene,camera);}
+  function drawMini(){
+    const mini=document.getElementById('minimap');if(!mini)return;const c=mini.getContext('2d'),w=mini.width,h=mini.height;
+    c.fillStyle='#172329';c.fillRect(0,0,w,h);const target=driving?driving.mesh.position:player.position;
+    const scale=.24,ox=w/2-target.x*scale,oy=h/2-target.z*scale;
+    c.save();c.translate(ox,oy);c.scale(scale,scale);
+    c.fillStyle='#586267';for(let p=-WORLD/2;p<WORLD/2;p+=STEP){c.fillRect(p-ROAD/2,-WORLD/2,ROAD,WORLD);c.fillRect(-WORLD/2,p-ROAD/2,WORLD,ROAD);}
+    c.fillStyle='#a4a99d';buildings.forEach(b=>c.fillRect(b.x-b.w/2,b.z-b.d/2,b.w,b.d));
+    c.fillStyle='#c8ff38';jobs.slice(current).forEach(j=>{c.beginPath();c.arc(j.x,j.z,5,0,Math.PI*2);c.fill();});
+    c.restore();c.fillStyle='#fff';c.beginPath();c.arc(w/2,h/2,4,0,Math.PI*2);c.fill();c.strokeStyle='#c8ff38';c.lineWidth=2;c.stroke();
+  }
+  function animate(t){requestAnimationFrame(animate);const dt=Math.min((t-last)/1000||0,.04);last=t;markers.forEach((m,i)=>{if(m.visible){m.rotation.y+=dt*.8;m.position.y=1+Math.sin(t*.002+i)*.7;}});move(dt);drawMini();renderer.render(scene,camera);}
   addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&!e.repeat)action();if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=true;if(e.code==='Escape')togglePause();});
   addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='ShiftLeft'||e.code==='ShiftRight')running=false;});
   const stick=document.getElementById('stick'),nub=document.getElementById('nub');
