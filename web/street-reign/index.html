@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#080d13"><meta name="description" content="STREET REIGN — a mobile open-world city action game.">
+<title>STREET REIGN</title><link rel="icon" href="assets/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="splash"><img src="assets/logo.svg" alt="Street Reign"><div class="loadline"><i></i></div><span>ENTERING THE CITY</span></div>
+<header class="topbar"><a class="brand" href="#"><img src="assets/logo.svg" alt=""><span>STREET <b>REIGN</b></span></a><div class="stats"><span> <small>CASH</small><b id="cash">$ 2,500</b></span><span><small>HEAT</small><b id="heat">☆☆☆☆☆</b></span></div><button id="pauseBtn" class="iconbtn" aria-label="Pause">Ⅱ</button></header>
+<main id="gameShell"><canvas id="game" aria-label="Street Reign game"></canvas>
+<div class="mission"><small>ACTIVE JOB</small><b id="missionTitle">A NEW BEGINNING</b><span id="missionText">Find the marked location.</span></div>
+<div class="minimapWrap"><canvas id="minimap" width="150" height="150"></canvas><span class="mapdot"></span></div>
+<div class="vehicleTag" id="vehicleTag">ON FOOT</div>
+<div class="touchLayer"><div class="stick" id="stick"><div class="stickNub" id="nub"></div></div><div class="actions"><button id="actionBtn">ACTION</button><button id="runBtn">RUN</button></div></div>
+<div class="toast" id="toast"></div>
+<div class="crosshair">+</div>
+</main>
+<div class="modal" id="pauseModal"><div class="panel"><img src="assets/logo.svg"><h1>STREET REIGN</h1><p>THE CITY IS YOURS.</p><button id="resumeBtn" class="primary">RETURN TO CITY</button><button id="restartBtn" class="secondary">RESTART SESSION</button><div class="hint">WASD / ARROWS · E ACTION · SHIFT RUN</div></div></div>
+<script src="game.js"></script></body></html>
