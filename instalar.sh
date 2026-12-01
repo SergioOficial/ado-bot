@@ -47,6 +47,8 @@ MIN_NODE_MAYOR=22
 MIN_NODE_MENOR=13
 SOLO_ACTUALIZAR=0
 QUIERE_ARRANCAR="${ADO_ARRANCAR:-auto}"
+# Corrección de Roxi: respetar la variable documentada también con terminal.
+[ "${ADO_SIN_ARRANCAR:-0}" != "1" ] || QUIERE_ARRANCAR=0
 
 # ─────────────────────────── argumentos ───────────────────────────
 
@@ -164,14 +166,19 @@ bien "git $(git --version | sed 's/git version //') · node v$VERSION_NODE · np
 # ── 2. El código ─────────────────────────────────────────────────────────────
 if [ -d "$DIR/.git" ]; then
   [ "$SOLO_ACTUALIZAR" = "1" ] && paso "Actualizando $DIR" || paso "Revisando $DIR"
-  git -C "$DIR" fetch --quiet origin "$RAMA" 2>/dev/null || morir "No pude hablar con GitHub." "Revisa tu conexión y vuelve a intentarlo."
+  # Corrección de Roxi: no mezclar otra rama ni afirmar que una copia local
+  # adelantada es idéntica al código publicado; nunca se descartan commits.
+  RAMA_ACTUAL="$(git -C "$DIR" symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
+  [ "$RAMA_ACTUAL" = "$RAMA" ] || morir "La instalación está en '${RAMA_ACTUAL:-HEAD separado}', no en '$RAMA'." "Revisa tus cambios y cambia de rama manualmente, o usa --rama ${RAMA_ACTUAL:-RAMA}."
+  git -C "$DIR" fetch --quiet origin "$RAMA" 2>/dev/null || morir "No pude obtener la rama '$RAMA' desde origin." "Revisa el repositorio, la rama y tu conexión."
+  git -C "$DIR" merge-base --is-ancestor HEAD FETCH_HEAD || morir "La instalación tiene commits locales o divergió de '$RAMA'." "No se modificó el código; revisa el historial antes de actualizar."
   ANTES="$(corto "$DIR")"
 
   # `npm install` reescribe package-lock.json, así que un árbol «limpio» casi
   # nunca lo está. Solo se avisa de los cambios que no son ese.
   SUCIO="$(git -C "$DIR" status --porcelain 2>/dev/null | grep -v 'package-lock.json' | head -n1 || true)"
 
-  if git -C "$DIR" pull --ff-only --quiet origin "$RAMA" 2>/dev/null; then
+  if git -C "$DIR" merge --ff-only --quiet FETCH_HEAD 2>/dev/null; then
     DESPUES="$(corto "$DIR")"
     if [ "$ANTES" = "$DESPUES" ]; then
       bien "ya estaba al día ($ANTES), que es lo último de $RAMA"
@@ -186,6 +193,7 @@ if [ -d "$DIR/.git" ]; then
 elif [ -e "$DIR" ]; then
   morir "$DIR ya existe y no es una instalación del bot." "Muévelo, o instala en otro sitio:  --dir /otra/ruta"
 else
+  [ "$SOLO_ACTUALIZAR" != "1" ] || morir "No existe una instalación en $DIR." "Instala primero sin --actualizar."
   paso "Descargando el bot en $DIR"
   git clone --quiet --depth 1 --branch "$RAMA" "$REPO" "$DIR" ||
     morir "No pude descargar el repositorio." "Comprueba la conexión y que la rama '$RAMA' exista."
@@ -195,13 +203,12 @@ fi
 cd "$DIR"
 VER="$(version_de "$DIR")"
 [ -n "$VER" ] || morir "El paquete no trae versión; la descarga vino incompleta."
-TAG="$(git -C "$DIR" describe --tags --abbrev=0 2>/dev/null || true)"
-bien "$NOMBRE $VER (${TAG:-$RAMA}) · $(corto "$DIR")"
+bien "$NOMBRE $VER · rama $RAMA · commit $(corto "$DIR")"
 
 # ── 3. Dependencias ──────────────────────────────────────────────────────────
 paso "Instalando dependencias"
 if [ -d node_modules ]; then
-  dato "ya había dependencias: solo se toca lo que haya cambiado"
+  dato "se reinstalan las dependencias según package-lock.json"
 else
   dato "la primera vez descarga sharp y sus binarios: es el paso lento"
 fi
@@ -228,7 +235,7 @@ else
   fi
 fi
 if [ -d "$DIR/session" ] && [ -n "$(ls -A "$DIR/session" 2>/dev/null || true)" ]; then
-  bien "sesión de WhatsApp encontrada: no hay que vincular otra vez"
+  dato "hay archivos de sesión; el bot comprobará si siguen válidos al arrancar"
   HAY_SESION=1
 else
   HAY_SESION=0
@@ -338,7 +345,7 @@ printf '    cd %s && npm start\n' "$DIR"
 
 printf '\n%s  Vincular WhatsApp%s\n' "$NG" "$R"
 if [ "$HAY_SESION" = "1" ]; then
-  printf '\n    ya hay sesión: arranca y queda conectado\n'
+  printf '\n    hay archivos de sesión; si ya no son válidos tendrás que vincular otra vez\n'
 else
   printf '\n    el primer arranque pide tu número y te da un código de 8 caracteres\n'
   printf '    (WhatsApp → Dispositivos vinculados → Vincular con número)\n'

@@ -81,6 +81,45 @@ export const pruebas = [
     esVerdad(helper.includes("npm_config_allow_git=all npm ci"), "falta el permiso temporal para npm 12");
     esVerdad(!helper.includes("npm install"), "no debe sustituir silenciosamente el lock");
   }],
+  ["el instalador protege ramas y commits locales al actualizar", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ado-rama-"));
+    const repo = join(dir, "repo");
+    const ejecutar = (programa, args, cwd = dir) => spawnSync(programa, args, {
+      cwd, encoding: "utf8", env: { ...process.env, HOME: dir, GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: join(dir, "gitconfig") },
+    });
+    const git = (...args) => {
+      const r = ejecutar("git", args);
+      if (r.status !== 0) throw new Error(r.stderr);
+      return r.stdout.trim();
+    };
+    const instalar = (...args) => ejecutar("bash", [join(RAIZ, "instalar.sh"), "--dir", repo, "--sin-arrancar", ...args]);
+    try {
+      git("init", "--bare", join(dir, "origen.git"));
+      git("init", "-b", "main", repo);
+      git("-C", repo, "config", "user.name", "Prueba");
+      git("-C", repo, "config", "user.email", "prueba@example.invalid");
+      writeFileSync(join(repo, "archivo"), "original");
+      git("-C", repo, "add", "archivo"); git("-C", repo, "commit", "-m", "inicial");
+      git("-C", repo, "remote", "add", "origin", join(dir, "origen.git"));
+      git("-C", repo, "push", "origin", "main");
+      git("-C", repo, "checkout", "-b", "otra");
+      let r = instalar();
+      esVerdad(r.status !== 0 && r.stderr.includes("no en 'main'"), "aceptó una rama distinta");
+      git("-C", repo, "checkout", "main");
+      writeFileSync(join(repo, "archivo"), "cambio local");
+      git("-C", repo, "commit", "-am", "local");
+      const antes = git("-C", repo, "rev-parse", "HEAD");
+      r = instalar();
+      esVerdad(r.status !== 0 && r.stderr.includes("commits locales"), "indicó que un commit local era la versión publicada");
+      esVerdad(git("-C", repo, "rev-parse", "HEAD") === antes && readFileSync(join(repo, "archivo"), "utf8") === "cambio local", "modificó el trabajo local");
+      r = ejecutar("bash", [join(RAIZ, "instalar.sh"), "--dir", join(dir, "no-existe"), "--actualizar"]);
+      esVerdad(r.status !== 0 && r.stderr.includes("No existe una instalación"), "actualizar instaló desde cero");
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  }],
+  ["el instalador respeta la variable para no arrancar", () => {
+    const texto = leer("instalar.sh");
+    esVerdad(texto.includes('[ "${ADO_SIN_ARRANCAR:-0}" != "1" ] || QUIERE_ARRANCAR=0'), "no usa ADO_SIN_ARRANCAR");
+  }],
   ["el instalador no escribe en /tmp a pelo", () => {
     const ejecutable = codigo(leer("instalar.sh"));
     esVerdad(!/\/tmp\//.test(ejecutable), "volvió a aparecer una ruta /tmp en el código");
