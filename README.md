@@ -243,10 +243,11 @@ internet. Nada más.
    ```
 
 6. Instala las dependencias. Tarda unos minutos y parece colgado: está
-   descargando sharp y sus binarios. No cierres Termux.
+   descargando dependencias y binarios. No cierres Termux. El script comprueba
+   los orígenes Git del lock antes de permitir su descarga en npm 12.
 
    ```bash
-   npm install
+   bash scripts/dependencias.sh
    ```
 
 7. Comprueba que todo está en su sitio (no abre WhatsApp todavía):
@@ -304,9 +305,9 @@ comentadas en `.env.example`.
 2. Instala Node 22.13 o superior (el de los repositorios suele ser viejo) y las herramientas
    de compilación:
    ```bash
-   curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+   curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
    sudo apt install -y nodejs git build-essential python3 ffmpeg libvips-dev
-   node -v   # debe decir v20.x o superior
+   node -v   # debe decir v22.13 o superior
    ```
 3. Descarga el bot:
    ```bash
@@ -319,7 +320,7 @@ comentadas en `.env.example`.
    ```
 5. Instala y comprueba:
    ```bash
-   npm install
+   bash scripts/dependencias.sh
    npm run verificar
    ```
 6. Arranca con un vigilante que lo levanta si se cae (pm2):
@@ -360,7 +361,7 @@ A mano:
 
 ```bash
 git pull
-npm install          # solo si cambió package.json
+bash scripts/dependencias.sh  # reinstala según package-lock.json
 npm start
 ```
 </details>
@@ -873,7 +874,9 @@ _Datos pedidos a GitHub el 2026-11-23. Se actualizan con `npm run readme`._
 <div align="center">
 
 <img src="https://github-readme-stats.vercel.app/api/pin/?username=SergioOficial&repo=ado-bot&theme=tokyonight&hide_border=true&description_lines_count=3" height="170" alt="Ado-Bot en GitHub">
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=SergioOficial&theme=tokyo-night&hide_border=true&area=true&custom_title=Actividad%20de%20commits" width="100%" alt="Actividad de commits">
+<img src="docs/assets/actividad-commits.svg" width="100%" alt="Actividad de commits del repositorio durante las últimas seis semanas">
+
+<sub>Gráfica local: instantánea actualizada al ejecutar `npm run readme` desde un clon con historial completo.</sub>
 
 </div>
 

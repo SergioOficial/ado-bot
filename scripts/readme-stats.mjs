@@ -37,6 +37,7 @@ import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
 import { imagenes } from "./arte.mjs";
+import { fechasDeGit, graficaActividad } from "./grafica-actividad.mjs";
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), "..");
 const README = join(RAIZ, "README.md");
@@ -249,6 +250,12 @@ function dibujarArte(datos) {
     for (const { ruta, svg } of imagenes(datos)) {
       writeFileSync(join(RAIZ, ruta), svg, "utf8");
       escritos++;
+    }
+    try {
+      writeFileSync(join(RAIZ, "docs/assets/actividad-commits.svg"), graficaActividad(fechasDeGit(RAIZ)), "utf8");
+      escritos++;
+    } catch (error) {
+      console.warn(`⚠️ Gráfica no actualizada: ${error.message}`);
     }
   } catch (err) {
     console.warn(`⚠️ No se pudieron dibujar las imágenes (${err.message})`);

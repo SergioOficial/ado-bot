@@ -14,6 +14,7 @@
  */
 import { igual, esVerdad } from "./ayuda.mjs";
 import { imagenes, portada, cifras, insignia, divisor } from "../scripts/arte.mjs";
+import { graficaActividad } from "../scripts/grafica-actividad.mjs";
 
 const DATOS = {
   version: "9.9.9",
@@ -37,6 +38,13 @@ function svgSano(texto, que) {
 }
 
 export const pruebas = [
+  ["la gráfica de actividad cuenta fechas sin depender de servicios externos", () => {
+    const svg = graficaActividad(["2026-11-30T14:00:00Z", "2026-11-29T12:00:00Z", "2026-11-01T00:00:00Z", "2025-01-01T00:00:00Z"], new Date("2026-11-30T18:00:00Z"));
+    svgSano(svg, "actividad");
+    esVerdad(svg.includes("corte 2026-11-30"), "debe indicar fecha de corte");
+    esVerdad(svg.includes(">2</text>"), "debe contar dos commits en la semana actual");
+    esVerdad(svg.includes("rama principal"), "debe indicar el alcance");
+  }],
   ["las imágenes salen en los dos temas y son SVG sanos", () => {
       const lista = imagenes(DATOS);
       igual(lista.length, 14, "cantidad de imágenes");

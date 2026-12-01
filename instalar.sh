@@ -205,26 +205,10 @@ if [ -d node_modules ]; then
 else
   dato "la primera vez descarga sharp y sus binarios: es el paso lento"
 fi
-# npm 12 bloquea dependencias Git por defecto. Este lock usa dos repositorios
-# necesarios; se permiten SOLO para esta ejecución tras comprobar origen y SHA.
-# Corrección de Roxi: sin esta comprobación Termux falla con EALLOWGIT.
-NPM_MAYOR="$(npm -v | cut -d. -f1)"
-if [ "$NPM_MAYOR" -ge 12 ]; then
-  node scripts/verificar-lock-git.mjs || morir "El lock contiene dependencias Git no autorizadas." "Revisa package-lock.json antes de instalar."
-  export npm_config_allow_git=all
-fi
-if [ -f package-lock.json ] && [ ! -d node_modules ]; then
-  # Instalación limpia: `npm ci` respeta el lock al milímetro y no lo reescribe.
-  # Corrección de Roxi: comprobar el código de salida, no si npm imprimió texto.
-  if ! SALIDA_NPM="$(npm ci --no-audit --no-fund --loglevel=error 2>&1)"; then
-    printf '%s\n' "$SALIDA_NPM" >&2
-    morir "Falló npm ci; no se modificó el lockfile de forma automática." "Revisa el error y vuelve a intentarlo en $DIR."
-  fi
-else
-  SALIDA_NPM="$(npm install --no-audit --no-fund --loglevel=error 2>&1)" || {
-    printf '%s\n' "$SALIDA_NPM" >&2
-    morir "Falló npm install." "Prueba a mano:  cd $DIR && npm install"
-  }
+# Corrección de Roxi: usar el lock y detenerse ante cualquier error de npm.
+if ! SALIDA_NPM="$(bash scripts/dependencias.sh --loglevel=error 2>&1)"; then
+  printf '%s\n' "$SALIDA_NPM" >&2
+  morir "Falló la instalación; no se modificó el lockfile automáticamente." "Revisa el error y vuelve a intentarlo en $DIR."
 fi
 RESUMEN_NPM="$(printf '%s\n' "$SALIDA_NPM" | grep -Ei 'added|up to date|changed' | tail -n1 || true)"
 if [ -n "$RESUMEN_NPM" ]; then bien "$RESUMEN_NPM"; else bien "dependencias listas"; fi
@@ -309,7 +293,7 @@ case "${1:-}" in
   verify|comprobar)
     shift; ( cd "$ADO_DIR" && exec npm run --silent verificar "$@" ) ;;
   repair|reparar)
-    shift; ( cd "$ADO_DIR" && npm install --no-audit --no-fund && exec npm run --silent verificar ) ;;
+    shift; ( cd "$ADO_DIR" && bash scripts/dependencias.sh && exec npm run --silent verificar ) ;;
   dir|carpeta) printf '%s\n' "$ADO_DIR" ;;
   -v|--version) node -p "require('$ADO_DIR/package.json').version" ;;
   -h|-ayuda|--help|help)

@@ -68,10 +68,13 @@ export const pruebas = [
     const resultado = spawnSync("bash", ["-c", script], { encoding: "utf8" });
     esVerdad(resultado.status === 0 && resultado.stdout.includes("TERMUX=1"), "Termux fue tratado como Linux genérico");
   }],
-  ["npm ci fallido no se confunde con éxito ni modifica el lockfile", () => {
-    const texto = leer("instalar.sh");
-    esVerdad(/if ! SALIDA_NPM="\$\(npm ci/.test(texto), "el resultado de npm ci debe decidirse por su código de salida");
-    esVerdad(texto.includes("Falló npm ci; no se modificó el lockfile"), "falta diagnóstico sin sustitución silenciosa");
+  ["la instalación respeta el lock y falla cuando npm falla", () => {
+    const instalador = leer("instalar.sh");
+    const helper = leer("scripts/dependencias.sh");
+    esVerdad(instalador.includes('if ! SALIDA_NPM="$(bash scripts/dependencias.sh'), "debe respetar la salida del instalador de dependencias");
+    esVerdad(helper.includes("node scripts/verificar-lock-git.mjs"), "falta la verificación de origen");
+    esVerdad(helper.includes("npm_config_allow_git=all npm ci"), "falta el permiso temporal para npm 12");
+    esVerdad(!helper.includes("npm install"), "no debe sustituir silenciosamente el lock");
   }],
   ["el instalador no escribe en /tmp a pelo", () => {
     const ejecutable = codigo(leer("instalar.sh"));
