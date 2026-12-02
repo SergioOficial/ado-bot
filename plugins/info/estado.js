@@ -18,7 +18,8 @@
 import { readdirSync, statSync, existsSync } from "fs";
 import { join } from "path";
 import { paquete } from "../../lib/baileys.js";
-import { BASE_DATOS, SUB_SESIONES } from "../../lib/rutas.js";
+import { SUB_SESIONES } from "../../lib/rutas.js";
+import { dbFile } from "../../lib/database.js";
 import { numeroDe } from "../../lib/grupo.js";
 
 const ARRANQUE = Date.now();
@@ -84,7 +85,7 @@ export default {
     }
 
     if (comando === "cache" || comando === "status" || comando === "estado" || comando === "uptime") {
-      const base = existsSync(BASE_DATOS) ? statSync(BASE_DATOS).size : 0;
+      const base = existsSync(dbFile) ? statSync(dbFile).size : 0;
       if (comando === "uptime" || comando === "status" || comando === "estado") {
         return enviartexto(
           `🟢 *En línea* desde hace *${encendido(ahora - ARRANQUE)}*.\n` +
@@ -94,7 +95,7 @@ export default {
       }
       return enviartexto(
         `🗄️ *Espacio que ocupa*\n\n` +
-          `│ Base (lib/database.json) › *${bytes(base)}*\n` +
+          `│ Base (lib/database.sqlite) › *${bytes(base)}*\n` +
           `│ Sesión principal › *${bytes(pesoDe(join(process.cwd(), "session")))}*\n` +
           `│ Sub-bots › *${bytes(pesoDe(SUB_SESIONES))}*\n` +
           `│ Usuarios guardados › *${Object.keys(db.users || {}).length}*\n` +
@@ -105,7 +106,7 @@ export default {
 
     // ── .health ────────────────────────────────────────────────────────────
     const mem = process.memoryUsage();
-    const base = existsSync(BASE_DATOS) ? statSync(BASE_DATOS).size : 0;
+    const base = existsSync(dbFile) ? statSync(dbFile).size : 0;
     const usuarios = Object.keys(db.users || {}).length;
     const grupos = Object.keys(db.chats || {}).length;
 

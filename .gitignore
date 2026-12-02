@@ -15,3 +15,7 @@ data/
 
 # riokuroxi-svg: las copias de bases dañadas también contienen datos privados.
 lib/database.json.roto-*
+
+# SQLite runtime data and migration snapshots (never publish user records).
+lib/database.sqlite*
+lib/database.json.migrado-*.bak

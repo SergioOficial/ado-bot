@@ -88,6 +88,11 @@ export default [
     },
   },
   {
+    // Los juegos web se ejecutan en navegador, no en Node.
+    files: ["web/**/*.js", "web/**/*.mjs"],
+    languageOptions: { globals: { ...globals.browser } },
+  },
+  {
     // Los plugins declaran su propia forma en el objeto exportado y reciben un
     // ctx del router: las variables «sin usar» ahí suelen ser destructuring
     // documental, no descuido.

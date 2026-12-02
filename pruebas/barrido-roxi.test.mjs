@@ -21,7 +21,7 @@ function conBase(fuente, contenido) {
   if (contenido !== undefined) fs.writeFileSync(archivo, contenido);
   try {
     const resultado = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(dbModulo)});\n${fuente}`], { cwd: dir, encoding: "utf8", timeout: 10000 });
-    return { ...resultado, archivo: fs.existsSync(archivo) ? fs.readFileSync(archivo, "utf8") : null };
+    return { ...resultado, archivo: fs.existsSync(archivo) ? fs.readFileSync(archivo, "utf8") : null, sqlite: fs.existsSync(path.join(dir, "lib", "database.sqlite")) };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -38,10 +38,13 @@ export const pruebas = [
     await router({ type: "notify", messages: [mensaje(1), mensaje(2), mensaje(3)] });
     assert.deepEqual(recibidos, ["1", "2", "3"]);
   }],
-  ["autoguardado no reescribe sin cambios después de guardar", () => {
-    const r = conBase(`global.loadDatabase(); global.db.data.users.prueba = { coins: 5 }; if (!global.saveDatabase()) process.exit(31); if (global.saveDatabase()) process.exit(32);`);
+  ["SQLite no escribe si no hay cambios después de guardar", () => {
+    const r = conBase(`global.loadDatabase(); global.db.data.users.prueba = { coins: 5 }; if (!global.saveDatabase()) process.exit(31); if (global.saveDatabase()) process.exit(32); console.log(JSON.stringify(global.db.data));`);
     assert.equal(r.status, 0, r.stderr);
-    assert.equal(JSON.parse(r.archivo).users.prueba.coins, 5);
+    assert.equal(r.archivo, null, "database.json se elimina tras migrar");
+    assert.equal(r.sqlite, true, "se creó SQLite en la carpeta temporal");
+    const datos = JSON.parse(r.stdout.trim().split("\n").at(-1));
+    assert.equal(datos.users.prueba.coins, 5);
   }],
   ["una base corrupta no se sustituye por una base vacía", () => {
     const texto = "{ archivo dañado";
@@ -126,8 +129,8 @@ pruebas.push(
 );
 
 pruebas.push(
-  ["si falla crear la base no arranca con datos solo en memoria", () => {
-    const r = conBase(`const fs = (await import("node:fs")).default; const original = fs.writeFileSync; fs.writeFileSync = (...a) => { if (String(a[0]).endsWith(".tmp")) throw new Error("disco lleno"); return original(...a); }; let falló = false; try { global.loadDatabase(); } catch { falló = true; } if (!falló || !global.db._bloqueada) process.exit(45);`);
+  ["si no se puede abrir SQLite, el arranque queda bloqueado", () => {
+    const r = conBase(`const fs = (await import("node:fs")).default; fs.mkdirSync(process.cwd() + "/lib/database.sqlite"); let fallo = false; try { global.loadDatabase(); } catch { fallo = true; } if (!fallo || !global.db._bloqueada) process.exit(45);`);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.archivo, null);
   }],

@@ -592,12 +592,10 @@ y `.menucat`. El reparto por categorías está más arriba, en **El menú**.
   reentrada (un cierre podía levantar dos sockets para el mismo número, con los
   dos atendiendo el mismo grupo) y el aviso al sub-bot ya no se pierde cuando el
   principal reconecta y estrena socket.
-· 💾 La base se escribe de forma atómica (lib/database.js): se guardaba
-  directo sobre database.json. Si el proceso moría a mitad — OOM, kill -9, el
-  hosting reciclando el contenedor — el archivo quedaba partido y el bot
-  arrancaba con la base vacía: perfiles, economía y mascotas de todos, perdidos.
-  Ahora se escribe en un temporal y se renombra (rename es atómico), y si el
-  JSON llega roto se aparta una copia .roto-<fecha> en vez de pisarla.
+· 💾 La base principal usa SQLite (lib/database.js): importa automáticamente
+  database.json una sola vez, verifica la integridad y conserva una copia
+  `.bak` antes de retirar el JSON. Los plugins mantienen el acceso habitual a
+  usuarios, grupos y ajustes; solo se guardan los registros modificados.
 · 🧩 .tourl y .mf funcionaban de rebote: importaban form-data y
   mime-types sin estar declarados en package.json — se resolvían porque otra
   dependencia los trae instalados. Es el mismo fallo que ya tenía .apk con
