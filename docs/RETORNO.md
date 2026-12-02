@@ -60,16 +60,23 @@ git push origin :refs/tags/antes-del-porte-shin
 
 ## Copia de seguridad de los datos del bot
 
-El checkpoint es del **código**, no de los datos. Los usuarios, la economía y
-las advertencias están en `lib/database.json`, que **no se sube a GitHub**.
-Antes de cualquier cambio grande:
+El checkpoint es del **código**, no de los datos. La base activa es
+`lib/database.sqlite` (incluidos sus archivos `-wal` y `-shm` mientras está en
+uso), que **no se sube a GitHub**. La migración inicial deja una copia del JSON
+original como `lib/database.json.migrado-<fecha>.bak`; es una foto del momento
+de migración, no una copia de seguridad continua.
+
+Antes de cambiar el código, apaga el bot y copia la base SQLite completa:
 
 ```bash
-cp lib/database.json lib/database.antes-del-porte.json
+mkdir -p ~/ado-backup
+cp lib/database.sqlite* ~/ado-backup/
 ```
 
-Y si hubiera que restaurarlo: se copia de vuelta a `lib/database.json` con el
-bot **apagado** (con el bot encendido, el autoguardado lo pisa cada segundo).
+Para volver a importar una copia JSON antigua, apaga el bot, mueve fuera de
+`lib/` `database.sqlite`, `database.sqlite-wal` y `database.sqlite-shm`, copia
+el `.bak` elegido como `lib/database.json` y arranca. La migración validará el
+JSON, lo importará a SQLite y conservará otra copia antes de retirarlo.
 
 ---
 
