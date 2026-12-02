@@ -60,7 +60,7 @@ export const pruebas = [
           custom: global.db.data.custom.activo
         }));
       `);
-      assert.deepEqual(JSON.parse(salida.split("\\n").at(-1)), {
+      assert.deepEqual(JSON.parse(salida.split("\n").at(-1)), {
         coins: 150, items: ["a", "b", "c"], welcome: false,
         primaryBot: "100@s.whatsapp.net", custom: true,
       });
