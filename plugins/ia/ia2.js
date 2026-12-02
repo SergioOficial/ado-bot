@@ -106,8 +106,16 @@ async function responderTexto(prompt, historial) {
   throw new Error("Las APIs de IA no respondieron. Inténtalo más tarde.");
 }
 
-function detectarAccion(prompt) {
+function detectarAccion(prompt, mensaje = null) {
   const t = String(prompt || "").trim();
+  const msg = mensaje?.message || {};
+  const citado = msg.extendedTextMessage?.contextInfo?.quotedMessage || {};
+  const tieneImagen = Boolean(msg.imageMessage || citado.imageMessage);
+  const tieneAudio = Boolean(msg.audioMessage || citado.audioMessage);
+  if (/\\b(sticker|pegatina)\\b/i.test(t)) {
+    if (tieneImagen) return { comando: "sticker", args: [] };
+    if (tieneAudio) return { comando: "asticker", args: [] };
+  }
   const url = t.match(/https?:\/\/[^\s]+/i)?.[0];
   if (/\b(busca|buscar|encuentra|muestra|enséñame)\b.*\b(imagen|foto|fotos|imagenes|imágenes)\b/i.test(t)) {
     return { comando: "pinterest", args: [t.replace(/.*?\b(?:imagen|foto|fotos|imagenes|imágenes)\b/i, "").trim() || "anime"] };
@@ -205,8 +213,8 @@ export default {
       );
     }
 
-    const accion = detectarAccion(prompt);
-    if (accion && !imagenMsg) {
+    const accion = detectarAccion(prompt, m);
+    if (accion && (!imagenMsg || accion.comando === "sticker" || accion.comando === "asticker")) {
       await sock.sendMessage(from, { react: { text: "⚙️", key: m.key } }).catch(() => {});
       return ejecutarAccion(ctx, accion);
     }
@@ -228,16 +236,15 @@ export default {
 
       const { texto: respuestaTexto, codigos } = extraerCodigos(respuesta);
       codigosPendientes.set(clave, codigos.map(c => c.contenido));
-      const cuerpo = `✨ *Ado IA 2*\n\n${respuestaTexto.slice(0, 5000)}\n\n_Recuerdo los últimos mensajes de este chat._`;
+      const bloques = codigos.map((item, i) => `\n\n📄 *Código ${i + 1} · ${item.lenguaje || "texto"}*\n\`\`\`${item.lenguaje}\n${item.contenido.slice(0, 12000)}\n\`\`\``).join("");
+      const cuerpo = `✨ *Ado IA 2*\n\n${respuestaTexto.slice(0, 3500)}${bloques}\n\n_Selecciona el bloque para copiarlo desde WhatsApp. También puedes usar ❒ Copiar para recibirlo sin formato._\n_Recuerdo los últimos mensajes de este chat._`;
       await sock.sendMessage(from, { delete: espera.key }).catch(() => {});
-      await enviarConBotones(sock, from, { texto: cuerpo, pie: "Ado-Bot · IA 2", cita: m, botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz")] });
-      for (let i = 0; i < codigos.length; i++) {
-        const item = codigos[i];
-        await enviarConBotones(sock, from, {
-          texto: `📄 *Código ${i + 1} · ${item.lenguaje || "texto"}*\n\n\`\`\`${item.lenguaje}\n${item.contenido.slice(0, 12000)}\n\`\`\`\n\nPulsa el botón para recibirlo limpio y copiarlo.`,
-          pie: "Ado-Bot · Código", cita: m, botones: [rapido(`Copiar ${i + 1} 📋`, `ia2 copiar ${i + 1}`)]
-        });
-      }
+      await enviarConBotones(sock, from, {
+        texto: cuerpo.slice(0, 16000),
+        pie: "Ado-Bot · IA 2",
+        cita: m,
+        botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz"), ...codigos.slice(0, 2).map((_, i) => rapido(`❒ Copiar ${i + 1}`, `ia2 copiar ${i + 1}`))]
+      });
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } }).catch(() => {});
     } catch (e) {
       console.error("Error IA 2:", e?.stack || e);
