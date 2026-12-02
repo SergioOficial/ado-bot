@@ -21,7 +21,7 @@ function conBase(fuente, contenido) {
   if (contenido !== undefined) fs.writeFileSync(archivo, contenido);
   try {
     const resultado = spawnSync(process.execPath, ["--input-type=module", "-e", `await import(${JSON.stringify(dbModulo)});\n${fuente}`], { cwd: dir, encoding: "utf8", timeout: 10000 });
-    return { ...resultado, archivo: fs.existsSync(archivo) ? fs.readFileSync(archivo, "utf8") : null };
+    return { ...resultado, archivo: fs.existsSync(archivo) ? fs.readFileSync(archivo, "utf8") : null, sqlite: fs.existsSync(path.join(dir, "lib", "database.sqlite")) };
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -42,7 +42,7 @@ export const pruebas = [
     const r = conBase(`global.loadDatabase(); global.db.data.users.prueba = { coins: 5 }; if (!global.saveDatabase()) process.exit(31); if (global.saveDatabase()) process.exit(32); console.log(JSON.stringify(global.db.data));`);
     assert.equal(r.status, 0, r.stderr);
     assert.equal(r.archivo, null, "database.json se elimina tras migrar");
-    assert.equal(fs.existsSync(path.join(path.dirname(dbModulo.replace("file://", "")), "database.sqlite")), false, "la prueba usa su carpeta temporal");
+    assert.equal(r.sqlite, true, "se creó SQLite en la carpeta temporal");
     const datos = JSON.parse(r.stdout.trim().split("\n").at(-1));
     assert.equal(datos.users.prueba.coins, 5);
   }],
