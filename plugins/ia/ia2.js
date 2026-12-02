@@ -45,26 +45,41 @@ async function llamarGemini(prompt, historial = [], imagen = null) {
   const contenido = [{ text: prompt }];
   if (imagen) contenido.push({ inlineData: { mimeType: imagen.mimeType || "image/jpeg", data: imagen.buffer.toString("base64") } });
   contents.push({ role: "user", parts: contenido });
-  const modelos = [...new Set([MODELO_VISION, MODELO_RESPALDO])];
+  const modelos = [...new Set([String(process.env.GEMINI_MODEL || "gemini-3.8-flash").trim(), "gemini-3.5-flash-lite", "gemini-3.6-flash"])];
+  let ultimoError;
   for (const modelo of modelos) {
-    try {
-      const res = await axios.post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
-        { contents, generationConfig: { temperature: 0.75, maxOutputTokens: 3000 } },
-        { timeout: 60000, headers: { "Content-Type": "application/json", "x-goog-api-key": key } });
-      const salida = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-      if (!salida) throw new Error("Gemini no devolvió una respuesta.");
-      return salida;
-    } catch (error) {
-      const status = error.response?.status;
-      const detalle = error.response?.data?.error?.message;
-      if (status === 404 && modelo !== MODELO_RESPALDO) { console.warn(`[IA2] ${modelo} devolvió 404; probando ${MODELO_RESPALDO}`); continue; }
-      if (status === 404) throw new Error(`Gemini no encuentra el modelo "${modelo}". Usa GEMINI_MODEL=gemini-3.8-flash. ${detalle || ""}`.trim());
-      throw new Error(detalle || error.message || "Error al conectar con Gemini.");
+    for (let intento = 0; intento < 2; intento++) {
+      try {
+        const res = await axios.post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
+          { contents, generationConfig: { temperature: 0.75, maxOutputTokens: 3000 } },
+          { timeout: 60000, headers: { "Content-Type": "application/json", "x-goog-api-key": key } });
+        const salida = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+        if (!salida) throw new Error("Gemini no devolvió una respuesta.");
+        return salida;
+      } catch (error) {
+        ultimoError = error;
+        const status = error.response?.status;
+        const detalle = error.response?.data?.error?.message || error.message;
+        const temporal = status === 429 || status === 500 || status === 502 || status === 503 || status === 504;
+        if (temporal && intento === 0) {
+          console.warn(`[IA2] ${modelo} ocupado o limitado (${status}); reintentando en 2 segundos.`);
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          continue;
+        }
+        if (status === 404 || status === 429 || status === 500 || status === 502 || status === 503 || status === 504) {
+          console.warn(`[IA2] ${modelo} no disponible (${status}); probando siguiente modelo.`);
+          break;
+        }
+        throw new Error(detalle || "Error al conectar con Gemini.");
+      }
     }
   }
-  throw new Error("No hay un modelo Gemini disponible.");
+  const status = ultimoError?.response?.status;
+  if (status === 429 || status === 503 || status === 500 || status === 502 || status === 504) {
+    throw new Error("Gemini está saturado o alcanzó temporalmente su límite. IA 2 probó varios modelos y reintentó; espera 1-2 minutos y vuelve a escribir. Si ocurre siempre, revisa los límites de tu clave en Google AI Studio.");
+  }
+  throw new Error(ultimoError?.response?.data?.error?.message || ultimoError?.message || "No hay un modelo Gemini disponible.");
 }
-
 function extraerCodigos(texto) {
   const codigos = [];
   const limpio = String(texto || "").replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_todo, lenguaje, contenido) => {
