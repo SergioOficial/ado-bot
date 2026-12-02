@@ -105,10 +105,23 @@ async function ejecutarAccion(ctx, accion) {
 }
 
 async function enviarVoz(sock, jid, texto, cita) {
-  const frase = String(texto || "").replace(/[*_~`]/g, "").slice(0, 450);
+  const frase = String(texto || "").replace(/[*_~`]/g, "").slice(0, 200).trim();
+  if (!frase) throw new Error("No hay texto para convertir en voz.");
   const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(frase)}&tl=es&client=tw-ob`;
-  const r = await axios.get(url, { responseType: "arraybuffer", timeout: 20000, headers: { "User-Agent": "Mozilla/5.0" } });
-  await sock.sendMessage(jid, { audio: Buffer.from(r.data), mimetype: "audio/mpeg", fileName: "ado-ia2.mp3", ptt: true }, { quoted: cita });
+  const r = await axios.get(url, {
+    responseType: "arraybuffer",
+    timeout: 25000,
+    headers: { "User-Agent": "Mozilla/5.0" }
+  });
+  const audio = Buffer.from(r.data);
+  if (audio.length < 1000) throw new Error("El servicio de voz devolvió un audio vacío o inválido.");
+  // Google TTS entrega MP3. No debe marcarse como nota de voz (PTT) OGG/Opus.
+  await sock.sendMessage(jid, {
+    audio,
+    mimetype: "audio/mpeg",
+    fileName: `ado-ia2-${Date.now()}.mp3`,
+    ptt: false
+  }, { quoted: cita });
 }
 
 export default {
