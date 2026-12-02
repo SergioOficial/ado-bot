@@ -269,7 +269,11 @@ $("iaForm").addEventListener("submit",async e=>{
   const actions=document.createElement("div");actions.className="actions";
   const share=document.createElement("button");share.className="secondary";share.textContent="Compartir ↗";share.onclick=async()=>{try{if(navigator.share)await navigator.share({text:d.answer});else if(navigator.clipboard){await navigator.clipboard.writeText(d.answer);message("iaMsg","Respuesta copiada para compartir.","ok")}else message("iaMsg","Tu navegador no permite compartir aquí.","error")}catch(err){if(err.name!=="AbortError")message("iaMsg","No se pudo compartir la respuesta.","error")}};
   const speak=document.createElement("button");speak.className="secondary";speak.textContent="Escuchar 🔊";speak.onclick=()=>{if(!("speechSynthesis" in window)){message("iaMsg","Tu navegador no admite lectura en voz alta.","error");return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(d.answer);utterance.lang=navigator.language||"es-ES";speechSynthesis.speak(utterance)};
-  actions.append(share,speak);bubble.append(actions);message("iaMsg","Respuesta lista. Puedes seguir conversando.","ok");$("iaImage").value="";
+  const copy=document.createElement("button");copy.className="secondary";copy.textContent="❒ Copiar";copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.answer);message("iaMsg","Respuesta copiada al portapapeles.","ok")}catch{message("iaMsg","El navegador no permitió copiar. Selecciona el texto manualmente.","error")}};
+  actions.append(share,speak,copy);
+  const blocks=[...d.answer.matchAll(/```[^\n]*\n([\s\S]*?)```/g)];
+  blocks.slice(0,3).forEach((match,index)=>{const btn=document.createElement("button");btn.className="secondary";btn.textContent="❒ Copiar código "+(index+1);btn.onclick=async()=>{try{await navigator.clipboard.writeText(match[1].trim());message("iaMsg","Código copiado.","ok")}catch{message("iaMsg","No se pudo copiar el código.","error")}};actions.append(btn)});
+  bubble.append(actions);message("iaMsg","Respuesta lista. Puedes seguir conversando.","ok");$("iaImage").value="";
  }catch(err){message("iaMsg",err.message,"error");addIABubble("⚠️ "+err.message)}
  finally{send.disabled=false;send.textContent="Enviar ✨";$("iaPrompt").focus()}
 });
