@@ -42,7 +42,7 @@ const NUNCA = new Set([
  */
 const NECESITAN_MUNDO = new Set([
   "ia", "iaaudio", "imagen", "play", "play2", "ytmp3", "ytmp4", "audio", "video",
-  "fb", "ig", "tiktok", "twitter", "spotify", "pinterest", "mediafire", "apk",
+  "fb", "ig", "tiktok", "twitter", "spotify", "pinterest", "pin2", "pinterest2", "mediafire", "apk",
   "crypto", "letra", "tourl", "acortar", "sticker", "sticker2", "toimg", "ttp",
   "get", "pfp", "wastalk", "qr", "morse", "say", "tts", "gacha", "waifu",
   "setgpbanner", "pin", "unpin", "link", "revoke", "setgpname", "setgpdesc",
