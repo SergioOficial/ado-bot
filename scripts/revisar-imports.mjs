@@ -135,6 +135,9 @@ for (const archivo of archivos) {
   const fuente = readFileSync(archivo, "utf8");
 
   for (const { clausula, spec } of importsDe(fuente)) {
+    // Imports remotos ESM del navegador (por ejemplo Three.js CDN) no son npm.
+    if (spec.startsWith("https://") || spec.startsWith("http://")) continue;
+
     // Plantillas literales (`?t=${Date.now()}`) no se pueden resolver: se saltan.
     if (spec.includes("${")) continue;
 
