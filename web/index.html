@@ -105,7 +105,7 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
    <a href="/bots" data-route="/bots"><span class="ico">⌘</span> Mis sub-bots</a>
    <a href="/chats"><span class="ico">✉</span> Chats</a>
    <a href="/minijuegos" target="_blank" rel="noopener"><span class="ico">🎮</span> Minijuegos</a>
-   <a href="/musica" data-route="/musica"><span class="ico">♫</span> Crear música</a>
+   <a href="/ia" data-route="/ia"><span class="ico">✧</span> Ado IA</a>
    <a href="/canal" data-route="/canal"><span class="ico">✧</span> Comunidad</a>
   </nav></div>
   <div class="sidebottom"><div class="eyebrow">Ado-Bot community</div><strong>Tu cuenta, tu espacio.</strong><p>Administra tus saldos y sesiones desde un solo lugar.</p></div>
@@ -130,21 +130,22 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
    <div class="card"><h2>Solicitudes pendientes</h2><div id="staffTopups" class="list muted small">Cargando…</div></div>
    <div class="card hidden" id="ownerStaffCard"><h2>Gestionar miembros del staff</h2><div class="grid"><div class="field"><label for="staffUsername">Usuario registrado</label><input id="staffUsername" placeholder="Nombre exacto de usuario"></div><div class="field"><label for="staffEnabled">Acción</label><select id="staffEnabled"><option value="true">Promover a staff Premium</option><option value="false">Quitar staff</option></select></div></div><div class="actions"><button id="staffSave">Guardar permisos</button></div><div id="staffMsg" class="status">Solo el propietario puede gestionar el staff.</div></div>
   </section>
-  <section id="musicPage" class="page hidden">
-   <div class="heading"><div class="eyebrow">Inteligencia artificial · Suno V6</div><h1>Crear música</h1><p>Describe tu idea y Ado generará una canción original. La generación puede tardar unos minutos.</p></div>
-   <div class="card">
-    <form id="musicForm">
-     <div class="field"><label for="musicPrompt">¿Qué canción quieres crear?</label><textarea id="musicPrompt" rows="5" maxlength="3000" required placeholder="Ejemplo: Una bachata moderna y romántica sobre dos personas que se reencuentran en La Habana, con guitarra suave y un estribillo pegadizo." style="width:100%;resize:vertical;border:1px solid #345746;border-radius:12px;background:#091711;color:white;padding:14px;font:inherit"></textarea></div>
+  <section id="iaPage" class="page hidden">
+   <div class="heading"><div class="eyebrow">Ado Intelligence · Gemini</div><h1>Ado IA</h1><p>Habla con Ado, traduce idiomas, pregunta sobre imágenes y continúa conversaciones con memoria corta.</p></div>
+   <div class="card" style="padding:14px">
+    <div id="iaMessages" class="chatbox" style="height:min(58vh,620px);min-height:330px;max-height:none">
+     <div class="bubble">✨ ¡Hola! Soy Ado. Puedes escribirme en distintos idiomas o adjuntar una imagen para que la analice.</div>
+    </div>
+    <form id="iaForm" style="margin-top:13px">
+     <div class="field"><label for="iaPrompt">Tu mensaje</label><textarea id="iaPrompt" rows="3" maxlength="5000" placeholder="Escribe lo que quieras preguntarme…" style="width:100%;resize:vertical;border:1px solid #345746;border-radius:14px;background:#091711;color:white;padding:14px;font:inherit"></textarea></div>
      <div class="grid">
-      <div class="field"><label for="musicStyle">Estilo musical (opcional)</label><input id="musicStyle" maxlength="1000" placeholder="Pop latino, bachata, reguetón, salsa…"></div>
-      <div class="field"><label for="musicInstrumental">Tipo de canción</label><select id="musicInstrumental"><option value="false">Con voz y letra</option><option value="true">Solo instrumental</option></select></div>
+      <div class="field"><label for="iaImage">Adjuntar imagen</label><input id="iaImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+      <div class="field"><label>Memoria</label><div class="note">Recuerdo los últimos mensajes de esta sesión. Se reinicia al reiniciar el servidor.</div></div>
      </div>
-     <div class="note">Usa una descripción propia. No incluyas nombres de artistas como sustituto de un estilo musical. Solo se permite una generación cada 90 segundos por cuenta.</div>
-     <div class="actions"><button id="musicGenerate" type="submit">♫ Generar canción</button></div>
-     <div id="musicMsg" class="status">Tu canción aparecerá aquí cuando termine la generación.</div>
+     <div class="actions"><button id="iaSend" type="submit">Enviar ✨</button><button id="iaClear" class="secondary" type="button">Borrar memoria</button></div>
+     <div id="iaMsg" class="status">Ado IA está lista.</div>
     </form>
    </div>
-   <div id="musicResult" class="card hidden"><h2 id="musicTitle">Tu canción</h2><audio id="musicAudio" controls preload="none" style="width:100%;margin:8px 0"></audio><div class="actions"><a id="musicDownload" class="btn" target="_blank" rel="noopener noreferrer">Abrir / descargar audio ↗</a></div></div>
   </section>
   <section id="canalPage" class="page hidden">
    <div class="heading"><div class="eyebrow">Comunidad Ado-Bot</div><h1>Comunidad oficial</h1><p>Únete únicamente a los espacios oficiales publicados en nuestro README.</p></div>
@@ -167,7 +168,7 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
 (()=> {
 const $=id=>document.getElementById(id);
 const path=location.pathname.replace(/\/$/,"")||"/login";
-const routes={"/profile":["profilePage","Perfil"],"/wallet":["walletPage","Billetera"],"/staff":["staffPage","Centro staff"],"/bots":["botsPage","Sub-bots"],"/canal":["canalPage","Comunidad"],"/musica":["musicPage","Crear música"]};
+const routes={"/profile":["profilePage","Perfil"],"/wallet":["walletPage","Billetera"],"/staff":["staffPage","Centro staff"],"/bots":["botsPage","Sub-bots"],"/canal":["canalPage","Comunidad"],"/ia":["iaPage","Ado IA"]};
 let account=null,timer=null,busy=false,profileAvatarData="";
 const money=(n,unit)=>Number(n||0).toLocaleString("es")+" "+unit;
 function message(id,text,kind=""){const el=$(id);if(!el)return;el.className="status "+kind;el.textContent=text}
@@ -248,17 +249,31 @@ $("staffSave").onclick=async()=>{try{const d=await request("/api/staff",{method:
 $("pairBtn").onclick=async()=>{try{const phone=$("phone").value.replace(/\D/g,"");if(phone.length<8||phone.length>15)throw new Error("Introduce un número internacional válido.");message("pairResult","Solicitando código a WhatsApp…");const d=await request("/api/subbots/pair",{method:"POST",body:JSON.stringify({phone})});if(d.status==="connected"){message("pairResult","Este sub-bot ya está conectado.","ok");await refreshBots()}else pollPair(phone)}catch(err){message("pairResult",err.message,"error")}};
 $("refreshBtn").onclick=refreshBots;
 $("saveProfile").onclick=saveProfile;
-$("musicForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const button=$("musicGenerate");button.disabled=true;button.textContent="Generando…";
- $("musicResult").classList.add("hidden");$("musicAudio").removeAttribute("src");message("musicMsg","Ado está creando tu canción con Suno V6. No cierres esta página…");
+const iaMessages=$("iaMessages");
+function addIABubble(text,mine=false){
+ const bubble=document.createElement("div");bubble.className="bubble"+(mine?" mine":"");bubble.textContent=text;iaMessages.append(bubble);iaMessages.scrollTop=iaMessages.scrollHeight;return bubble;
+}
+function fileAsData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen."));reader.readAsDataURL(file)})}
+$("iaForm").addEventListener("submit",async e=>{
+ e.preventDefault();const prompt=$("iaPrompt").value.trim(),file=$("iaImage").files[0];
+ if(!prompt&&!file){message("iaMsg","Escribe un mensaje o selecciona una imagen.","error");return}
+ if(file&&(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>6*1024*1024)){message("iaMsg","La imagen debe ser PNG, JPG, WebP o GIF y pesar máximo 6 MB.","error");return}
+ const send=$("iaSend");send.disabled=true;send.textContent="Pensando…";
+ addIABubble(prompt||(file?"Analiza esta imagen":"…"),true);
+ if(file){const preview=document.createElement("div");preview.className="bubble mine";const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="Imagen adjunta";preview.append(img);iaMessages.append(preview)}
+ $("iaPrompt").value="";message("iaMsg","Ado está pensando…");
  try{
-  const d=await request("/api/music/generate",{method:"POST",body:JSON.stringify({prompt:$("musicPrompt").value.trim(),style:$("musicStyle").value.trim(),instrumental:$("musicInstrumental").value==="true"})});
-  $("musicTitle").textContent=d.track.title||"Canción generada";$("musicAudio").src=d.track.audioUrl;$("musicDownload").href=d.track.audioUrl;$("musicResult").classList.remove("hidden");
-  message("musicMsg","¡Tu canción está lista! Puedes escucharla o abrir el audio.","ok");
- }catch(err){message("musicMsg",err.message,"error")}
- finally{button.disabled=false;button.textContent="♫ Generar canción"}
+  const image=file?{mimeType:file.type,data:await fileAsData(file)}:null;
+  const d=await request("/api/ia/chat",{method:"POST",body:JSON.stringify({prompt,image})});
+  const bubble=addIABubble(d.answer);
+  const actions=document.createElement("div");actions.className="actions";
+  const share=document.createElement("button");share.className="secondary";share.textContent="Compartir ↗";share.onclick=async()=>{try{if(navigator.share)await navigator.share({text:d.answer});else if(navigator.clipboard){await navigator.clipboard.writeText(d.answer);message("iaMsg","Respuesta copiada para compartir.","ok")}else message("iaMsg","Tu navegador no permite compartir aquí.","error")}catch(err){if(err.name!=="AbortError")message("iaMsg","No se pudo compartir la respuesta.","error")}};
+  const speak=document.createElement("button");speak.className="secondary";speak.textContent="Escuchar 🔊";speak.onclick=()=>{if(!("speechSynthesis" in window)){message("iaMsg","Tu navegador no admite lectura en voz alta.","error");return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(d.answer);utterance.lang=navigator.language||"es-ES";speechSynthesis.speak(utterance)};
+  actions.append(share,speak);bubble.append(actions);message("iaMsg","Respuesta lista. Puedes seguir conversando.","ok");$("iaImage").value="";
+ }catch(err){message("iaMsg",err.message,"error");addIABubble("⚠️ "+err.message)}
+ finally{send.disabled=false;send.textContent="Enviar ✨";$("iaPrompt").focus()}
 });
+$("iaClear").onclick=async()=>{try{await request("/api/ia/chat",{method:"POST",body:JSON.stringify({clear:true})});iaMessages.replaceChildren();addIABubble("🧠 Memoria borrada. Empezamos de nuevo.");message("iaMsg","Memoria eliminada.","ok")}catch(e){message("iaMsg",e.message,"error")}};
 enter();
 })();
 </script>
