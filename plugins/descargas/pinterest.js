@@ -4,7 +4,7 @@ import {
   generateWAMessageFromContent,
   prepareWAMessageMedia,
   proto
-} from "@whiskeysockets/baileys";
+} from "../../lib/baileys.js";
 import crypto from "node:crypto";
 
 const MAX_IMAGES = 5;
