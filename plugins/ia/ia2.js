@@ -41,10 +41,10 @@ async function llamarGemini(prompt, historial = [], imagen = null) {
   if (!key) throw new Error("Falta GEMINI_API_KEY en las variables del hosting para activar lectura de imágenes.");
   const parts = [];
   for (const item of historial) {
-    parts.push({ role: item.role, parts: [{ text: item.text }] });
+    parts.push({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.text }] });
   }
   const contenido = [{ text: prompt }];
-  if (imagen) contenido.push({ inline_data: { mime_type: imagen.mimeType || "image/jpeg", data: imagen.buffer.toString("base64") } });
+  if (imagen) contenido.push({ inline_data: { mimeType: imagen.mimeType || "image/jpeg", data: imagen.buffer.toString("base64") } });
   parts.push({ role: "user", parts: contenido });
   const res = await axios.post(
     `https://generativelanguage.googleapis.com/v1beta/models/${MODELO_VISION}:generateContent?key=${encodeURIComponent(key)}`,
@@ -174,18 +174,12 @@ export default {
       ].slice(-MAX_HISTORIAL);
 
       const cuerpo = `✨ *Ado IA 2*\n\n${respuesta.slice(0, 5500)}\n\n_Recuerdo los últimos mensajes de este chat._`;
-      await sock.sendMessage(from, { text: cuerpo, edit: espera.key }).catch(async () => {
-        await enviarConBotones(sock, from, {
-          texto: cuerpo,
-          pie: "Ado-Bot · IA 2",
-          cita: m,
-          botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz")]
-        });
-      });
+      await sock.sendMessage(from, { delete: espera.key }).catch(() => {});
       await enviarConBotones(sock, from, {
-        texto: "¿Qué hacemos con esta respuesta?",
+        texto: cuerpo,
         pie: "Ado-Bot · IA 2",
-        botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz")],
+        cita: m,
+        botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz")]
       });
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } }).catch(() => {});
     } catch (e) {
