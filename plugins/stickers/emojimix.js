@@ -1,87 +1,41 @@
-import { Sticker } from "wa-sticker-formatter";
 import axios from "axios";
+import { Sticker } from "wa-sticker-formatter";
 
 export default {
-  command: ["emojimix", "mix"],
+  command: ["emojimix", "mixemoji"],
+  category: "stickers",
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, config } = ctx;
-
-    if (!args[0]) {
-      return enviartexto(`《✧》 Ingresa 2 emojis para combinar.\n> Ejemplo: ${config.prefix[0]}emojimix 👻+👀`);
-    }
-
-    const text = args.join(" ");
-    const [emoji1, emoji2] = text.split("+");
-
-    if (!emoji1 || !emoji2) {
-      return enviartexto("❌ Formato incorrecto. Debes separar los emojis con un `+` (ej: 😎+🔥)");
-    }
-
-    await sock.sendMessage(from, { react: { text: "🕒", key: m.key } });
-
-    const apiKey = "api-eR9cS";
-    const baseUrl = "https://api.stellarwa.xyz/tools/emojimix";
-
-    // Estrategias de petición (la API puede esperar los emojis de diferentes formas)
-    const estrategias = [
-      // 1. Parámetros separados: ?emoji1=...&emoji2=...
-      `${baseUrl}?key=${apiKey}&emoji1=${encodeURIComponent(emoji1)}&emoji2=${encodeURIComponent(emoji2)}`,
-      // 2. Parámetro único: ?text=emoji1+emoji2
-      `${baseUrl}?key=${apiKey}&text=${encodeURIComponent(emoji1 + "+" + emoji2)}`,
-      // 3. Parámetro único: ?q=emoji1+emoji2
-      `${baseUrl}?key=${apiKey}&q=${encodeURIComponent(emoji1 + "+" + emoji2)}`
-    ];
-
-    let stickerBuffer = null;
-
-    for (const url of estrategias) {
-      try {
-        const res = await axios.get(url, {
-          responseType: "arraybuffer",
-          timeout: 15000
-        });
-
-        const buffer = Buffer.from(res.data);
-
-        // Si la respuesta es un JSON (empieza con '{'), extraemos la URL de la imagen
-        if (buffer.toString("utf8", 0, 1) === "{") {
-          const data = JSON.parse(buffer.toString());
-          const imgUrl = data.url || data.result?.url || data.image || data.result?.image;
-          if (imgUrl) {
-            const imgRes = await axios.get(imgUrl, { responseType: "arraybuffer" });
-            stickerBuffer = Buffer.from(imgRes.data);
-            break; // Éxito
-          }
-        } else {
-          // Si es un buffer de imagen directamente, lo usamos
-          stickerBuffer = buffer;
-          break; // Éxito
-        }
-      } catch (e) {
-        // Si esta estrategia falla, probamos la siguiente
-        console.log(`Estrategia fallida: ${url.split('?')[1]}`, e.message);
-      }
-    }
-
-    if (!stickerBuffer) {
-      await sock.sendMessage(from, { react: { text: "✖️", key: m.key } });
-      return enviartexto("❌ No se pudo generar el sticker. Verifica que la API esté funcionando y que los emojis sean válidos.");
+    const entrada = (Array.isArray(args) ? args.join(" ") : "").trim().replace(/\+/g, " ");
+    const emojis = entrada.split(/\s+/u).filter(Boolean).slice(0, 2);
+    if (emojis.length < 2) {
+      return enviartexto(`《✧》 *Emoji Mix*\n\nEscribe dos emojis separados por espacio o +.\nEjemplo: ${config.prefix[0]}emojimix 😎+😂`);
     }
 
     try {
-      const sticker = new Sticker(stickerBuffer, {
-        pack: config.botName || "Ado-Bot",
-        author: config.ownerName || "Sergio Dev",
-        type: "full",
-        quality: 80
+      await sock.sendMessage(from, { react: { text: "🧪", key: m.key } }).catch(() => {});
+      const url = `https://emojik.vercel.app/s/${encodeURIComponent(emojis[0])}_${encodeURIComponent(emojis[1])}?size=512`;
+      const response = await axios.get(url, {
+        responseType: "arraybuffer",
+        timeout: 25000,
+        headers: { "User-Agent": "Ado-Bot" }
       });
-
+      const image = Buffer.from(response.data);
+      if (!image.length || image.length > 5 * 1024 * 1024) throw new Error("La imagen recibida no es válida.");
+      const sticker = new Sticker(image, {
+        pack: config.botName || "Ado-Bot",
+        author: config.ownerName || "Ado",
+        type: "full",
+        quality: 85
+      });
       await sock.sendMessage(from, { sticker: await sticker.toBuffer() }, { quoted: m });
-      await sock.sendMessage(from, { react: { text: "✔️", key: m.key } });
-    } catch (e) {
-      console.error("Error al crear el sticker:", e.message);
-      await sock.sendMessage(from, { react: { text: "✖️", key: m.key } });
-      await enviartexto(`❌ Error al crear el sticker: ${e.message}`);
+      await sock.sendMessage(from, { react: { text: "✅", key: m.key } }).catch(() => {});
+    } catch (error) {
+      const detalle = error.response?.status === 404
+        ? "No existe esa combinación en Emoji Kitchen. Prueba con otros emojis."
+        : `No pude crear la mezcla: ${error.message}`;
+      await enviartexto(`⚠️ ${detalle}`);
+      await sock.sendMessage(from, { react: { text: "❌", key: m.key } }).catch(() => {});
     }
   }
 };
