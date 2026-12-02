@@ -5,7 +5,9 @@ import { commands } from "../../pluginLoader.js";
 
 const MAX_HISTORIAL = 10;
 const MAX_IMAGEN = 7 * 1024 * 1024;
-const MODELO_VISION = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const MODELO_VISION = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+const MODELO_RESPALDO = "gemini-3.8-flash";
+const codigosPendientes = new Map();
 
 function textoDeMensaje(m) {
   const msg = m?.message || {};
@@ -38,24 +40,39 @@ async function bufferDeImagen(imagen) {
 
 async function llamarGemini(prompt, historial = [], imagen = null) {
   const key = String(process.env.GEMINI_API_KEY || "").trim();
-  if (!key) throw new Error("Falta GEMINI_API_KEY en las variables del hosting para activar lectura de imágenes.");
-  const parts = [];
-  for (const item of historial) {
-    parts.push({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.text }] });
-  }
+  if (!key) throw new Error("Falta GEMINI_API_KEY en las variables del hosting.");
+  const contents = historial.map(item => ({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.text }] }));
   const contenido = [{ text: prompt }];
   if (imagen) contenido.push({ inlineData: { mimeType: imagen.mimeType || "image/jpeg", data: imagen.buffer.toString("base64") } });
-  parts.push({ role: "user", parts: contenido });
-  const res = await axios.post(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODELO_VISION}:generateContent?key=${encodeURIComponent(key)}`,
-    { contents: parts, generationConfig: { temperature: 0.75, maxOutputTokens: 1800 } },
-    { timeout: 45000, headers: { "Content-Type": "application/json" } }
-  );
-  const salida = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-  if (!salida) throw new Error("El modelo no devolvió una respuesta.");
-  return salida;
+  contents.push({ role: "user", parts: contenido });
+  const modelos = [...new Set([MODELO_VISION, MODELO_RESPALDO])];
+  for (const modelo of modelos) {
+    try {
+      const res = await axios.post(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`,
+        { contents, generationConfig: { temperature: 0.75, maxOutputTokens: 3000 } },
+        { timeout: 60000, headers: { "Content-Type": "application/json", "x-goog-api-key": key } });
+      const salida = res.data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
+      if (!salida) throw new Error("Gemini no devolvió una respuesta.");
+      return salida;
+    } catch (error) {
+      const status = error.response?.status;
+      const detalle = error.response?.data?.error?.message;
+      if (status === 404 && modelo !== MODELO_RESPALDO) { console.warn(`[IA2] ${modelo} devolvió 404; probando ${MODELO_RESPALDO}`); continue; }
+      if (status === 404) throw new Error(`Gemini no encuentra el modelo "${modelo}". Usa GEMINI_MODEL=gemini-3.8-flash. ${detalle || ""}`.trim());
+      throw new Error(detalle || error.message || "Error al conectar con Gemini.");
+    }
+  }
+  throw new Error("No hay un modelo Gemini disponible.");
 }
 
+function extraerCodigos(texto) {
+  const codigos = [];
+  const limpio = String(texto || "").replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_todo, lenguaje, contenido) => {
+    codigos.push({ lenguaje: String(lenguaje || "texto").trim().slice(0, 20), contenido: String(contenido || "").trim() });
+    return `📋 *Código ${codigos.length}* (usa el botón Copiar ${codigos.length})`;
+  });
+  return { texto: limpio.trim(), codigos };
+}
 async function responderTexto(prompt, historial) {
   const key = String(process.env.GEMINI_API_KEY || "").trim();
   if (key) return llamarGemini(prompt, historial);
@@ -147,6 +164,14 @@ export default {
       return;
     }
 
+    if (orden === "copiar") {
+      const numero = Number(args?.[1] || 0);
+      const lista = codigosPendientes.get(clave) || [];
+      const codigo = lista[numero - 1];
+      if (!codigo) return enviartexto("No encuentro ese código. Pídele a Ado que lo genere otra vez.");
+      return sock.sendMessage(from, { text: codigo }, { quoted: m });
+    }
+
     if (orden === "compartir") {
       const ultimo = [...historial].reverse().find(x => x.role === "assistant")?.text;
       if (!ultimo) return enviartexto("Todavía no hay una respuesta para compartir.");
@@ -186,14 +211,18 @@ export default {
         { role: "assistant", text: respuesta.slice(0, 5000) }
       ].slice(-MAX_HISTORIAL);
 
-      const cuerpo = `✨ *Ado IA 2*\n\n${respuesta.slice(0, 5500)}\n\n_Recuerdo los últimos mensajes de este chat._`;
+      const { texto: respuestaTexto, codigos } = extraerCodigos(respuesta);
+      codigosPendientes.set(clave, codigos.map(c => c.contenido));
+      const cuerpo = `✨ *Ado IA 2*\n\n${respuestaTexto.slice(0, 5000)}\n\n_Recuerdo los últimos mensajes de este chat._`;
       await sock.sendMessage(from, { delete: espera.key }).catch(() => {});
-      await enviarConBotones(sock, from, {
-        texto: cuerpo,
-        pie: "Ado-Bot · IA 2",
-        cita: m,
-        botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz")]
-      });
+      await enviarConBotones(sock, from, { texto: cuerpo, pie: "Ado-Bot · IA 2", cita: m, botones: [rapido("Compartir ↗️", "ia2 compartir"), rapido("Escuchar 🔊", "ia2 voz")] });
+      for (let i = 0; i < codigos.length; i++) {
+        const item = codigos[i];
+        await enviarConBotones(sock, from, {
+          texto: `📄 *Código ${i + 1} · ${item.lenguaje || "texto"}*\n\n\`\`\`${item.lenguaje}\n${item.contenido.slice(0, 12000)}\n\`\`\`\n\nPulsa el botón para recibirlo limpio y copiarlo.`,
+          pie: "Ado-Bot · Código", cita: m, botones: [rapido(`Copiar ${i + 1} 📋`, `ia2 copiar ${i + 1}`)]
+        });
+      }
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } }).catch(() => {});
     } catch (e) {
       console.error("Error IA 2:", e?.stack || e);
