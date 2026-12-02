@@ -41,7 +41,7 @@ const NUNCA = new Set([
  * La lista está a la vista para que no se vuelva un cajón donde esconder fallos.
  */
 const NECESITAN_MUNDO = new Set([
-  "ia", "iaaudio", "imagen", "play", "play2", "ytmp3", "ytmp4", "audio", "video",
+  "ia", "ia2", "iaaudio", "imagen", "play", "play2", "ytmp3", "ytmp4", "audio", "video",
   "fb", "ig", "tiktok", "twitter", "spotify", "pinterest", "mediafire", "apk",
   "crypto", "letra", "tourl", "acortar", "sticker", "sticker2", "toimg", "ttp",
   "get", "pfp", "wastalk", "qr", "morse", "say", "tts", "gacha", "waifu",
