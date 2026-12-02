@@ -44,7 +44,7 @@ async function llamarGemini(prompt, historial = [], imagen = null) {
     parts.push({ role: item.role === "assistant" ? "model" : "user", parts: [{ text: item.text }] });
   }
   const contenido = [{ text: prompt }];
-  if (imagen) contenido.push({ inline_data: { mimeType: imagen.mimeType || "image/jpeg", data: imagen.buffer.toString("base64") } });
+  if (imagen) contenido.push({ inlineData: { mimeType: imagen.mimeType || "image/jpeg", data: imagen.buffer.toString("base64") } });
   parts.push({ role: "user", parts: contenido });
   const res = await axios.post(
     `https://generativelanguage.googleapis.com/v1beta/models/${MODELO_VISION}:generateContent?key=${encodeURIComponent(key)}`,
