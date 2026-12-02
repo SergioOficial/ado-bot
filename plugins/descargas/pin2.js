@@ -149,18 +149,7 @@ async function sendSwipeCarousel(sock, jid, quoted, query, gallery) {
   });
 
   const isGroup = jid.endsWith("@g.us");
-  const innerMessage = {
-    messageContextInfo: {
-      deviceListMetadata: {},
-      deviceListMetadataVersion: 2
-    },
-    interactiveMessage
-  };
-  const messageContent = isGroup
-    ? innerMessage
-    : { viewOnceMessageV2: { message: innerMessage } };
-
-  const message = generateWAMessageFromContent(jid, messageContent, {
+  const message = generateWAMessageFromContent(jid, { interactiveMessage }, {
     userJid: sock.user.id,
     messageId: crypto.randomBytes(16).toString("hex").toUpperCase(),
     quoted
