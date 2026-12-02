@@ -118,7 +118,7 @@ export default {
     const { sock, from, sender, m, args, enviartexto, config } = ctx;
     const orden = String(args?.[0] || "").toLowerCase();
     const clave = `${from}:${sender}`;
-    const memoria = ctx.db.data.ia2 ||= {};
+    const memoria = ctx.db.ia2 ||= {};
     const historial = Array.isArray(memoria[clave]) ? memoria[clave] : [];
 
     if (["borrar", "olvidar", "reset"].includes(orden)) {
