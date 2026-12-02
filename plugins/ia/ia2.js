@@ -165,7 +165,7 @@ async function enviarVoz(sock, jid, texto, cita) {
 }
 
 export default {
-  command: ["ia2", "adoia", "chatia2"],
+  command: ["ia", "chatgpt", "geminis", "ai", "ia2", "adoia", "chatia2"],
   category: "ia",
   execute: async (ctx) => {
     const { sock, from, sender, m, args, enviartexto, config } = ctx;
