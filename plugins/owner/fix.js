@@ -33,9 +33,16 @@ function guardarSQLite() {
     throw new Error("No se pudieron guardar los datos en SQLite.");
   }
 
-  const dbFile = global.db?.file;
-  if (typeof dbFile !== "string" || !fs.existsSync(dbFile)) {
-    throw new Error("No se encontró la base activa database.sqlite.");
+  // La ruta canónica la define lib/database.js. En instalaciones antiguas
+  // global.db.file puede no estar expuesta; en ese caso se usa la ubicación
+  // oficial, sin buscar ni respaldar bases de otras carpetas.
+  const candidatos = [
+    typeof global.db?.file === "string" ? global.db.file : null,
+    path.join(RAIZ, "lib", "database.sqlite"),
+  ].filter(Boolean);
+  const dbFile = candidatos.find((archivo) => fs.existsSync(archivo));
+  if (!dbFile) {
+    throw new Error("No se encontró lib/database.sqlite. Comprueba que la base esté cargada antes de actualizar.");
   }
 
   fs.mkdirSync(TMP, { recursive: true });
