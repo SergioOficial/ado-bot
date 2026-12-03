@@ -4,61 +4,29 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Mantener esta cabecera es obligatorio por AGPL. Ver NOTICE.
  *
- * .fix / .update — actualiza ADO-Bot conservando la base SQLite.
+ * .fix   (dueño) actualiza el código desde GitHub conservando la base de datos
+ *
+ * Lo que se corrigió: el original hacía `git reset --hard origin/main` a secas.
+ * Si el bot tenía cambios propios sin subir —o archivos nuevos— se los llevaba
+ * por delante sin decir nada (a nosotros nos borró trabajo dos veces). Ahora:
+ *
+ *   1. mira si el árbol tiene cambios;
+ *   2. si los tiene, guarda un parche en `tmp/parche-<fecha>.patch` y **no
+ *      toca nada** hasta que el dueño repita el comando;
+ *   3. guarda una copia de seguridad y comprueba que Git no siga la base.
  */
-import { exec } from "node:child_process";
-import { promisify } from "node:util";
-import fs from "node:fs";
-import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
+import { exec } from "child_process";
+import { promisify } from "util";
+import fs from "fs";
+import { join } from "path";
+import { BASE_DATOS } from "../../lib/rutas.js";
 
 const correr = promisify(exec);
-const RAIZ = process.cwd();
-const TMP = path.join(RAIZ, "tmp");
+const TMP = join(process.cwd(), "tmp");
 
 async function git(comando) {
-  const { stdout } = await correr(`git ${comando}`, {
-    cwd: RAIZ,
-    maxBuffer: 8 * 1024 * 1024,
-    timeout: 120_000,
-  });
+  const { stdout } = await correr(`git ${comando}`, { cwd: process.cwd(), maxBuffer: 8 * 1048576 });
   return stdout.trim();
-}
-
-function guardarSQLite() {
-  if (typeof global.saveDatabase !== "function") {
-    throw new Error("El guardado SQLite no está disponible.");
-  }
-  if (!global.saveDatabase(true)) {
-    throw new Error("No se pudieron guardar los datos en SQLite.");
-  }
-
-  // La ruta canónica la define lib/database.js. En instalaciones antiguas
-  // global.db.file puede no estar expuesta; en ese caso se usa la ubicación
-  // oficial, sin buscar ni respaldar bases de otras carpetas.
-  const candidatos = [
-    typeof global.db?.file === "string" ? global.db.file : null,
-    path.join(RAIZ, "lib", "database.sqlite"),
-  ].filter(Boolean);
-  const dbFile = candidatos.find((archivo) => fs.existsSync(archivo));
-  if (!dbFile) {
-    throw new Error("No se encontró lib/database.sqlite. Comprueba que la base esté cargada antes de actualizar.");
-  }
-
-  fs.mkdirSync(TMP, { recursive: true });
-  const respaldo = path.join(TMP, `database-fix-${Date.now()}-${process.pid}.sqlite`);
-  const conexion = new DatabaseSync(dbFile);
-  try {
-    // VACUUM INTO genera una copia coherente e independiente, incluso con WAL.
-    const destinoSQL = respaldo.replace(/'/g, "''");
-    conexion.exec(`VACUUM INTO '${destinoSQL}'`);
-  } finally {
-    conexion.close();
-  }
-  if (!fs.existsSync(respaldo) || fs.statSync(respaldo).size === 0) {
-    throw new Error("La copia de seguridad SQLite quedó vacía.");
-  }
-  return respaldo;
 }
 
 export default {
@@ -66,15 +34,17 @@ export default {
   isOwner: true,
   execute: async (ctx) => {
     const { enviartexto, db, from, PREFIX } = ctx;
+
     await enviartexto("⏳ *Buscando actualizaciones en GitHub…*");
 
     try {
+      // ── 1. ¿hay cambios sin subir? ──────────────────────────────────────
       const sucios = (await git("status --porcelain")).split("\n").filter(Boolean);
 
       if (sucios.length) {
         fs.mkdirSync(TMP, { recursive: true });
         const marca = new Date().toISOString().replace(/[:.]/g, "-");
-        const parche = path.join(TMP, `parche-${marca}.patch`);
+        const parche = join(TMP, `parche-${marca}.patch`);
         let guardado = false;
         try {
           const diff = await git("diff HEAD");
@@ -84,6 +54,7 @@ export default {
           guardado = false;
         }
 
+        // Confirmación con caducidad de 5 minutos, guardada por chat.
         const clave = "confirmarFix";
         db.chats ||= {};
         db.chats[from] ||= {};
@@ -92,68 +63,63 @@ export default {
 
         if (!confirmado) {
           db.chats[from][clave] = Date.now();
-          global.saveDatabase?.();
-          const lista = sucios.slice(0, 12).map((linea) => `> ${linea}`).join("\n");
+          db.saveDatabase?.();
+          const lista = sucios.slice(0, 12).map((l) => `> ${l}`).join("\n");
           return enviartexto(
-            `⚠️ *Hay ${sucios.length} archivo(s) con cambios locales.*\n\n${lista}` +
-            (sucios.length > 12 ? `\n> …y ${sucios.length - 12} más` : "") +
-            (guardado ? `\n\nHe guardado un parche en ` + "`tmp/" + path.basename(parche) + "`." : "") +
-            `\n> Si continúo, esos cambios de código serán reemplazados por los de GitHub.\n` +
-            `> Para confirmar, escribe ${PREFIX}fix otra vez en los próximos 5 minutos.\n> Si no, no se modifica nada.`
+            `⚠️ *Hay ${sucios.length} archivo(s) con cambios sin subir.*\n\n${lista}` +
+              (sucios.length > 12 ? `\n> …y ${sucios.length - 12} más` : "") +
+              `\n\n${guardado ? `He guardado un parche en \`tmp/${parche.split("/").pop()}\`.\n` : ""}` +
+              `> Si sigo, *esos cambios se pierden* (el código queda igual que en GitHub).\n` +
+              `> Para seguir, escribe otra vez *${PREFIX}fix* en los próximos 5 minutos.\n` +
+              `> Si no, no se toca nada.`
           );
         }
         delete db.chats[from][clave];
-        global.saveDatabase?.();
+        db.saveDatabase?.();
       }
 
-      let respaldo;
+      // riokuroxi-svg: guardar primero y conservar una copia, sin restaurarla
+      // sobre cambios nuevos que puedan llegar mientras Git está trabajando.
+      if (typeof global.saveDatabase !== "function" || !global.saveDatabase(true)) {
+        return enviartexto("❌ No pude guardar la base; no se actualizará el código.");
+      }
+      fs.mkdirSync(TMP, { recursive: true });
+      const respaldo = join(TMP, `base-fix-${Date.now()}-${process.pid}.json`);
       try {
-        respaldo = guardarSQLite();
-      } catch (error) {
-        return enviartexto(`❌ No pude respaldar la base SQLite: ${error.message}. No se actualizará el código.`);
+        fs.copyFileSync(BASE_DATOS, respaldo, fs.constants.COPYFILE_EXCL);
+      } catch (err) {
+        return enviartexto(`❌ No pude respaldar la base: ${err.message}. No se actualizó el código.`);
       }
 
-      let resumen;
+      let resumen = "";
       try {
         await git("fetch origin main");
-
-        // La base SQLite nunca debe formar parte del repositorio remoto ni local.
-        const seguida = await git("ls-files -- lib/database.sqlite lib/database.sqlite-wal lib/database.sqlite-shm");
-        const remota = await git("ls-tree -r --name-only origin/main -- lib/database.sqlite lib/database.sqlite-wal lib/database.sqlite-shm");
+        const seguida = await git("ls-files -- lib/database.json");
+        const remota = await git("ls-tree -r --name-only origin/main -- lib/database.json");
         if (seguida || remota) {
-          return enviartexto("❌ La base SQLite aparece controlada por Git. Detuve la actualización para proteger tus datos.");
+          return enviartexto("❌ La base está controlada por Git en alguna de las revisiones. No se aplicó la actualización; revisa las rutas manualmente.");
         }
-
         const antes = await git("rev-parse --short HEAD");
         await git("reset --hard origin/main");
         const despues = await git("rev-parse --short HEAD");
         resumen = antes === despues ? `ya estaba al día (*${antes}*)` : `*${antes}* → *${despues}*`;
-      } catch (error) {
-        return enviartexto(`❌ No pude completar la actualización:\n_${error.message}_\n\n> La copia SQLite está en tmp/${path.basename(respaldo)}.`);
+      } catch (err) {
+        return enviartexto(`❌ No pude completar la actualización:\n_${err.message}_\n\n> Revisa el estado de Git antes de repetir.`);
       }
 
-      const supervisado = process.env.LEVI_VIGILADO === "1" &&
-        typeof process.send === "function" && process.connected;
-
+      // riokuroxi-svg: sin supervisor IPC no apagar un bot que no pueda volver.
+      const supervisado = process.env.LEVI_VIGILADO === "1" && typeof process.send === "function" && process.connected;
       await enviartexto(
-        `✅ *ADO-Bot actualizado*\n\n> ${resumen}\n> Base: SQLite guardada y respaldada en ` +
-        `tmp/${path.basename(respaldo)}\n> database.json: no se utiliza.\n\n` +
-        (supervisado
-          ? "♻️ Solicitando reinicio al supervisor…"
-          : "⚠️ Reinicia el bot desde el hosting para aplicar los cambios.")
+        `✅ *Actualizado*\n\n> ${resumen}\n> Base: guardada; copia privada en tmp.\n\n` +
+          (supervisado ? "♻️ Solicitando reinicio al supervisor…" : "⚠️ Reinicia el bot manualmente desde el hosting para aplicar los cambios. No me apago automáticamente.")
       );
-
       if (supervisado) {
         setTimeout(() => {
-          try {
-            process.send("restart");
-          } catch (error) {
-            console.error("⚠️ No se pudo solicitar el reinicio:", error?.message || error);
-          }
+          try { process.send("restart"); } catch (err) { console.error("⚠️ No se pudo solicitar el reinicio:", err?.message || err); }
         }, 2000);
       }
     } catch (error) {
-      await enviartexto(`❌ Error inesperado en .fix: ${error.message}`);
+      await enviartexto(`❌ Error inesperado: ${error.message}`);
     }
   },
 };
