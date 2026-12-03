@@ -1,3 +1,4 @@
+/* eslint-disable no-control-regex */
 import axios from "axios";
 
 const API = "https://ambientcg.com/api/v2/full_json";
