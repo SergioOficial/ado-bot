@@ -88,23 +88,20 @@ pruebas.push(
       git("-C", semilla, "push", "-u", "origin", "main");
       git("clone", origen, trabajo);
       fs.mkdirSync(path.join(trabajo, "lib"));
-      fs.mkdirSync(path.join(trabajo, "tmp"));
-      const codigo = `import { DatabaseSync } from "node:sqlite";
-const archivo = process.cwd() + "/lib/database.sqlite";
-const sqlite = new DatabaseSync(archivo);
-sqlite.exec("CREATE TABLE IF NOT EXISTS ado_roots (name TEXT PRIMARY KEY, is_map INTEGER NOT NULL, value TEXT); CREATE TABLE IF NOT EXISTS ado_records (namespace TEXT NOT NULL, record_key TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(namespace, record_key)); CREATE TABLE IF NOT EXISTS ado_meta (name TEXT PRIMARY KEY, value TEXT NOT NULL); INSERT INTO ado_meta(name,value) VALUES ('ready','1');");
-sqlite.close();
-global.db = { file: archivo };
-global.saveDatabase = () => true;
+      const codigo = `import fs from "node:fs";
+const archivo = process.cwd() + "/lib/database.json";
+const original = fs.copyFileSync;
+fs.copyFileSync = function(origen, destino, ...resto) {
+  const resultado = original.call(fs, origen, destino, ...resto);
+  if (String(origen) === archivo) fs.writeFileSync(archivo, JSON.stringify({ version: "nueva" }));
+  return resultado;
+};
+global.saveDatabase = () => { fs.writeFileSync(archivo, JSON.stringify({ version: "anterior" })); return true; };
 const plugin = (await import(${JSON.stringify(plugin)})).default;
 let respuesta = "";
 await plugin.execute({ enviartexto: (s) => { respuesta += s; }, db: { chats: {} }, from: "chat", PREFIX: "." });
-if (!respuesta.toLowerCase().includes("actualizado")) { console.error(respuesta); process.exit(22); }
-const respaldo = (await import("node:fs")).default.readdirSync(process.cwd() + "/tmp").find(n => n.startsWith("database-fix-") && n.endsWith(".sqlite"));
-if (!respaldo) process.exit(23);
-const copia = new DatabaseSync(process.cwd() + "/tmp/" + respaldo, { readOnly: true });
-if (copia.prepare("PRAGMA integrity_check").get().integrity_check !== "ok") process.exit(24);
-copia.close();`;
+if (!respuesta.includes("Actualizado")) { console.error(respuesta); process.exit(22); }
+if (JSON.parse(fs.readFileSync(archivo)).version !== "nueva") process.exit(23);`;
       const r = spawnSync(process.execPath, ["--input-type=module", "-e", codigo], { cwd: trabajo, encoding: "utf8", timeout: 20000 });
       assert.equal(r.status, 0, r.stderr || r.stdout);
     } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
