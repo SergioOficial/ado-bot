@@ -66,7 +66,7 @@ export default {
       return enviartexto(
         "「✧」 No puedo reiniciarme en esta instalación.\n" +
           "> Falta `scripts/vigia.mjs`, que es lo que vuelve a levantar el bot.\n" +
-          "> Actualiza con *`.fix`* (o `git pull`) y vuelve a intentarlo.\n" +
+          "> Actualiza con `git pull` y vuelve a intentarlo.\n" +
           "> No me apago: quedarte sin bot es peor que no reiniciar."
       );
     }
