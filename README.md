@@ -360,11 +360,8 @@ comentadas en `.env.example`.
 
 <details>
 <summary><strong>🗣️ Actualizar El Bot </strong> — Simple</summary>
-Desde WhatsApp, con el bot encendido: .fix (solo dueños). Si hay cambios
-locales sin subir, avisa y no toca nada hasta que lo confirmes otra vez; el
-parche queda guardado en tmp/.
-
-A mano:
+El actualizador por comando fue retirado. Para actualizar el bot, hazlo desde
+la consola del hosting o Termux:
 
 ```bash
 git pull
@@ -471,7 +468,7 @@ ado-bot/
 │   ├── gacha/            # rw, claim, harem, wtop, charinfo
 │   ├── ia/               # ia, iaaudio, imagen
 │   ├── info/             # menu, allmenu, ping, health, creadores
-│   ├── owner/            # fix, restart, backup, exec, block, getplugin
+│   ├── owner/            # restart, backup, exec, block, getplugin
 │   ├── perfil/           # reg, perfil, level, lboard, afk, ficha
 │   ├── premium/          # canjear
 │   ├── rpg/              # pelear, adoptar, cazar, pescar, minar, explorar
@@ -509,7 +506,7 @@ export const config = {
 ```
 </details>
 
-> Los comandos con isOwner (.restart, .exec, .fix, .backup, .getplugin…)
+> Los comandos con isOwner (.restart, .exec, .backup, .getplugin…)
 solo los usan los números de owners. La comparación vale con y sin lada:
 5215574370309, 5574370309 y 525574370309 se reconocen como el mismo
 número, así que da igual cómo esté escrito en la lista. Si un comando de administrador no
@@ -698,8 +695,6 @@ y `.menucat`. El reparto por categorías está más arriba, en **El menú**.
   misma mecánica que usa el teléfono.
 · 🧪 npm run humo: llama a los plugins con un contexto falso y caza los que
   revientan — lo que node --check no ve.
-· 🛠️ .fix ya no borra tu trabajo: si hay cambios sin subir, guarda un
-  parche en tmp/ y pide confirmación antes de tocar nada.
 · 🧩 Un solo sitio para el cliente: todo importa de lib/baileys.js, con
   @itsliaaa/baileys por defecto y respaldo automático al oficial si no carga.
 · 📄 Licencia AGPL-3.0 con NOTICE de procedencia: ver Licencia
