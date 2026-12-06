@@ -6,7 +6,7 @@
 import { chatDeGacha, gachaApagado, cargarPersonajes, serieDe, miles } from "../../lib/gacha.js";
 
 export default {
-  command: ["harem", "waifus", "claims"],
+  command: ["harem", "claims"],
   execute: async (ctx) => {
     const { sock, from, m, args, sender, enviartexto, db, PREFIX, getTargetFromMsg } = ctx;
     const chat = chatDeGacha(db, from);
