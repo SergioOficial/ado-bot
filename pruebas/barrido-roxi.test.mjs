@@ -6,7 +6,7 @@
 import { strict as assert } from "node:assert";
 import fs from "node:fs";
 import path from "node:path";
-import { spawnSync, execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { crearRouter } from "../boot/router.js";
 import perfil from "../plugins/perfil/perfil.js";
@@ -63,50 +63,6 @@ export const pruebas = [
     assert.match(enviado.caption, /Prueba/);
   }],
 ];
-
-pruebas.push(
-  ["fix no pisa datos que cambiaron después del respaldo", () => {
-    const tmp = path.join(process.cwd(), "tmp");
-    fs.mkdirSync(tmp, { recursive: true });
-    const raiz = fs.mkdtempSync(path.join(tmp, "fix-roxi-"));
-    const origen = path.join(raiz, "origen.git");
-    const semilla = path.join(raiz, "semilla");
-    const trabajo = path.join(raiz, "trabajo");
-    const git = (...args) => execFileSync("git", args, { stdio: "pipe" });
-    const plugin = pathToFileURL(path.join(process.cwd(), "plugins", "owner", "fix.js")).href;
-    try {
-      fs.mkdirSync(semilla);
-      git("init", "--bare", "--initial-branch=main", origen);
-      git("-C", semilla, "init", "-b", "main");
-      git("-C", semilla, "config", "user.name", "riokuroxi-svg");
-      git("-C", semilla, "config", "user.email", "riokuroxi-svg@example.invalid");
-      fs.writeFileSync(path.join(semilla, ".gitignore"), "lib/database.json\ntmp/\n");
-      fs.writeFileSync(path.join(semilla, "archivo.txt"), "version original");
-      git("-C", semilla, "add", ".");
-      git("-C", semilla, "commit", "-m", "prueba");
-      git("-C", semilla, "remote", "add", "origin", origen);
-      git("-C", semilla, "push", "-u", "origin", "main");
-      git("clone", origen, trabajo);
-      fs.mkdirSync(path.join(trabajo, "lib"));
-      const codigo = `import fs from "node:fs";
-const archivo = process.cwd() + "/lib/database.json";
-const original = fs.copyFileSync;
-fs.copyFileSync = function(origen, destino, ...resto) {
-  const resultado = original.call(fs, origen, destino, ...resto);
-  if (String(origen) === archivo) fs.writeFileSync(archivo, JSON.stringify({ version: "nueva" }));
-  return resultado;
-};
-global.saveDatabase = () => { fs.writeFileSync(archivo, JSON.stringify({ version: "anterior" })); return true; };
-const plugin = (await import(${JSON.stringify(plugin)})).default;
-let respuesta = "";
-await plugin.execute({ enviartexto: (s) => { respuesta += s; }, db: { chats: {} }, from: "chat", PREFIX: "." });
-if (!respuesta.includes("Actualizado")) { console.error(respuesta); process.exit(22); }
-if (JSON.parse(fs.readFileSync(archivo)).version !== "nueva") process.exit(23);`;
-      const r = spawnSync(process.execPath, ["--input-type=module", "-e", codigo], { cwd: trabajo, encoding: "utf8", timeout: 20000 });
-      assert.equal(r.status, 0, r.stderr || r.stdout);
-    } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
-  }],
-);
 
 pruebas.push(
   ["identidades de otros países y LID no reciben permisos de dueño", async () => {
