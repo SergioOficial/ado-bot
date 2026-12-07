@@ -7,7 +7,7 @@ export default {
 
     if (!args[0]) return enviartexto(`🐾 Uso: ${config.prefix[0]}adoptar <mascota>\nEjemplo: ${config.prefix[0]}adoptar dragon\nConsulta todas con: ${config.prefix[0]}listamascotas`);
 
-    const animal = args[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const animal = args[0].toLowerCase();
     if (!MASCOTAS_DISPONIBLES.includes(animal)) {
       return enviartexto(`❌ *${args[0]}* no está disponible para adopción.\nUsa *${config.prefix[0]}listamascotas* para ver todas las especies.`);
     }
