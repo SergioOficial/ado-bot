@@ -1,23 +1,21 @@
+import { MASCOTAS_DISPONIBLES } from "../../lib/mascotas.js";
+
 export default {
   command: ["adoptar", "adopt"],
   execute: async (ctx) => {
     const { sender, args, enviartexto, db, config } = ctx;
-    const animalesValidos = [
-      "rana", "sirena", "araña", "unicornio", "hipogrifo", "dragon", "gato", "perro", "zorro", "lobo", 
-      "caballo", "cerdo", "dinosaurio", "hada", "duende", "slime", "loro", "cacatua", "fenix", "quimera", 
-      "lechuza", "leviatan", "oso"
-    ];
 
-    if (!args[0]) return enviartexto(`🐾 Uso: ${config.prefix[0]}adoptar <animal>\nEjemplo: ${config.prefix[0]}adoptar dragon`);
+    if (!args[0]) return enviartexto(`🐾 Uso: ${config.prefix[0]}adoptar <mascota>\nEjemplo: ${config.prefix[0]}adoptar dragon\nConsulta todas con: ${config.prefix[0]}listamascotas`);
 
-    const animal = args[0].toLowerCase();
-    if (!animalesValidos.includes(animal)) return enviartexto("❌ Ese animal no está disponible para adopción.");
+    const animal = args[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (!MASCOTAS_DISPONIBLES.includes(animal)) {
+      return enviartexto(`❌ *${args[0]}* no está disponible para adopción.\nUsa *${config.prefix[0]}listamascotas* para ver todas las especies.`);
+    }
 
     if (!db.users[sender]) db.users[sender] = {};
     const user = db.users[sender];
     if (!user.pets) user.pets = {};
 
-    // Cooldown de 1 hora
     const now = Date.now();
     const cooldown = 60 * 60 * 1000;
     if (now - (user.lastAdopt || 0) < cooldown) {
@@ -28,7 +26,6 @@ export default {
 
     if (user.pets[animal]) return enviartexto(`⚠️ Ya tienes un/a *${animal}* adoptado/a.`);
 
-    // Crear mascota
     user.pets[animal] = {
       name: animal.charAt(0).toUpperCase() + animal.slice(1),
       level: 1,
