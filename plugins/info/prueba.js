@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import fs from "fs";
 export default {
   command: ["prueba", "pba"],

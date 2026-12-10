@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import axios from "axios";
 import { downloadContentFromMessage } from "../../lib/baileys.js";
 import { enviarConBotones, rapido } from "../../lib/botones.js";

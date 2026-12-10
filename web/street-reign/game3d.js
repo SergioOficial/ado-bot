@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 (() => {

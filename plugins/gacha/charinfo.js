@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/gacha/charinfo.js — `.charinfo` · `.winfo` · `.waifuinfo`
  *
  * La ficha de un personaje: quién lo tiene, cuánto vale, de qué serie sale y en

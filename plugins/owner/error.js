@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import { TEMPORAL } from "../../lib/rutas.js";
 import fs from "fs";
 import { formatearLog } from "../../lib/log-formato.js";

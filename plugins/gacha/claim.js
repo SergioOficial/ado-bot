@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/gacha/claim.js — `.claim` · `.c` · `.reclamar`
  *
  * Se lleva el personaje que alguien tiró con `.rw`. Hay dos formas de decir

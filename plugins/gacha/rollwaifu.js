@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/gacha/rollwaifu.js — `.rw` · `.roll` · `.rollwaifu`
  *
  * Tira un personaje al azar de `lib/characters.json`, le busca una imagen en

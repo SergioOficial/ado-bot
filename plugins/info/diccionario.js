@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 const BASE = "https://es.wiktionary.org";
 const API = "https://en.wiktionary.org/api/rest_v1";
 

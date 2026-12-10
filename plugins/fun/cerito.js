@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * cerito.js — Tres en línea embebido en WhatsApp
  * Usa el transporte de juego-html.js (rich response).
  */

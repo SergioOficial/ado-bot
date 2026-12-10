@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import { readFile } from "node:fs/promises";
 import os from "node:os";
 import { enviarJuegoHtml } from "../../lib/juego-html.js";

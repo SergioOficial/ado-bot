@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/gacha/gacha.js — `.gacha on|off` · `.togacha`
  *
  * Enciende y apaga el gacha en un chat, y sin argumentos enseña cómo va todo.

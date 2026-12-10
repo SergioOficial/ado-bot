@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/fun/bwaifu.js — búsqueda de personajes en Waifu API.
  *
  * Busca por nombre de personaje usando las etiquetas públicas de Waifu API,

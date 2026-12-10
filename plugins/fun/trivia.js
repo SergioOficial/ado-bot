@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 const preguntas = [
   { q: "¿Quién pintó la Mona Lisa?", opciones: ["A) Vincent van Gogh", "B) Leonardo da Vinci", "C) Pablo Picasso"], a: "B" },
   { q: "¿Cuál es el planeta más grande del sistema solar?", opciones: ["A) Marte", "B) Saturno", "C) Júpiter"], a: "C" },

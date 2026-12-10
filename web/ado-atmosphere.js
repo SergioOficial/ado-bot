@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 (()=>{if(window.__ADO_ATMOSPHERE__)return;window.__ADO_ATMOSPHERE__=true;
 const css=`
 :root{color-scheme:dark;--ado-violet:#b58aff;--ado-pink:#f0a0e8;--ado-line:#49345f}

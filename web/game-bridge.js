@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 (() => {
   const allowed = new Set(["tetris", "snake", "memoria", "papel", "generala", "cerito", "ajedrez2"]);
   window.AdoGames = {

@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import * as cheerio from "cheerio";
 import { Sticker } from "wa-sticker-formatter";
 import { asegurarEntrada } from "../../lib/sticker-seguro.js";

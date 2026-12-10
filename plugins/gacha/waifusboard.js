@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/gacha/waifusboard.js — `.wtop` · `.topwaifus` · `.waifustop` · `.waifusboard`
  *
  * El ranking del chat: los personajes reclamados con más valor, de mayor a

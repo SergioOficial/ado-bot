@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 function checkLevelUp(pet) {
   let subio = false;
   while (pet.points >= pet.level * 100 && pet.level < 50) {

@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * Ado Bot — AGPL-3.0-only. Ver NOTICE.
  * .payment — métodos de pago con botones de copiar (cta_copy).
  * Los métodos se guardan en la base de datos (settings.payments),

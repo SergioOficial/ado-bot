@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 (()=>{'use strict';
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d'),mini=document.getElementById('minimap'),mctx=mini.getContext('2d');
 const cashEl=document.getElementById('cash'),heatEl=document.getElementById('heat'),missionTitle=document.getElementById('missionTitle'),missionText=document.getElementById('missionText'),toastEl=document.getElementById('toast'),vehicleTag=document.getElementById('vehicleTag');

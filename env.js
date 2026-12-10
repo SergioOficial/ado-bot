@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * CREADOR: Sergio Gómez Gort con Asistencia en Comandos de Shin MD
  * BOT: Ado-Bot
  *

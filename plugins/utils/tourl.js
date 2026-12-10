@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import axios from 'axios';
 import FormData from 'form-data';
 // El cliente se importa de lib/baileys.js, que es quien decide qué paquete

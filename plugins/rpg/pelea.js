@@ -1,4 +1,8 @@
 /**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
+/**
  * plugins/rpg/pelea.js — peleas de mascotas por turnos, con botones.
  *
  * CÓMO SE JUEGA

@@ -1,3 +1,7 @@
+/**
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ */
 import { pedirSeguro } from "../../lib/red-segura.js";
 import { generarMusica } from "../../lib/iamusica.js";
 
