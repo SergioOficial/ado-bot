@@ -35,6 +35,7 @@
   },
   "scripts": {
     "start": "node index.js",
+    "postinstall": "node scripts/patch-baileys.mjs",
     "vigia": "node scripts/vigia.mjs",
     "verificar": "node scripts/verificar.mjs",
     "auditar": "node scripts/auditar-comandos.mjs",
