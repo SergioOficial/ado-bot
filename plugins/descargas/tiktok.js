@@ -16,15 +16,20 @@ export default {
 
     const wait = await sock.sendMessage(from, { text: "⏳ Descargando TikTok…" }, { quoted: m }).catch(() => null);
     let cupo = null;
+    let mediaSent = false;
     try {
       cupo = reservarCupoDescarga(ctx);
-      if (!cupo) return;
+      if (!cupo) {
+        if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
+        return;
+      }
       const result = await descargarMedia(url, "video");
       await sock.sendMessage(from, { video: result.buffer, mimetype: result.mime === "video/mp4" ? result.mime : "video/mp4", caption: "✅ *TikTok descargado*" }, { quoted: m });
+      mediaSent = true;
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
-      cupo?.release();
+      if (!mediaSent) cupo?.release();
       const message = `❌ TikTok: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
