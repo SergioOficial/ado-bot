@@ -59,7 +59,7 @@ async function estadoActualizacion() {
   const local = await git(["rev-parse", "HEAD"]);
   const remoto = await git(["rev-parse", "origin/main"]);
   const cantidad = Number(await git(["rev-list", "--count", "HEAD..origin/main"])) || 0;
-  const archivos = cantidad ? await git(["diff", "--name-status", "HEAD..origin/main"]) : "";
+  const archivos = cantidad ? await git(["diff", "--name-only", "HEAD..origin/main"]) : "";
   return { local, remoto, cantidad, archivos };
 }
 
