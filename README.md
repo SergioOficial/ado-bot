@@ -895,3 +895,29 @@ Hecho con 💫 desde Cuba, Colombia y México para el mundo
 <sub>Escrito por [SergioOficial](https://github.com/SergioOficial) · [Ado-Bot](https://github.com/SergioOficial/ado-bot) · AGPL-3.0-only</sub>
 
 </div>
+
+---
+
+## 🎵 Publicar música en canales: `.4ca`
+
+El comando `.4ca` permite que cualquier usuario publique un audio citado en un canal de WhatsApp indicando su enlace de invitación o su JID.
+
+1. Responde al audio o archivo de música que quieras publicar.
+2. Envía `.4ca <enlace-del-canal>` o `.4ca <jid-del-canal>`.
+3. Ado-Bot resuelve el enlace, descarga el audio y lo publica como música (no como nota de voz).
+
+Ejemplos:
+
+```text
+.4ca https://whatsapp.com/channel/0029V...
+.4ca 120363000000000000@newsletter
+```
+
+**Requisito:** Ado-Bot debe ser administrador del canal de destino. El permiso de uso del comando es público; WhatsApp sigue controlando quién puede publicar en cada canal.
+
+## 🪪 Obtener el JID: `.jid`
+
+- `.jid` — muestra el identificador del chat actual (grupo, privado o canal).
+- `.jid <enlace-del-canal>` — resuelve el enlace y muestra el JID del canal.
+- `.jid <jid-del-canal>` — confirma y muestra el JID indicado.
+
