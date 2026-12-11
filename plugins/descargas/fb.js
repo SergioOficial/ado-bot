@@ -5,6 +5,7 @@
 import { descargarMedia } from "../../lib/descargas.js";
 
 export default {
+  isStaff: true,
   command: ["fb", "facebook", "fbdl"],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto } = ctx;
