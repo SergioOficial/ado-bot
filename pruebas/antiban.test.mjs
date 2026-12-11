@@ -366,6 +366,12 @@ pruebas.push(
 
     const texto = marcar(".exec | .kick | .canjear | .ping", ".", mapa);
     igual(texto, "Ⓓ .exec | Ⓐ .kick | Ⓟ .canjear | .ping", "marcado");
+    const bot = new Map([["bot", { isAdmin: true }]]);
+    igual(
+      marcar("https://github.com/SergioOficial/ado-bot | Prem-bot | .bot", ".", bot),
+      "https://github.com/SergioOficial/ado-bot | Prem-bot | Ⓐ .bot",
+      "no altera enlaces ni palabras que contienen -bot"
+    );
   }],
 
   ["«menu» no se marca dentro de «menucat»", () => {
