@@ -49,7 +49,7 @@ export default {
     const memoria = process.memoryUsage();
     const uptime = formatoTiempo(process.uptime());
 
-    const texto = [
+    const tick = String.fromCharCode(96);\n    const texto = [
       "⌗°亗°₊",
       `\`Usuario:\` *${nombre}*`,
       `\`Rango:\` *${rango}*`,
