@@ -72,6 +72,56 @@ async function guardarCambiosLocales() {
 }
 
 /**
+ * Aparta únicamente archivos no versionados que chocan con rutas de origin/main.
+ * La copia queda dentro de .git y no se pierde durante el merge.
+ */
+async function apartarArchivosNuevosEnConflicto(archivosRemotos) {
+  const remotos = new Set(archivosRemotos.split("\n").filter(Boolean));
+  const nuevos = (await git(["ls-files", "--others", "--exclude-standard"])).split("\n").filter(Boolean);
+  const conflictos = nuevos.filter((archivo) => remotos.has(archivo));
+  if (!conflictos.length) return { directorio: "", archivos: [] };
+  const gitDir = await git(["rev-parse", "--git-dir"]);
+  const raizGit = path.isAbsolute(gitDir) ? gitDir : path.resolve(RAIZ, gitDir);
+  const directorio = path.join(raizGit, "ado-fix-untracked-backups", Date.now() + "-" + process.pid);
+  const movidos = [];
+  try {
+    for (const archivo of conflictos) {
+      const origen = path.resolve(RAIZ, archivo);
+      if (!origen.startsWith(RAIZ + path.sep)) throw new Error("Ruta local no válida: " + archivo);
+      const info = fs.lstatSync(origen);
+      if (!info.isFile() && !info.isSymbolicLink()) throw new Error("No es un archivo normal: " + archivo);
+      const destino = path.join(directorio, archivo);
+      fs.mkdirSync(path.dirname(destino), { recursive: true });
+      fs.renameSync(origen, destino);
+      movidos.push({ archivo, destino });
+    }
+    return { directorio, archivos: movidos.map((item) => item.archivo) };
+  } catch (error) {
+    for (const item of movidos.reverse()) {
+      const origen = path.resolve(RAIZ, item.archivo);
+      if (!fs.existsSync(origen)) {
+        fs.mkdirSync(path.dirname(origen), { recursive: true });
+        fs.renameSync(item.destino, origen);
+      }
+    }
+    throw error;
+  }
+}
+
+async function restaurarArchivosApartados(respaldo) {
+  if (!respaldo || !respaldo.archivos.length) return [];
+  const pendientes = [];
+  for (const archivo of [...respaldo.archivos].reverse()) {
+    const origen = path.join(respaldo.directorio, archivo);
+    const destino = path.resolve(RAIZ, archivo);
+    if (fs.existsSync(destino)) { pendientes.push(archivo); continue; }
+    fs.mkdirSync(path.dirname(destino), { recursive: true });
+    fs.renameSync(origen, destino);
+  }
+  return pendientes;
+}
+
+/**
  * Restaura solo archivos locales que no cambiaron en la actualización.
  * Si un mismo archivo cambió localmente y en GitHub, se deja guardado en stash
  * para no sobrescribir ni mezclar a ciegas dos versiones distintas.
@@ -145,7 +195,7 @@ export default {
           `> Commits pendientes: ${estado.cantidad}\n` +
           (lista ? `\n*Archivos que cambiarán:*\n${lista}\n` : "") +
           (cambiosVersionados || cambiosNuevos
-            ? "\n🛡️ *Cambios locales detectados:* se conservarán. Los modificados se respaldarán y restaurarán; los archivos nuevos y carpetas locales no se tocarán.\n"
+            ? "\\n🛡️ *Cambios locales detectados:* se conservarán. Los versionados se respaldarán y restaurarán; si un archivo nuevo choca con uno de GitHub, su copia se guardará dentro de .git.\\n"
             : "") +
           "\n⚠️ *¿Quieres instalarla?*\n" +
           `> Escribe *${PREFIX}fix* otra vez dentro de 60 segundos para confirmar.\n` +
@@ -186,8 +236,10 @@ export default {
       }
 
       const stashLocal = await guardarCambiosLocales();
+      let respaldoNuevos = { directorio: "", archivos: [] };
       let mergeRealizado = false;
       try {
+        respaldoNuevos = await apartarArchivosNuevosEnConflicto(estado.archivos);
         const antes = await git(["rev-parse", "--short", "HEAD"]);
         await git(["merge", "--ff-only", "origin/main"]);
         mergeRealizado = true;
@@ -208,7 +260,9 @@ export default {
               ? `> Los cambios en archivos que también llegaron desde GitHub se guardaron en Git stash: ${restauracion.pendientes.join(", ")}.\n`
               : "> Tus cambios locales compatibles se restauraron correctamente.\n")
             : "> No había cambios locales versionados que restaurar.\n") +
-          (cambiosNuevos ? "> Los archivos nuevos y carpetas locales se conservaron intactos.\n" : "") +
+          (respaldoNuevos.archivos.length
+            ? "> " + respaldoNuevos.archivos.length + " archivo(s) local(es) en conflicto se conservaron dentro de " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\", "/") + ": " + respaldoNuevos.archivos.join(", ") + ".\\n"
+            : (cambiosNuevos ? "> Los archivos nuevos y carpetas locales se conservaron intactos.\\n" : "")) +
           (supervisado
             ? "> Solicitando reinicio al supervisor…"
             : "> Reinicia el proceso desde tu hosting para cargar todos los cambios.")
@@ -224,6 +278,24 @@ export default {
           }, 2000);
         }
       } catch (error) {
+        if (respaldoNuevos.archivos.length && !mergeRealizado) {
+          try {
+            const pendientes = await restaurarArchivosApartados(respaldoNuevos);
+            if (pendientes.length) {
+              await enviartexto(
+                "⚠️ *Algunos archivos locales siguen apartados porque la ruta ya existe:*\\n" +
+                pendientes.join(", ") +
+                "\\n> Copia conservada en: " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\\\", "/")
+              );
+            }
+          } catch (restauracion) {
+            console.error("Los archivos locales apartados siguen respaldados:", restauracion?.message || restauracion);
+            await enviartexto(
+              "⚠️ *No pude devolver automáticamente algunos archivos locales.*\\n" +
+              "> Respaldo conservado en: " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\\\", "/")
+            );
+          }
+        }
         if (stashLocal && !mergeRealizado) {
           try {
             await restaurarCambiosLocales(stashLocal, "");
