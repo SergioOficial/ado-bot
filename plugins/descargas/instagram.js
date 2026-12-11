@@ -3,6 +3,7 @@
  * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
  */
 import { descargarMedia } from "../../lib/descargas.js";
+import { reservarCupoDescarga } from "../../lib/descargas-limite.js";
 
 export default {
   isStaff: true,
@@ -14,7 +15,10 @@ export default {
     if (!/^https?:\/\/(www\.)?instagram\.com\//i.test(url)) return enviartexto("《✧》 El enlace no parece de Instagram.");
 
     const wait = await sock.sendMessage(from, { text: "⏳ Descargando Instagram…" }, { quoted: m }).catch(() => null);
+    let cupo = null;
     try {
+      cupo = reservarCupoDescarga(ctx);
+      if (!cupo) return;
       const result = await descargarMedia(url, "video");
       const isImage = /\.(jpe?g|png|webp)$/i.test(result.fileName);
       const payload = isImage
@@ -24,6 +28,7 @@ export default {
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
+      cupo?.release();
       const message = `❌ Instagram: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
