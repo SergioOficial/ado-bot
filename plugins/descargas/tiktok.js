@@ -3,6 +3,7 @@
  * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
  */
 import { descargarMedia } from "../../lib/descargas.js";
+import { reservarCupoDescarga } from "../../lib/descargas-limite.js";
 
 export default {
   isStaff: true,
@@ -14,12 +15,16 @@ export default {
     if (!/(^|\.)tiktok\.com\//i.test(url.replace(/^https?:\/\//i, ""))) return enviartexto("❌ El enlace no es de TikTok.");
 
     const wait = await sock.sendMessage(from, { text: "⏳ Descargando TikTok…" }, { quoted: m }).catch(() => null);
+    let cupo = null;
     try {
+      cupo = reservarCupoDescarga(ctx);
+      if (!cupo) return;
       const result = await descargarMedia(url, "video");
       await sock.sendMessage(from, { video: result.buffer, mimetype: result.mime === "video/mp4" ? result.mime : "video/mp4", caption: "✅ *TikTok descargado*" }, { quoted: m });
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
+      cupo?.release();
       const message = `❌ TikTok: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
