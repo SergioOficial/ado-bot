@@ -7,6 +7,7 @@ import axios from 'axios';
 import sharp from 'sharp';
 
 export default {
+  isStaff: true,
   command: ['ytsearch', 'search'],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto } = ctx;
