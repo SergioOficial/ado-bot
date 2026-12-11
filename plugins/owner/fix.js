@@ -195,7 +195,7 @@ export default {
           `> Commits pendientes: ${estado.cantidad}\n` +
           (lista ? `\n*Archivos que cambiarán:*\n${lista}\n` : "") +
           (cambiosVersionados || cambiosNuevos
-            ? "\\n🛡️ *Cambios locales detectados:* se conservarán. Los versionados se respaldarán y restaurarán; si un archivo nuevo choca con uno de GitHub, su copia se guardará dentro de .git.\\n"
+            ? "\n🛡️ *Cambios locales detectados:* se conservarán. Los versionados se respaldarán y restaurarán; si un archivo nuevo choca con uno de GitHub, su copia se guardará dentro de .git.\n"
             : "") +
           "\n⚠️ *¿Quieres instalarla?*\n" +
           `> Escribe *${PREFIX}fix* otra vez dentro de 60 segundos para confirmar.\n` +
@@ -261,8 +261,8 @@ export default {
               : "> Tus cambios locales compatibles se restauraron correctamente.\n")
             : "> No había cambios locales versionados que restaurar.\n") +
           (respaldoNuevos.archivos.length
-            ? "> " + respaldoNuevos.archivos.length + " archivo(s) local(es) en conflicto se conservaron dentro de " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\", "/") + ": " + respaldoNuevos.archivos.join(", ") + ".\\n"
-            : (cambiosNuevos ? "> Los archivos nuevos y carpetas locales se conservaron intactos.\\n" : "")) +
+            ? "> " + respaldoNuevos.archivos.length + " archivo(s) local(es) en conflicto se conservaron dentro de " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\", "/") + ": " + respaldoNuevos.archivos.join(", ") + ".\n"
+            : (cambiosNuevos ? "> Los archivos nuevos y carpetas locales se conservaron intactos.\n" : "")) +
           (supervisado
             ? "> Solicitando reinicio al supervisor…"
             : "> Reinicia el proceso desde tu hosting para cargar todos los cambios.")
@@ -283,15 +283,15 @@ export default {
             const pendientes = await restaurarArchivosApartados(respaldoNuevos);
             if (pendientes.length) {
               await enviartexto(
-                "⚠️ *Algunos archivos locales siguen apartados porque la ruta ya existe:*\\n" +
+                "⚠️ *Algunos archivos locales siguen apartados porque la ruta ya existe:*\n" +
                 pendientes.join(", ") +
-                "\\n> Copia conservada en: " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\\\", "/")
+                "\n> Copia conservada en: " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\\\", "/")
               );
             }
           } catch (restauracion) {
             console.error("Los archivos locales apartados siguen respaldados:", restauracion?.message || restauracion);
             await enviartexto(
-              "⚠️ *No pude devolver automáticamente algunos archivos locales.*\\n" +
+              "⚠️ *No pude devolver automáticamente algunos archivos locales.*\n" +
               "> Respaldo conservado en: " + path.relative(RAIZ, respaldoNuevos.directorio).replaceAll("\\\\", "/")
             );
           }
