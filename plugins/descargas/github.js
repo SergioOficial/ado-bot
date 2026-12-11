@@ -281,6 +281,7 @@ export function mensajeDeError(e) {
 }
 
 export default {
+  isStaff: true,
   command: ["gitsearch", "githubsearch", "ghsearch", "gitclone", "gituser", "github"],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, config, comando } = ctx;
