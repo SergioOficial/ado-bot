@@ -36,7 +36,7 @@ export default {
         if (!video?.url) throw new Error("No encontré ese contenido en YouTube.");
       }
 
-      cupo = reservarCupoDescarga(ctx, "audio");
+      cupo = reservarCupoDescarga(ctx);
       if (!cupo) return;
 
       const title = video.title || "Audio de YouTube";
@@ -50,7 +50,7 @@ export default {
         `⏱️ Duración: ${video.timestamp || "No disponible"}`,
         `👁️ Reproducciones: ${formatViews(video.views)}`,
         `🔗 ${video.url || query}`,
-        cupo.premium ? "💎 Descarga Premium sin límite" : `📥 Descargas de audio hoy: ${cupo.used}/${cupo.limit}`
+        cupo.premium ? "💎 Descarga Premium sin límite" : `📥 Descargas hoy: ${cupo.used}/${cupo.limit}`
       ].join("\n");
 
       const media = await descargarMedia(video.url, "audio");
