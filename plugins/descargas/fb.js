@@ -16,15 +16,20 @@ export default {
 
     const wait = await sock.sendMessage(from, { text: "⏳ Descargando Facebook…" }, { quoted: m }).catch(() => null);
     let cupo = null;
+    let mediaSent = false;
     try {
       cupo = reservarCupoDescarga(ctx);
-      if (!cupo) return;
+      if (!cupo) {
+        if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
+        return;
+      }
       const result = await descargarMedia(url, "video");
       await sock.sendMessage(from, { video: result.buffer, caption: "✅ *Facebook descargado*", mimetype: "video/mp4" }, { quoted: m });
+      mediaSent = true;
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
-      cupo?.release();
+      if (!mediaSent) cupo?.release();
       const message = `❌ Facebook: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
