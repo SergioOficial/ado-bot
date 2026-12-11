@@ -64,7 +64,7 @@ export default {
       "┃ Estado: *EN LÍNEA*",
       "╰━━━━━━━━━━━━━━━━━━━━╯",
       "_Ado-Bot • Owner Console_",
-    ].join("\\n");
+    ].join("\n");
     return enviartexto(texto);
   },
 };
