@@ -12,7 +12,7 @@
 
 const normalizarJid = (jid) => {
   const value = String(jid || "").trim();
-  if (/^\\d{8,15}@s\\.whatsapp\\.net$/i.test(value)) return value;
+  if (/^\d{8,15}@s\.whatsapp\.net$/i.test(value)) return value;
   return null;
 };
 
@@ -24,7 +24,7 @@ const normalizarJid = (jid) => {
 export async function resolverJidStaff(jid, sock, chat) {
   const directo = normalizarJid(jid);
   if (directo) return directo;
-  if (!/^\\d{8,20}@lid$/i.test(String(jid || ""))) return null;
+  if (!/^\d{8,20}@lid$/i.test(String(jid || ""))) return null;
 
   try {
     const pn = await sock?.signalRepository?.lidMapping?.getPNForLID?.(jid);
@@ -64,27 +64,27 @@ export default {
       const miembros = Object.entries(db.users)
         .filter(([, user]) => user?.staff === true)
         .map(([jid]) => jid);
-      if (!miembros.length) return enviartexto("🛡️ *Staff de Ado-Bot*\\n\\nTodavía no hay miembros Staff.");
+      if (!miembros.length) return enviartexto("🛡️ *Staff de Ado-Bot*\n\nTodavía no hay miembros Staff.");
       const lista = miembros.map((jid, i) => {
         const numero = typeof jidToNumber === "function" ? jidToNumber(jid) : jid.split("@")[0];
         return `${i + 1}. @${numero}`;
       });
-      return enviartexto("🛡️ *Staff de Ado-Bot*\\n\\n" + lista.join("\\n") +
-        `\\n\\nTotal: ${miembros.length}`);
+      return enviartexto("🛡️ *Staff de Ado-Bot*\n\n" + lista.join("\n") +
+        `\n\nTotal: ${miembros.length}`);
     }
 
     const quitar = ["delstaff", "removestaff", "staffdel"].includes(comando);
     const objetivo = typeof getTargetFromMsg === "function" ? getTargetFromMsg(m, args) : null;
     let jid = await resolverJidStaff(objetivo?.jid || objetivo, sock, from);
     if (!jid) {
-      const numero = String(args.find((a) => /^\\+?[\\d@.() -]{8,24}$/.test(String(a))) || "").replace(/\\D/g, "");
+      const numero = String(args.find((a) => /^\+?[\d@.() -]{8,24}$/.test(String(a))) || "").replace(/\D/g, "");
       if (numero.length >= 8 && numero.length <= 15) jid = `${numero}@s.whatsapp.net`;
     }
 
     if (!jid) {
       return enviartexto(
-        `⚠️ No pude identificar a esa persona. Menciónala desde el grupo, responde a su mensaje o escribe su número completo.\\n` +
-        `> Dar permiso: *${PREFIX}addstaff @usuario*\\n` +
+        `⚠️ No pude identificar a esa persona. Menciónala desde el grupo, responde a su mensaje o escribe su número completo.\n` +
+        `> Dar permiso: *${PREFIX}addstaff @usuario*\n` +
         `> Quitar permiso: *${PREFIX}delstaff @usuario*`
       );
     }
@@ -100,7 +100,7 @@ export default {
     if (db.users[jid].staff === true) return enviartexto(`ℹ️ +${numero} ya pertenece al Staff.`);
     db.users[jid].staff = true;
     return enviartexto(
-      `🛡️ *Permiso Staff concedido*\\n> Usuario: +${numero}\\n\\n` +
+      `🛡️ *Permiso Staff concedido*\n> Usuario: +${numero}\n\n` +
       "Ya puede usar los comandos marcados como Staff. No recibe permisos de Owner."
     );
   },
