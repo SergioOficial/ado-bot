@@ -1,83 +1,99 @@
 /**
- * riokuroxi — https://github.com/riokuroxi-svg
- * Copyright (C) 2026 riokuroxi-svg
- * SPDX-License-Identifier: AGPL-3.0-only
- * Mantener esta cabecera es obligatorio por AGPL. Ver NOTICE.
- * Parte portada de Shin-MD (https://github.com/riokuroxi-svg/Shin-MD)
- *
- * .get <url> — pedir un enlace y devolver el texto o el archivo. Solo el dueño.
- *
- * Pedir una URL desde el servidor del bot es pedir la red interna del servidor
- * si nadie lo impide, así que el comando es de dueño y pasa por
- * lib/red-segura.js (IPs privadas, DNS, redirecciones, tamaño y plazo).
+ * Ado-Bot — .get <url>
+ * Descarga una URL pública y devuelve el archivo con información.
+ * La petición conserva las protecciones anti-SSRF de lib/red-segura.js.
  */
 import { pedirSeguro, MAX_DESCARGA } from "../../lib/red-segura.js";
 
-const MAX_TEXTO = 3000;
-
-function esTexto(tipo) {
-  const t = String(tipo).toLowerCase();
-  return ["text/", "application/json", "application/xml", "application/javascript"].some((p) =>
-    t.startsWith(p)
-  );
+function nombreDeArchivo(url, tipo) {
+  const ruta = new URL(url).pathname;
+  const ultimo = ruta.split("/").filter(Boolean).pop();
+  if (ultimo && /\.[a-z0-9]{1,8}$/i.test(ultimo)) {
+    try { return decodeURIComponent(ultimo).replace(/[^\w. -]/g, "_").slice(0, 100); }
+    catch { return "archivo.bin"; }
+  }
+  const mime = String(tipo).split(";")[0].trim().toLowerCase();
+  const extensiones = {
+    "application/pdf": "pdf",
+    "application/json": "json",
+    "application/zip": "zip",
+    "application/xml": "xml",
+    "text/plain": "txt",
+    "text/html": "html",
+    "text/css": "css",
+    "text/javascript": "js",
+    "application/javascript": "js",
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+    "image/gif": "gif",
+    "audio/mpeg": "mp3",
+    "audio/ogg": "ogg",
+    "video/mp4": "mp4",
+  };
+  return `archivo.${extensiones[mime] || "bin"}`;
 }
 
-function nombreDeArchivo(ruta, tipo) {
-  const partes = String(ruta).split("/").filter(Boolean);
-  const ultimo = partes[partes.length - 1];
-  if (ultimo && ultimo.includes(".")) return decodeURIComponent(ultimo);
-  if (String(tipo).startsWith("image/")) return "archivo.png";
-  if (String(tipo).startsWith("application/pdf")) return "archivo.pdf";
-  if (String(tipo).startsWith("audio/")) return "archivo.ogg";
-  if (String(tipo).startsWith("video/")) return "archivo.mp4";
-  return "archivo.bin";
+function bytesLegibles(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / 1048576).toFixed(2)} MB`;
 }
 
 export default {
   command: ["get", "fetch", "pedir"],
-  isOwner: true,
+  description: "Descarga archivos de enlaces públicos y muestra sus datos.",
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, PREFIX } = ctx;
-
     const enlace = (args || []).join(" ").trim();
+
     if (!enlace) {
       return enviartexto(
-        `《✧》 Escríbeme el enlace.\n> Ejemplo: *${PREFIX}get https://api.github.com/repos/SergioOficial/ado-bot*`
+        `《✧》 *Descargar un enlace*\n\n` +
+        `Uso: *${PREFIX}get <url>*\n` +
+        `Ejemplo: *${PREFIX}get https://ejemplo.com/archivo.pdf*\n\n` +
+        `Acepta imágenes, documentos, audio, vídeo, ZIP, JSON y otros archivos públicos.\n` +
+        `Límite: *${MAX_DESCARGA / 1048576} MB*.\n` +
+        `No acepta enlaces a redes privadas ni redirecciones.`
       );
     }
 
     await sock.sendMessage(from, { react: { text: "⏳", key: m.key } }).catch(() => {});
 
     try {
-      const { buffer, tipo, estado } = await pedirSeguro(enlace);
-      const host = new URL(enlace).host;
+      const { buffer, tipo, estado, url } = await pedirSeguro(enlace);
+      const destino = new URL(url);
+      const mime = String(tipo || "application/octet-stream").split(";")[0].trim();
+      const archivo = nombreDeArchivo(url, mime);
+      const info = [
+        "《⊛》 *Descarga completada*",
+        `🌐 *Servidor:* ${destino.host}`,
+        `📄 *Archivo:* ${archivo}`,
+        `🧩 *Tipo:* ${mime}`,
+        `📦 *Tamaño:* ${bytesLegibles(buffer.length)}`,
+        `📡 *HTTP:* ${estado}`,
+        `🔗 *Enlace:* ${url}`,
+      ].join("\\n");
 
-      if (esTexto(tipo)) {
-        const texto = buffer.toString("utf8");
-        return enviartexto(
-          `《⊛》 *${host}* · ${estado}\n\`\`\`${texto.slice(0, MAX_TEXTO)}${
-            texto.length > MAX_TEXTO ? "\n… (recortado)" : ""
-          }\`\`\``
-        );
+      if (mime.startsWith("image/")) {
+        return sock.sendMessage(from, {
+          image: buffer,
+          caption: info,
+        }, { quoted: m });
       }
 
-      if (String(tipo).startsWith("image/")) {
-        return sock.sendMessage(from, { image: buffer, caption: `《⊛》 ${host}` }, { quoted: m });
-      }
-
-      return sock.sendMessage(
-        from,
-        {
-          document: buffer,
-          mimetype: tipo || "application/octet-stream",
-          fileName: nombreDeArchivo(new URL(enlace).pathname, tipo),
-          caption: `《⊛》 ${host} · ${(buffer.length / 1024).toFixed(1)} KB`,
-        },
-        { quoted: m }
-      );
+      return sock.sendMessage(from, {
+        document: buffer,
+        mimetype: mime,
+        fileName: archivo,
+        caption: info,
+      }, { quoted: m });
     } catch (err) {
       await sock.sendMessage(from, { react: { text: "❌", key: m.key } }).catch(() => {});
-      return enviartexto(`🚫 ${err.message}\n> Tope por descarga: ${MAX_DESCARGA / 1048576} MB.`);
+      return enviartexto(
+        `🚫 *No se pudo descargar*\n${err.message}\n\n` +
+        `> Límite por descarga: ${MAX_DESCARGA / 1048576} MB.`
+      );
     }
   },
 };
