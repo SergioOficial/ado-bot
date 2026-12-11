@@ -16,19 +16,24 @@ export default {
 
     const wait = await sock.sendMessage(from, { text: "⏳ Descargando Instagram…" }, { quoted: m }).catch(() => null);
     let cupo = null;
+    let mediaSent = false;
     try {
       cupo = reservarCupoDescarga(ctx);
-      if (!cupo) return;
+      if (!cupo) {
+        if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
+        return;
+      }
       const result = await descargarMedia(url, "video");
       const isImage = /\.(jpe?g|png|webp)$/i.test(result.fileName);
       const payload = isImage
         ? { image: result.buffer, caption: "✅ *Instagram descargado*" }
         : { video: result.buffer, caption: "✅ *Instagram descargado*", mimetype: "video/mp4" };
       await sock.sendMessage(from, payload, { quoted: m });
+      mediaSent = true;
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
-      cupo?.release();
+      if (!mediaSent) cupo?.release();
       const message = `❌ Instagram: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
