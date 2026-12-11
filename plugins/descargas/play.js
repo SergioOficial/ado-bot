@@ -8,6 +8,7 @@ import { descargarMedia, validarEnlaceDescarga } from "../../lib/descargas.js";
 const safeFileName = (name) => String(name || "audio").replace(/[/\\?%*:|"<>]/g, "-").slice(0, 70);
 
 export default {
+  isStaff: true,
   command: ["play", "mp3", "ytmp3", "ytaudio", "playaudio", "audio"],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, config } = ctx;
