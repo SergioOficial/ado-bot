@@ -275,6 +275,7 @@ async function enter(){
   if(route==="/staff"&&!["owner","staff"].includes(auth.account.role))route="/profile";
   if(location.pathname!==route)history.replaceState(null,"",route);
   openPage(route);
+  if(route==="/ia")iaInit();
   if(route==="/profile")await loadWallet();
   if(route==="/wallet")await loadWallet();
   if(route==="/staff")await loadStaff();
@@ -295,7 +296,7 @@ $("saveProfile").onclick=saveProfile;
 const iaMessages=$("iaMessages");
 let iaThreads=[],iaCurrentId="",iaSelectedImage=null,iaSending=false;
 const iaStorageKey=()=> "ado_ia_threads_"+String(account?.id||"guest");
-function iaSave(){try{localStorage.setItem(iaStorageKey(),JSON.stringify(iaThreads.slice(0,40)))}catch{}}
+function iaSave(){try{const safe=iaThreads.slice(0,40).map(t=>({...t,messages:t.messages.map(m=>({role:m.role,text:m.text}))}));localStorage.setItem(iaStorageKey(),JSON.stringify(safe))}catch{}}
 function iaCurrent(){return iaThreads.find(t=>t.id===iaCurrentId)||null}
 function iaNewId(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}
 function iaNewThread(){const t={id:iaNewId(),title:"Nuevo chat",messages:[],updatedAt:Date.now()};iaThreads.unshift(t);iaCurrentId=t.id;iaSave();iaRenderHistory();iaRenderMessages();$("iaTitle").textContent=t.title}
@@ -354,7 +355,6 @@ $("iaForm").addEventListener("submit",async e=>{
 });
 $("iaClear").onclick=async()=>{const t=iaCurrent();if(!t)return;try{await request("/api/ia/chat",{method:"POST",body:JSON.stringify({clear:true,conversationId:t.id})});iaThreads=iaThreads.filter(x=>x.id!==t.id);if(!iaThreads.length)iaNewThread();else{iaCurrentId=iaThreads[0].id;iaRenderHistory();iaRenderMessages();$("iaTitle").textContent=iaCurrent().title}iaSave();message("iaMsg","Conversación eliminada.","ok")}catch(e){message("iaMsg",e.message,"error")}};
 function iaInit(){try{iaThreads=JSON.parse(localStorage.getItem(iaStorageKey())||"[]");if(!Array.isArray(iaThreads))iaThreads=[]}catch{iaThreads=[]}if(!iaThreads.length)iaNewThread();else{iaCurrentId=iaThreads[0].id;iaRenderHistory();iaRenderMessages();$("iaTitle").textContent=iaCurrent().title||"Nuevo chat"}}
-iaInit();
 enter();
 })();
 </script>
