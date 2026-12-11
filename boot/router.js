@@ -105,7 +105,7 @@ export function crearRouter(deps) {
         try {
           const pn = await sock?.signalRepository?.lidMapping?.getPNForLID?.(sender);
           const candidato = typeof pn === "string" ? pn : pn?.jid || pn?.phoneNumber;
-          if (candidato && /@(?:s\\.whatsapp\\.net|c\\.us)$/i.test(candidato)) sender = candidato;
+          if (candidato && /@(?:s\.whatsapp\.net|c\.us)$/i.test(candidato)) sender = candidato;
         } catch {}
         if (/@lid$/i.test(String(sender)) && isGroup) {
           try {
@@ -114,7 +114,7 @@ export function crearRouter(deps) {
               [p?.id, p?.lid, p?.jid].some((id) => String(id || "").toLowerCase() === String(sender).toLowerCase())
             );
             const candidato = participante?.phoneNumber || participante?.pn || participante?.jid;
-            if (candidato && /@(?:s\\.whatsapp\\.net|c\\.us)$/i.test(candidato)) sender = candidato;
+            if (candidato && /@(?:s\.whatsapp\.net|c\.us)$/i.test(candidato)) sender = candidato;
           } catch {}
         }
       }
