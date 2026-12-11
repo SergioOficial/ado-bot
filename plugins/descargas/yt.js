@@ -15,8 +15,9 @@ export default {
 
     try {
       const ress = await yts(args.join(' '));
-      const armar = ress.all.slice(0, 5);
-      
+      const armar = ress.all.slice(0, 5).filter((v) => v?.type === 'video' && v?.image);
+      if (!armar.length) throw new Error('No encontré vídeos para esa búsqueda.');
+
       const imgRes = await axios.get(armar[0].image, { responseType: 'arraybuffer' });
       const Ibuff = await sharp(Buffer.from(imgRes.data)).resize({ width: 600 }).jpeg({ quality: 80 }).toBuffer();
 
