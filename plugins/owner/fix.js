@@ -71,12 +71,28 @@ async function guardarCambiosLocales() {
   return await git(["rev-parse", "-q", "--verify", "refs/stash"]);
 }
 
-/** Restaura los cambios. El stash solo se elimina si apply terminó correctamente. */
-async function restaurarCambiosLocales(referencia) {
-  if (!referencia) return;
-  await git(["stash", "apply", "--index", referencia]);
-  const primero = await git(["rev-parse", "-q", "--verify", "refs/stash"]);
-  if (primero === referencia) await git(["stash", "drop", "stash@{0}"]);
+/**
+ * Restaura solo archivos locales que no cambiaron en la actualización.
+ * Si un mismo archivo cambió localmente y en GitHub, se deja guardado en stash
+ * para no sobrescribir ni mezclar a ciegas dos versiones distintas.
+ */
+async function restaurarCambiosLocales(referencia, archivosRemotos) {
+  if (!referencia) return { pendientes: [] };
+  const locales = (await git(["diff", "--name-only", `${referencia}^1`, referencia]))
+    .split("\n").filter(Boolean);
+  const remotos = new Set(archivosRemotos.split("\n").filter(Boolean));
+  const seguros = locales.filter((archivo) => !remotos.has(archivo));
+  const pendientes = locales.filter((archivo) => remotos.has(archivo));
+
+  if (seguros.length) {
+    await git(["restore", "--source", referencia, "--staged", "--worktree", "--", ...seguros]);
+  }
+
+  if (!pendientes.length) {
+    const primero = await git(["rev-parse", "-q", "--verify", "refs/stash"]);
+    if (primero === referencia) await git(["stash", "drop", "stash@{0}"]);
+  }
+  return { pendientes };
 }
 
 export default {
@@ -175,7 +191,7 @@ export default {
         const antes = await git(["rev-parse", "--short", "HEAD"]);
         await git(["merge", "--ff-only", "origin/main"]);
         mergeRealizado = true;
-        await restaurarCambiosLocales(stashLocal);
+        const restauracion = await restaurarCambiosLocales(stashLocal, estado.archivos);
         const despues = await git(["rev-parse", "--short", "HEAD"]);
 
         const supervisado =
@@ -187,7 +203,11 @@ export default {
           "✅ *ADO-Bot actualizado correctamente.*\n\n" +
           `> Versión: ${antes} → ${despues}\n` +
           (respaldo ? `> Copia de la base: ${respaldo}\n` : "> No había archivo de base de datos que respaldar.\n") +
-          (stashLocal ? "> Tus cambios locales se restauraron correctamente.\n" : "> No había cambios locales versionados que restaurar.\n") +
+          (stashLocal
+            ? (restauracion.pendientes.length
+              ? `> Los cambios en archivos que también llegaron desde GitHub se guardaron en Git stash: ${restauracion.pendientes.join(", ")}.\n`
+              : "> Tus cambios locales compatibles se restauraron correctamente.\n")
+            : "> No había cambios locales versionados que restaurar.\n") +
           (cambiosNuevos ? "> Los archivos nuevos y carpetas locales se conservaron intactos.\n" : "") +
           (supervisado
             ? "> Solicitando reinicio al supervisor…"
@@ -206,7 +226,7 @@ export default {
       } catch (error) {
         if (stashLocal && !mergeRealizado) {
           try {
-            await restaurarCambiosLocales(stashLocal);
+            await restaurarCambiosLocales(stashLocal, "");
           } catch (restauracion) {
             console.error("El stash local se conserva para recuperación:", stashLocal, restauracion?.message || restauracion);
             await enviartexto(
