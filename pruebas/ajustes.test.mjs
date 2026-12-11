@@ -164,8 +164,8 @@ export const pruebas = [
       igual(enlaceDelBot(db, { github: "https://github.com/x" }), "https://ejemplo.com");
 
       igual(canalDelBot(db), null);
-      fijarAjuste(db, "canal", { jid: "120363425322183138@newsletter", nombre: "Canal" });
-      igual(canalDelBot(db).jid, "120363425322183138@newsletter");
+      fijarAjuste(db, "canal", { jid: "120363426775955206@newsletter", nombre: "Canal" });
+      igual(canalDelBot(db).jid, "120363426775955206@newsletter");
     },
   ],
   [
@@ -175,7 +175,7 @@ export const pruebas = [
       igual(idDeCanal("0029VbDVFpSGJP89hfZUe522"), "0029VbDVFpSGJP89hfZUe522");
       igual(idDeCanal("hola"), null);
       igual(idDeCanal(""), null);
-      esVerdad(esCanal("120363425322183138@newsletter"));
+      esVerdad(esCanal("120363426775955206@newsletter"));
       esVerdad(!esCanal("0029VbDVFpSGJP89hfZUe522@newsletter"), "un id con letras no es un jid de canal");
       esVerdad(!esCanal("120363425322183138@g.us"));
     },
