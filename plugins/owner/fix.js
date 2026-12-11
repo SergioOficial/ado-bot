@@ -10,7 +10,9 @@
  * - La primera ejecución solo consulta y muestra los archivos que cambiarían.
  * - Hay que volver a ejecutar .fix en menos de 60 segundos para confirmar.
  * - Solo acepta main y actualizaciones fast-forward.
- * - Se detiene si hay cambios locales o archivos sin seguimiento.
+ * - Conserva los cambios locales versionados en un stash temporal y los restaura.
+ * - No incluye archivos nuevos ni carpetas de runtime en el stash.
+ * - Si hay conflicto al restaurar, conserva el stash para recuperación manual.
  * - Comprueba que la base de datos no esté versionada y hace una copia.
  * - No ejecuta reset --hard ni elimina archivos.
  */
@@ -52,6 +54,30 @@ function limpiarConfirmaciones() {
   }
 }
 
+async function hayCambiosVersionados() {
+  return Boolean(await git(["status", "--porcelain", "--untracked-files=no"]));
+}
+
+/**
+ * Aparta únicamente cambios de archivos que Git ya conoce.
+ * Los archivos nuevos (sesiones, cachés, configuración local, etc.) no se tocan.
+ */
+async function guardarCambiosLocales() {
+  if (!(await hayCambiosVersionados())) return "";
+  await git(["stash", "push", "--message", `ADO-Bot .fix respaldo ${new Date().toISOString()}`, "--"]);
+  const referencia = await git(["rev-parse", "-q", "--verify", "refs/stash"]);
+  if (!referencia) throw new Error("Git no pudo crear el respaldo de los cambios locales.");
+  return referencia;
+}
+
+/** Restaura el respaldo; solo lo elimina si la restauración terminó bien. */
+async function restaurarCambiosLocales(referencia) {
+  if (!referencia) return { restaurado: true };
+  await git(["stash", "apply", "--index", referencia]);
+  await git(["stash", "drop", referencia]);
+  return { restaurado: true };
+}
+
 async function estadoActualizacion() {
   await git(["fetch", "--prune", "origin", "main"]);
   const local = await git(["rev-parse", "HEAD"]);
@@ -80,18 +106,9 @@ export default {
         );
       }
 
-      const cambios = await git(["status", "--porcelain", "--untracked-files=normal"]);
-      if (cambios) {
-        confirmaciones.delete(clave);
-        const lista = cambios.split("\n").slice(0, 15).map((linea) => `> ${linea}`).join("\n");
-        return enviartexto(
-          "⚠️ *Actualización bloqueada: hay archivos locales modificados o nuevos.*\n\n" +
-          lista +
-          "\n\n> No he cambiado ni borrado nada. Guarda esos cambios o haz una copia y vuelve a intentarlo."
-        );
-      }
-
-      await enviartexto("🔎 *Buscando archivos y cambios nuevos en GitHub…*");
+      const cambiosVersionados = await git(["status", "--porcelain", "--untracked-files=no"]);
+      const cambiosNuevos = await git(["ls-files", "--others", "--exclude-standard"]);
+      await enviartexto("🔎 *Buscando actualizaciones en GitHub…*");
       const estado = await estadoActualizacion();
 
       if (estado.cantidad === 0) {
@@ -121,6 +138,9 @@ export default {
           "🆕 *Hay una actualización disponible para ADO-Bot.*\n\n" +
           `> Commits pendientes: ${estado.cantidad}\n` +
           (lista ? `\n*Archivos que cambiarán:*\n${lista}\n` : "") +
+          (cambiosVersionados || cambiosNuevos
+            ? "\n🛡️ *Cambios locales detectados:* los archivos modificados se guardarán temporalmente y se restaurarán después. Los archivos nuevos y carpetas locales no se tocarán.\n"
+            : "") +
           "\n⚠️ *¿Quieres instalarla?*\n" +
           `> Escribe *${PREFIX}fix* otra vez dentro de 60 segundos para confirmar.\n` +
           "> Si no respondes, no se instala nada."
@@ -150,37 +170,70 @@ export default {
         );
       }
 
-      let respaldo = "";
-      if (fs.existsSync(BASE_DATOS)) {
-        fs.mkdirSync(TMP, { recursive: true });
-        const destino = path.join(TMP, `database-fix-${Date.now()}-${process.pid}.json`);
-        fs.copyFileSync(BASE_DATOS, destino, fs.constants.COPYFILE_EXCL);
-        respaldo = path.relative(RAIZ, destino).replaceAll("\\", "/");
+      // Los cambios locales versionados se respaldan antes del fast-forward.
+      // Los archivos no versionados se quedan donde están y nunca se limpian.
+      const stashLocal = await guardarCambiosLocales();
+      let actualizacionAplicada = false;
+      try {
+        const antes = await git(["rev-parse", "--short", "HEAD"]);
+        await git(["merge", "--ff-only", "origin/main"]);
+        actualizacionAplicada = true;
+        await restaurarCambiosLocales(stashLocal);
+        const despues = await git(["rev-parse", "--short", "HEAD"]);
+
+        let respaldo = "";
+        if (fs.existsSync(BASE_DATOS)) {
+          fs.mkdirSync(TMP, { recursive: true });
+          const destino = path.join(TMP, `database-fix-${Date.now()}-${process.pid}.json`);
+          fs.copyFileSync(BASE_DATOS, destino, fs.constants.COPYFILE_EXCL);
+          respaldo = path.relative(RAIZ, destino).replaceAll("\\\\", "/");
+        }
+
+        const supervisado =
+          process.env.LEVI_VIGILADO === "1" &&
+          typeof process.send === "function" &&
+          process.connected;
+
+        await enviartexto(
+          "✅ *ADO-Bot actualizado correctamente.*\\n\\n" +
+          `> Versión: ${antes} → ${despues}\\n` +
+          (respaldo ? `> Copia de la base: ${respaldo}\\n` : "> No había archivo de base de datos que respaldar.\\n") +
+          (stashLocal ? "> Tus cambios locales se restauraron correctamente.\\n" : "> No había cambios locales versionados que restaurar.\\n") +
+          (cambiosNuevos ? "> Los archivos nuevos y carpetas locales se conservaron intactos.\\n" : "") +
+          (supervisado
+            ? "> Solicitando reinicio al supervisor…"
+            : "> Reinicia el proceso desde tu hosting para cargar todos los cambios.")
+        );
+
+        if (supervisado) {
+          setTimeout(() => {
+            try {
+              process.send("restart");
+            } catch (error) {
+              console.error("No se pudo solicitar el reinicio:", error?.message || error);
+            }
+          }, 2000);
+        }
+      } catch (error) {
+        if (stashLocal && !actualizacionAplicada) {
+          try {
+            await restaurarCambiosLocales(stashLocal);
+          } catch (restauracion) {
+            console.error("El respaldo local sigue guardado en Git stash:", stashLocal, restauracion?.message || restauracion);
+            await enviartexto(
+              "⚠️ *La actualización no pudo completarse y los cambios locales no se restauraron automáticamente.*\\n" +
+              `> Respaldo seguro en Git: ${stashLocal}\\n` +
+              "> No se eliminó el respaldo. Se necesita restaurarlo manualmente."
+            );
+          }
+        }
+        throw error;
       }
 
-      const antes = await git(["rev-parse", "--short", "HEAD"]);
-      await git(["merge", "--ff-only", "origin/main"]);
-      const despues = await git(["rev-parse", "--short", "HEAD"]);
-
-      const supervisado =
-        process.env.LEVI_VIGILADO === "1" &&
-        typeof process.send === "function" &&
-        process.connected;
-
-      await enviartexto(
-        "✅ *ADO-Bot actualizado correctamente.*\n\n" +
-        `> Versión: ${antes} → ${despues}\n` +
-        (respaldo ? `> Copia de la base: ${respaldo}\n` : "> No había archivo de base de datos que respaldar.\n") +
-        (supervisado
-          ? "> Solicitando reinicio al supervisor…"
-          : "> Reinicia el proceso desde tu hosting para cargar todos los cambios.")
-      );
-
-      if (supervisado) {
-        setTimeout(() => {
-          try {
-            process.send("restart");
-          } catch (error) {
+      /* La actualización y restauración ya terminaron. */
+      return;
+      
+    } catch (error) {
             console.error("No se pudo solicitar el reinicio:", error?.message || error);
           }
         }, 2000);
