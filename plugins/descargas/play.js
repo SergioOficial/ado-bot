@@ -71,7 +71,7 @@ export default {
       if (infoMessage?.key && !audioSent) {
         await sock.sendMessage(from, { delete: infoMessage.key }).catch(() => {});
       }
-      cupo?.release();
+      if (!audioSent) cupo?.release();
       const message = `❌ No pude descargar el audio: ${error.message || "Error desconocido"}`;
       await enviartexto(message);
       await sock.sendMessage(from, { react: { text: "❌", key: m.key } }).catch(() => {});
