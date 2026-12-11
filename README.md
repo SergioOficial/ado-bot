@@ -132,7 +132,7 @@ instalar. Opciones: `--dir RUTA`, `--rama RAMA`, `--actualizar`,
 
 > [!IMPORTANT]
 > **El proyecto está en constante evolución.** Para no perderte las novedades,
-> [únete al canal](https://whatsapp.com/channel/0029Vb758GP6rsQkqWy5Xm2j).
+> [únete al canal principal de Ado-Bot](https://whatsapp.com/channel/0029VbC2PSD60eBcVn60SK1v).
 
 </details>
 
@@ -700,23 +700,27 @@ y `.menucat`. El reparto por categorías está más arriba, en **El menú**.
 · 📄 Licencia AGPL-3.0 con NOTICE de procedencia: ver Licencia
 </details>
 
-> 🌐 Nuestras Redes y Comunidad
-
-**¡Únete a nuestros canales oficiales y participa en la comunidad!**
-
+> 🌐 Canales oficiales y comunidad
+>
+> **Ado-Bot tiene tres canales oficiales de WhatsApp.** El principal aparece primero:
+>
 <div align="center">
-  <a href="https://whatsapp.com/channel/0029VbDLUk5H5JLsWeYxxD1d">
-    <img src="https://img.shields.io/badge/Canal_1-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Canal 1"/>
-  </a>
-  <a href="https://whatsapp.com/channel/0029Vb758GP6rsQkqWy5Xm2j">
-    <img src="https://img.shields.io/badge/Canal_2-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Canal 2"/>
+  <a href="https://whatsapp.com/channel/0029VbC2PSD60eBcVn60SK1v">
+    <img src="https://img.shields.io/badge/Canal_Principal-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Canal principal de Ado-Bot"/>
   </a>
   <br/>
+  <a href="https://whatsapp.com/channel/0029VbDLUk5H5JLsWeYxxD1d">
+    <img src="https://img.shields.io/badge/Canal_2-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Canal 2"/>
+  </a>
+  <a href="https://whatsapp.com/channel/0029Vb758GP6rsQkqWy5Xm2j">
+    <img src="https://img.shields.io/badge/Canal_3-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Canal 3"/>
+  </a>
+  <br/><br/>
   <a href="https://chat.whatsapp.com/FAWaPaXIcbpLxpcq823WiE">
     <img src="https://img.shields.io/badge/Comunidad-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Comunidad"/>
   </a>
   <a href="https://chat.whatsapp.com/IY9no7NYC4PKdLQkmqc2Z5?s=cl&p=a&iam=2">
-    <img src="https://img.shields.io/badge/Grupo_Oficial-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo Oficial"/>
+    <img src="https://img.shields.io/badge/Grupo_Oficial-WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white" alt="Grupo oficial"/>
   </a>
 </div>
 
