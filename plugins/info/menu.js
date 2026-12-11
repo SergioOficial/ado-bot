@@ -83,7 +83,7 @@ export default {
     // El canal y el enlace se pueden cambiar con `.setchannel` y `.setlink`; si
     // no se ha tocado nada, se usan los de siempre.
     const canalPropio = canalDelBot(db);
-    const CANAL_JID = canalPropio?.jid || "120363426775955206@newsletter";
+    const CANAL_JID = "120363426775955206@newsletter";
     const CANAL_NOMBRE = canalPropio?.nombre || "⍪❖Ƭʜᴇ 𝑺𝒆𝒓𝒈𝒊𝒐—͟͟͞͞ꫂ •≏ 𝐎𝐟𝐢𝐜𝐢𝐚𝐥 𝐜𝐡𝐚𝐧𝐧𝐞𝐥⎚";
     const enlace = enlaceDelBot(db, config);
     const pfp = "https://i.postimg.cc/tCxLWwN2/1795823999862.jpg";
