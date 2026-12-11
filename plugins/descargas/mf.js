@@ -49,6 +49,7 @@ async function descargarDeMediafire(enlace) {
 }
 
 export default {
+  isStaff: true,
   command: ['mediafire', 'mf'],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto } = ctx;
