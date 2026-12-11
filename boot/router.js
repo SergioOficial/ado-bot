@@ -97,7 +97,27 @@ export function crearRouter(deps) {
       if (!remoteJid) return;
       const isGroup = String(remoteJid).endsWith("@g.us");
       const from = remoteJid;
-      const sender = autorReal(m) || remoteJid;
+      let sender = autorReal(m) || remoteJid;
+
+      // WhatsApp puede identificar al autor con @lid. Para comprobar Owner y
+      // Staff necesitamos resolverlo al JID telefónico que usa config.owners.
+      if (/@lid$/i.test(String(sender))) {
+        try {
+          const pn = await sock?.signalRepository?.lidMapping?.getPNForLID?.(sender);
+          const candidato = typeof pn === "string" ? pn : pn?.jid || pn?.phoneNumber;
+          if (candidato && /@(?:s\\.whatsapp\\.net|c\\.us)$/i.test(candidato)) sender = candidato;
+        } catch {}
+        if (/@lid$/i.test(String(sender)) && isGroup) {
+          try {
+            const meta = await sock.groupMetadata(from);
+            const participante = meta?.participants?.find((p) =>
+              [p?.id, p?.lid, p?.jid].some((id) => String(id || "").toLowerCase() === String(sender).toLowerCase())
+            );
+            const candidato = participante?.phoneNumber || participante?.pn || participante?.jid;
+            if (candidato && /@(?:s\\.whatsapp\\.net|c\\.us)$/i.test(candidato)) sender = candidato;
+          } catch {}
+        }
+      }
 
       // Sufijo «-» en el comando para privado
       let textoLimpio = [entrada.comando, ...entrada.args].join(" ");
@@ -172,6 +192,7 @@ export function crearRouter(deps) {
       if (modoPrivado(db) && !tienePermisosOwner) return;
 
       if (plugin.isOwner && !tienePermisosOwner) {
+        if (plugin.isOwnerSilent) return;
         return enviartexto("⚠️ Este comando es exclusivo de los Owners.");
       }
 
