@@ -79,7 +79,27 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
 .official-link>b{font-size:19px;color:var(--mint);padding:0 3px}
 .official-icon{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border-radius:14px;background:#1d4935;color:var(--mint2);font-size:23px}
 @media(max-width:520px){.main{padding:16px 12px 30px}.heading{margin-bottom:18px}.official-grid{grid-template-columns:1fr}.official-link{padding:14px}.card{margin:12px 0}}
-.photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.photo-pick{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:10px 15px;border:1px dashed #52b995;border-radius:13px;background:#10271d;color:var(--mint2);cursor:pointer}.photo-pick span:first-child{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#1d4935;font-size:22px;line-height:1}.photo-pick:hover{border-color:var(--mint);background:#163526}</style>
+.photo-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.photo-pick{display:flex;align-items:center;gap:10px;width:max-content;max-width:100%;padding:10px 15px;border:1px dashed #52b995;border-radius:13px;background:#10271d;color:var(--mint2);cursor:pointer}.photo-pick span:first-child{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#1d4935;font-size:22px;line-height:1}.photo-pick:hover{border-color:var(--mint);background:#163526}
+/* Ado IA · experiencia conversacional */
+.ia-shell{display:grid;grid-template-columns:250px minmax(0,1fr);height:min(820px,calc(100vh - 118px));min-height:570px;margin:-5px 0 0;border:1px solid #29483a;border-radius:22px;overflow:hidden;background:#0b1712;box-shadow:0 22px 65px #0003}
+.ia-history{display:flex;flex-direction:column;min-width:0;padding:19px 14px;background:#0a1510;border-right:1px solid #ffffff12}
+.ia-brand{display:flex;align-items:center;gap:11px;padding:3px 7px 20px}.ia-brand-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid #4eae89;border-radius:13px;background:#153c2b;color:#a8f5d5;font-size:23px}.ia-brand strong,.ia-brand small{display:block}.ia-brand strong{font-size:15px}.ia-brand small{font-size:10px;color:#8eaa9a}
+.ia-new-chat{width:100%;display:flex;align-items:center;gap:9px;justify-content:flex-start;padding:11px 13px;border:1px solid #3b7057;border-radius:12px;background:#153526;color:#d8f9e8}.ia-new-chat span{font-size:20px;line-height:1}
+.ia-history-label{padding:23px 8px 9px;color:#779888;font-size:10px;font-weight:850;letter-spacing:1.5px;text-transform:uppercase}
+.ia-history-list{display:grid;align-content:start;gap:5px;overflow:auto;min-height:0}.ia-history-item{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:10px;border:1px solid transparent;border-radius:10px;background:transparent;color:#b7cabe;text-align:left;font-size:12px;font-weight:550}.ia-history-item:hover,.ia-history-item.active{background:#183327;border-color:#315641;color:#effbf5}.ia-history-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.ia-history-item small{color:#779888;font-size:10px}.ia-empty-history{padding:10px;color:#6f8b7b;font-size:11px;line-height:1.5}
+.ia-history-footer{margin-top:auto;padding:14px 5px 2px;border-top:1px solid #ffffff12;color:#819d8d;font-size:10px}.ia-status-dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#52e0a6;box-shadow:0 0 10px #52e0a6}
+.ia-workspace{display:flex;flex-direction:column;min-width:0;min-height:0;background:radial-gradient(ellipse at 50% 0,#173b2b55,transparent 45%),#0d1913}
+.ia-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 22px;border-bottom:1px solid #ffffff10;background:#0d1913cc}.ia-chat-title{font-size:14px;font-weight:800}.ia-subtitle{font-size:10px;color:#8ba696}.ia-clear{min-height:34px;padding:7px 11px;border:1px solid #395344;background:#14271d;color:#a9c9b6;font-size:11px}.ia-mobile-brand{display:none}
+.ia-messages{display:flex;flex:1;flex-direction:column;gap:18px;overflow:auto;min-height:0;padding:26px clamp(16px,5vw,70px) 30px;scroll-behavior:smooth}
+.ia-welcome{width:min(720px,100%);margin:auto;text-align:center;padding:25px 0 45px}.ia-welcome-mark{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 17px;border:1px solid #397a5a;border-radius:20px;background:linear-gradient(145deg,#1c4b35,#10281c);color:#b5f7d9;font-size:31px;box-shadow:0 12px 36px #1c9b6230}.ia-welcome h1{margin:0;font-size:clamp(25px,4vw,34px);letter-spacing:-1px}.ia-welcome>p{margin:9px 0 26px;color:#9ab4a5;font-size:13px}
+.ia-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}.ia-suggestions button{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;align-items:center;gap:1px 9px;padding:13px;border:1px solid #294a38;border-radius:13px;background:#10231a;color:#e9f7ef;text-align:left}.ia-suggestions button:hover{border-color:#52c99a;background:#153326}.ia-suggestions button>span{grid-row:1/3;display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#1d4833;color:#a7f2d0;font-size:17px}.ia-suggestions b{font-size:12px}.ia-suggestions small{font-size:10px;color:#8da99a;font-weight:500}
+.ia-message-row{display:flex;align-items:flex-start;gap:11px;width:min(790px,100%);margin:0 auto}.ia-message-row.user{justify-content:flex-end}.ia-message-avatar{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border:1px solid #3a7958;border-radius:10px;background:#153c2a;color:#b8f7d9;font-size:16px}.ia-message-content{min-width:0;max-width:min(86%,680px);font-size:14px;line-height:1.7;overflow-wrap:anywhere}.ia-message-row.user .ia-message-content{padding:11px 15px;border:1px solid #2c6649;border-radius:18px 18px 5px 18px;background:#19432e;color:#f0fff6}.ia-message-row.assistant .ia-message-content{padding:2px 0;color:#e6f2e9}.ia-message-content p{margin:0 0 12px}.ia-message-content p:last-child{margin-bottom:0}.ia-message-content h2,.ia-message-content h3{margin:18px 0 7px;line-height:1.3}.ia-message-content ul{margin:7px 0 13px;padding-left:22px}.ia-message-content li{margin:4px 0}.ia-message-content strong{color:#c8f5dc}.ia-message-content code{padding:2px 5px;border:1px solid #365341;border-radius:5px;background:#10251a;color:#c5f4d9;font:12px ui-monospace,monospace}.ia-code{position:relative;margin:12px 0 15px;border:1px solid #345541;border-radius:12px;overflow:hidden;background:#07120d}.ia-code-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #ffffff12;color:#8ba696;font-size:10px}.ia-code-head button{min-height:27px;padding:4px 9px;border:1px solid #3a6048;background:#173325;color:#c9f5dc;font-size:10px}.ia-code pre{margin:0;padding:13px;overflow:auto;color:#d6f5e2;font:12px/1.6 ui-monospace,SFMono-Regular,monospace;white-space:pre}.ia-code pre code{padding:0;border:0;background:none;color:inherit}.ia-message-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.ia-message-actions button{min-height:29px;padding:5px 9px;border:1px solid #2f4b3a;border-radius:8px;background:#12251a;color:#9fbea9;font-size:10px}.ia-message-actions button:hover{color:#d8f7e5;border-color:#52c99a}.ia-user-image{display:block;max-width:min(260px,100%);max-height:220px;margin-top:9px;border:1px solid #ffffff22;border-radius:12px;object-fit:contain}
+.ia-typing{display:flex;align-items:center;gap:5px;padding:8px 0;color:#91ad9d;font-size:11px}.ia-typing i{width:5px;height:5px;border-radius:50%;background:#75d6a8;animation:iaPulse 1s infinite alternate}.ia-typing i:nth-child(2){animation-delay:.2s}.ia-typing i:nth-child(3){animation-delay:.4s}@keyframes iaPulse{to{opacity:.25;transform:translateY(-3px)}}
+.ia-composer-wrap{padding:10px clamp(12px,4vw,52px) 13px;background:linear-gradient(0deg,#0d1913 78%,transparent)}.ia-composer{width:min(790px,100%);margin:0 auto;padding:10px 12px 9px;border:1px solid #3b624b;border-radius:20px;background:#12231a;box-shadow:0 9px 30px #0003}.ia-composer:focus-within{border-color:#52c99a;box-shadow:0 0 0 3px #52e0b61a}.ia-composer textarea{display:block;width:100%;max-height:180px;min-height:32px;resize:none;border:0;outline:0;background:transparent;color:#f2fff6;padding:5px 5px 9px;font:14px/1.5 inherit}.ia-composer textarea::placeholder{color:#829c8c}.ia-composer-tools{display:flex;align-items:center;justify-content:space-between;gap:10px}.ia-tools-left{display:flex;align-items:center;gap:12px}.ia-tool{min-height:32px;padding:6px 9px;border:1px solid #365542;border-radius:9px;background:#173225;color:#b7e9ca;font-size:11px}.ia-tool span{margin-left:3px}.ia-hint{color:#6f8c7b;font-size:9px}.ia-send{display:grid;place-items:center;width:37px;height:37px;min-height:37px;padding:0;border-radius:12px;background:#62e0ac;color:#05271a;font-size:22px;font-weight:900}.ia-send:disabled{opacity:.4}.ia-attachment{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:7px 10px;border:1px solid #365542;border-radius:9px;background:#0b1b12;color:#b9e8cb;font-size:11px}.ia-attachment button{margin-left:auto;min-height:25px;padding:2px 7px;background:transparent;color:#b9e8cb;font-size:18px}.ia-disclaimer{width:min(790px,100%);margin:7px auto 0;text-align:center;color:#6f8b7a;font-size:9px}.ia-error{color:#ffb9c2!important}.ia-hidden{display:none!important}
+@media(max-width:850px){.ia-shell{grid-template-columns:1fr;height:calc(100vh - 155px);min-height:500px;margin:-8px -5px 0;border-radius:16px}.ia-history{display:none}.ia-mobile-brand{display:block;color:#a7eac6;font-size:10px;font-weight:800}.ia-topbar{padding:10px 14px}.ia-chat-title{font-size:13px}.ia-messages{padding:18px 13px 20px;gap:15px}.ia-message-content{font-size:13px;max-width:88%}.ia-welcome{padding:18px 0 25px}.ia-suggestions{gap:7px}.ia-suggestions button{padding:10px;grid-template-columns:25px 1fr;gap:1px 7px}.ia-suggestions button>span{width:25px;height:25px}.ia-composer-wrap{padding:8px 10px max(10px,env(safe-area-inset-bottom))}.ia-hint{display:none}.ia-composer textarea{font-size:16px}.ia-tool span{display:none}}
+@media(max-width:420px){.ia-shell{height:calc(100vh - 135px)}.ia-suggestions{grid-template-columns:1fr}.ia-suggestions button{grid-template-columns:28px 1fr}.ia-suggestions button>span{width:28px;height:28px}.ia-clear{font-size:10px;padding:6px 8px}}
+
+</style>
 </head>
 <body>
 <section id="authView" class="loginwrap hidden">
@@ -131,20 +151,43 @@ button,.btn{min-height:42px;padding:10px 15px;font-size:14px}
    <div class="card hidden" id="ownerStaffCard"><h2>Gestionar miembros del staff</h2><div class="grid"><div class="field"><label for="staffUsername">Usuario registrado</label><input id="staffUsername" placeholder="Nombre exacto de usuario"></div><div class="field"><label for="staffEnabled">Acción</label><select id="staffEnabled"><option value="true">Promover a staff Premium</option><option value="false">Quitar staff</option></select></div></div><div class="actions"><button id="staffSave">Guardar permisos</button></div><div id="staffMsg" class="status">Solo el propietario puede gestionar el staff.</div></div>
   </section>
   <section id="iaPage" class="page hidden">
-   <div class="heading"><div class="eyebrow">Ado Intelligence · Gemini</div><h1>Ado IA</h1><p>Habla con Ado, traduce idiomas, pregunta sobre imágenes y continúa conversaciones con memoria corta.</p></div>
-   <div class="card" style="padding:14px">
-    <div id="iaMessages" class="chatbox" style="height:min(58vh,620px);min-height:330px;max-height:none">
-     <div class="bubble">✨ ¡Hola! Soy Ado. Puedes escribirme en distintos idiomas o adjuntar una imagen para que la analice.</div>
-    </div>
-    <form id="iaForm" style="margin-top:13px">
-     <div class="field"><label for="iaPrompt">Tu mensaje</label><textarea id="iaPrompt" rows="3" maxlength="5000" placeholder="Escribe lo que quieras preguntarme…" style="width:100%;resize:vertical;border:1px solid #345746;border-radius:14px;background:#091711;color:white;padding:14px;font:inherit"></textarea></div>
-     <div class="grid">
-      <div class="field"><label for="iaImage">Adjuntar imagen</label><input id="iaImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
-      <div class="field"><label>Memoria</label><div class="note">Recuerdo los últimos mensajes de esta sesión. Se reinicia al reiniciar el servidor.</div></div>
+   <div class="ia-shell">
+    <aside class="ia-history">
+     <div class="ia-brand"><span class="ia-brand-icon">✧</span><div><strong>Ado IA</strong><small>Tu asistente inteligente</small></div></div>
+     <button id="iaNewChat" class="ia-new-chat" type="button"><span>＋</span> Nuevo chat</button>
+     <div class="ia-history-label">Recientes</div>
+     <div id="iaHistory" class="ia-history-list"><div class="ia-empty-history">Tus conversaciones aparecerán aquí.</div></div>
+     <div class="ia-history-footer"><span class="ia-status-dot"></span> Gemini conectado mediante Ado-Bot</div>
+    </aside>
+    <div class="ia-workspace">
+     <header class="ia-topbar">
+      <div><div class="ia-mobile-brand">✧ Ado IA</div><div id="iaTitle" class="ia-chat-title">Nuevo chat</div><div class="ia-subtitle">Asistente de Ado-Bot</div></div>
+      <button id="iaClear" class="ia-clear" type="button" title="Borrar conversación actual">Borrar chat</button>
+     </header>
+     <div id="iaMessages" class="ia-messages" aria-live="polite">
+      <div id="iaWelcome" class="ia-welcome">
+       <div class="ia-welcome-mark">✧</div><h1>¿En qué puedo ayudarte?</h1>
+       <p>Pregúntame, comparte una imagen o trae una idea para trabajarla.</p>
+       <div class="ia-suggestions">
+        <button type="button" data-prompt="Explícame este tema paso a paso: "> <span>▤</span><b>Aprender algo</b><small>Explicaciones claras y ejemplos</small></button>
+        <button type="button" data-prompt="Ayúdame a crear una idea para: "><span>✎</span><b>Crear algo</b><small>Ideas, textos y proyectos</small></button>
+        <button type="button" data-prompt="Traduce y explícame este texto: "><span>文</span><b>Traducir</b><small>Idiomas y significado</small></button>
+        <button type="button" data-prompt="Analiza esta imagen y dime qué observas."><span>▧</span><b>Analizar imagen</b><small>Adjunta una imagen al chat</small></button>
+       </div>
+      </div>
      </div>
-     <div class="actions"><button id="iaSend" type="submit">Enviar ✨</button><button id="iaClear" class="secondary" type="button">Borrar memoria</button></div>
-     <div id="iaMsg" class="status">Ado IA está lista.</div>
-    </form>
+     <div class="ia-composer-wrap">
+      <form id="iaForm" class="ia-composer">
+       <div id="iaAttachment" class="ia-attachment hidden"><span>▧</span><span id="iaImageName">Imagen seleccionada</span><button id="iaRemoveImage" type="button" aria-label="Quitar imagen">×</button></div>
+       <textarea id="iaPrompt" rows="1" maxlength="5000" placeholder="Escribe un mensaje a Ado…" aria-label="Escribe un mensaje"></textarea>
+       <div class="ia-composer-tools">
+        <div class="ia-tools-left"><button id="iaAttach" type="button" class="ia-tool" title="Adjuntar imagen">＋ <span>Adjuntar</span></button><input id="iaImage" class="hidden" type="file" accept="image/png,image/jpeg,image/webp,image/gif"><span class="ia-hint">Shift + Enter para salto de línea</span></div>
+        <button id="iaSend" type="submit" class="ia-send" aria-label="Enviar mensaje">↑</button>
+       </div>
+      </form>
+      <div id="iaMsg" class="ia-disclaimer">Ado puede cometer errores. Comprueba la información importante.</div>
+     </div>
+    </div>
    </div>
   </section>
   <section id="canalPage" class="page hidden">
@@ -250,34 +293,68 @@ $("pairBtn").onclick=async()=>{try{const phone=$("phone").value.replace(/\D/g,""
 $("refreshBtn").onclick=refreshBots;
 $("saveProfile").onclick=saveProfile;
 const iaMessages=$("iaMessages");
-function addIABubble(text,mine=false){
- const bubble=document.createElement("div");bubble.className="bubble"+(mine?" mine":"");bubble.textContent=text;iaMessages.append(bubble);iaMessages.scrollTop=iaMessages.scrollHeight;return bubble;
+let iaThreads=[],iaCurrentId="",iaSelectedImage=null,iaSending=false;
+const iaStorageKey=()=> "ado_ia_threads_"+String(account?.id||"guest");
+function iaSave(){try{localStorage.setItem(iaStorageKey(),JSON.stringify(iaThreads.slice(0,40)))}catch{}}
+function iaCurrent(){return iaThreads.find(t=>t.id===iaCurrentId)||null}
+function iaNewId(){return (crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))}
+function iaNewThread(){const t={id:iaNewId(),title:"Nuevo chat",messages:[],updatedAt:Date.now()};iaThreads.unshift(t);iaCurrentId=t.id;iaSave();iaRenderHistory();iaRenderMessages();$("iaTitle").textContent=t.title}
+function iaRenderHistory(){
+ const root=$("iaHistory");root.replaceChildren();
+ if(!iaThreads.length){const empty=document.createElement("div");empty.className="ia-empty-history";empty.textContent="Tus conversaciones aparecerán aquí.";root.append(empty);return}
+ for(const t of iaThreads){const b=document.createElement("button");b.type="button";b.className="ia-history-item"+(t.id===iaCurrentId?" active":"");const icon=document.createElement("small");icon.textContent="◷";const label=document.createElement("span");label.textContent=t.title||"Nuevo chat";b.append(icon,label);b.onclick=()=>iaSelectThread(t.id);root.append(b)}
 }
+function iaSelectThread(id){iaCurrentId=id;iaSelectedImage=null;$("iaImage").value="";$("iaAttachment").classList.add("hidden");const t=iaCurrent();if(!t)return;$("iaTitle").textContent=t.title;iaRenderHistory();iaRenderMessages();$("iaPrompt").focus()}
+function iaRenderMessages(){
+ const t=iaCurrent();iaMessages.replaceChildren();
+ if(!t||!t.messages.length){const welcome=document.createElement("div");welcome.id="iaWelcome";welcome.className="ia-welcome";const mark=document.createElement("div");mark.className="ia-welcome-mark";mark.textContent="✧";const h=document.createElement("h1");h.textContent="¿En qué puedo ayudarte?";const p=document.createElement("p");p.textContent="Pregúntame, comparte una imagen o trae una idea para trabajarla.";const suggestions=document.createElement("div");suggestions.className="ia-suggestions";for(const [prompt,title,sub,ico] of [["Explícame este tema paso a paso: ","Aprender algo","Explicaciones claras y ejemplos","▤"],["Ayúdame a crear una idea para: ","Crear algo","Ideas, textos y proyectos","✎"],["Traduce y explícame este texto: ","Traducir","Idiomas y significado","文"],["Analiza esta imagen y dime qué observas.","Analizar imagen","Adjunta una imagen al chat","▧"]]){const b=document.createElement("button");b.type="button";const i=document.createElement("span");i.textContent=ico;const strong=document.createElement("b");strong.textContent=title;const small=document.createElement("small");small.textContent=sub;b.append(i,strong,small);b.onclick=()=>{$("iaPrompt").value=prompt;$("iaPrompt").focus();iaResizePrompt()};suggestions.append(b)}welcome.append(mark,h,p,suggestions);iaMessages.append(welcome);return}
+ for(const m of t.messages)iaAddMessageToDOM(m);
+ iaMessages.scrollTop=iaMessages.scrollHeight;
+}
+function iaInline(parent,text){
+ const pattern=/(**[^*]+**|`[^`]+`|*[^*]+*)/g;let last=0;for(const match of text.matchAll(pattern)){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));const token=match[0],el=document.createElement(token.startsWith("`")?"code":"strong");el.textContent=token.startsWith("`")?token.slice(1,-1):token.startsWith("**")?token.slice(2,-2):token.slice(1,-1);parent.append(el);last=match.index+token.length}if(last<text.length)parent.append(document.createTextNode(text.slice(last))}
+function iaRenderMarkdown(container,text){
+ const lines=String(text||"").split("\n");let paragraph=[],list=null,inCode=false,code=[],language="";
+ const flush=()=>{if(!paragraph.length)return;const p=document.createElement("p");iaInline(p,paragraph.join(" "));container.append(p);paragraph=[]};
+ const closeList=()=>{if(list){container.append(list);list=null}};
+ for(const line of lines){if(line.trim().startsWith("```")){flush();closeList();if(!inCode){inCode=true;language=line.trim().slice(3).trim()||"código";code=[]}else{const wrap=document.createElement("div");wrap.className="ia-code";const head=document.createElement("div");head.className="ia-code-head";const name=document.createElement("span");name.textContent=language;const copy=document.createElement("button");copy.type="button";copy.textContent="Copiar código";copy.onclick=()=>iaCopy(code.join("\n"));head.append(name,copy);const pre=document.createElement("pre");const c=document.createElement("code");c.textContent=code.join("\n");pre.append(c);wrap.append(head,pre);container.append(wrap);inCode=false}continue}if(inCode){code.push(line);continue}if(!line.trim()){flush();closeList();continue}const heading=line.match(/^(#{1,3})\s+(.+)$/);if(heading){flush();closeList();const h=document.createElement(heading[1].length===1?"h2":"h3");iaInline(h,heading[2]);container.append(h);continue}const item=line.match(/^\s*[-*•]\s+(.+)$/);if(item){flush();if(!list)list=document.createElement("ul");const li=document.createElement("li");iaInline(li,item[1]);list.append(li);continue}closeList();paragraph.push(line.trim())}
+ flush();closeList();if(inCode){const pre=document.createElement("pre");pre.textContent=code.join("\n");container.append(pre)}
+}
+function iaAddMessageToDOM(m){
+ const row=document.createElement("div");row.className="ia-message-row "+(m.role==="user"?"user":"assistant");
+ if(m.role!=="user"){const avatar=document.createElement("div");avatar.className="ia-message-avatar";avatar.textContent="✧";row.append(avatar)}
+ const content=document.createElement("div");content.className="ia-message-content";
+ if(m.role==="assistant")iaRenderMarkdown(content,m.text);else{const p=document.createElement("p");p.textContent=m.text||"Imagen adjunta";content.append(p)}
+ if(m.imageUrl&&m.role==="user"){const img=document.createElement("img");img.className="ia-user-image";img.src=m.imageUrl;img.alt="Imagen adjunta";content.append(img)}
+ if(m.role==="assistant"){const actions=document.createElement("div");actions.className="ia-message-actions";for(const [label,fn] of [["Copiar",()=>iaCopy(m.text)],["Escuchar",()=>iaSpeak(m.text)],["Compartir",()=>iaShare(m.text)]]){const b=document.createElement("button");b.type="button";b.textContent=label;b.onclick=fn;actions.append(b)}content.append(actions)}
+ row.append(content);iaMessages.append(row);return row;
+}
+async function iaCopy(text){try{await navigator.clipboard.writeText(String(text||""));message("iaMsg","Texto copiado.","ok")}catch{message("iaMsg","No se pudo copiar desde este navegador.","error")}}
+function iaSpeak(text){if(!("speechSynthesis"in window)){message("iaMsg","Este navegador no admite lectura en voz alta.","error");return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text||""));u.lang="es-ES";speechSynthesis.speak(u)}
+async function iaShare(text){try{if(navigator.share)await navigator.share({text:String(text||"")});else await iaCopy(text)}catch(e){if(e.name!=="AbortError")message("iaMsg","No se pudo compartir.","error")}}
+function iaResizePrompt(){const el=$("iaPrompt");el.style.height="auto";el.style.height=Math.min(el.scrollHeight,180)+"px"}
+function iaShowTyping(){const row=document.createElement("div");row.id="iaTyping";row.className="ia-message-row assistant";const av=document.createElement("div");av.className="ia-message-avatar";av.textContent="✧";const typing=document.createElement("div");typing.className="ia-typing";typing.append(document.createTextNode("Ado está pensando "));for(let i=0;i<3;i++){const dot=document.createElement("i");typing.append(dot)}row.append(av,typing);iaMessages.append(row);iaMessages.scrollTop=iaMessages.scrollHeight}
 function fileAsData(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]||"");reader.onerror=()=>reject(new Error("No se pudo leer la imagen."));reader.readAsDataURL(file)})}
+$("iaNewChat").onclick=async()=>{iaNewThread();$("iaPrompt").value="";$("iaPrompt").focus();message("iaMsg","Chat nuevo listo.")};
+$("iaAttach").onclick=()=>$("iaImage").click();
+$("iaImage").onchange=()=>{const file=$("iaImage").files[0];if(!file){iaSelectedImage=null;$("iaAttachment").classList.add("hidden");return}if(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>6*1024*1024){$("iaImage").value="";message("iaMsg","La imagen debe ser PNG, JPG, WebP o GIF y pesar máximo 6 MB.","error");return}iaSelectedImage=file;$("iaImageName").textContent=file.name;$("iaAttachment").classList.remove("hidden")};
+$("iaRemoveImage").onclick=()=>{iaSelectedImage=null;$("iaImage").value="";$("iaAttachment").classList.add("hidden")};
+$("iaPrompt").addEventListener("input",iaResizePrompt);
+$("iaPrompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("iaForm").requestSubmit()}});
 $("iaForm").addEventListener("submit",async e=>{
- e.preventDefault();const prompt=$("iaPrompt").value.trim(),file=$("iaImage").files[0];
- if(!prompt&&!file){message("iaMsg","Escribe un mensaje o selecciona una imagen.","error");return}
- if(file&&(!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>6*1024*1024)){message("iaMsg","La imagen debe ser PNG, JPG, WebP o GIF y pesar máximo 6 MB.","error");return}
- const send=$("iaSend");send.disabled=true;send.textContent="Pensando…";
- addIABubble(prompt||(file?"Analiza esta imagen":"…"),true);
- if(file){const preview=document.createElement("div");preview.className="bubble mine";const img=document.createElement("img");img.src=URL.createObjectURL(file);img.alt="Imagen adjunta";preview.append(img);iaMessages.append(preview)}
- $("iaPrompt").value="";message("iaMsg","Ado está pensando…");
+ e.preventDefault();if(iaSending)return;const prompt=$("iaPrompt").value.trim(),file=iaSelectedImage;if(!prompt&&!file){message("iaMsg","Escribe un mensaje o adjunta una imagen.","error");return}
+ if(!iaCurrent())iaNewThread();const thread=iaCurrent();iaSending=true;const send=$("iaSend");send.disabled=true;
+ const imageUrl=file?URL.createObjectURL(file):"";const userMessage={role:"user",text:prompt||(file?"Analiza esta imagen.":""),imageUrl};thread.messages.push(userMessage);if(thread.messages.length===1){thread.title=(prompt||file.name||"Imagen").slice(0,42);$("iaTitle").textContent=thread.title}thread.updatedAt=Date.now();iaSave();iaRenderHistory();iaRenderMessages();$("iaPrompt").value="";iaResizePrompt();iaShowTyping();message("iaMsg","Ado está preparando una respuesta.");
  try{
   const image=file?{mimeType:file.type,data:await fileAsData(file)}:null;
-  const d=await request("/api/ia/chat",{method:"POST",body:JSON.stringify({prompt,image})});
-  const bubble=addIABubble(d.answer);
-  const actions=document.createElement("div");actions.className="actions";
-  const share=document.createElement("button");share.className="secondary";share.textContent="Compartir ↗";share.onclick=async()=>{try{if(navigator.share)await navigator.share({text:d.answer});else if(navigator.clipboard){await navigator.clipboard.writeText(d.answer);message("iaMsg","Respuesta copiada para compartir.","ok")}else message("iaMsg","Tu navegador no permite compartir aquí.","error")}catch(err){if(err.name!=="AbortError")message("iaMsg","No se pudo compartir la respuesta.","error")}};
-  const speak=document.createElement("button");speak.className="secondary";speak.textContent="Escuchar 🔊";speak.onclick=()=>{if(!("speechSynthesis" in window)){message("iaMsg","Tu navegador no admite lectura en voz alta.","error");return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(d.answer);utterance.lang=navigator.language||"es-ES";speechSynthesis.speak(utterance)};
-  const copy=document.createElement("button");copy.className="secondary";copy.textContent="❒ Copiar";copy.onclick=async()=>{try{await navigator.clipboard.writeText(d.answer);message("iaMsg","Respuesta copiada al portapapeles.","ok")}catch{message("iaMsg","El navegador no permitió copiar. Selecciona el texto manualmente.","error")}};
-  actions.append(share,speak,copy);
-  const blocks=[...d.answer.matchAll(/```[^\n]*\n([\s\S]*?)```/g)];
-  blocks.slice(0,3).forEach((match,index)=>{const btn=document.createElement("button");btn.className="secondary";btn.textContent="❒ Copiar código "+(index+1);btn.onclick=async()=>{try{await navigator.clipboard.writeText(match[1].trim());message("iaMsg","Código copiado.","ok")}catch{message("iaMsg","No se pudo copiar el código.","error")}};actions.append(btn)});
-  bubble.append(actions);message("iaMsg","Respuesta lista. Puedes seguir conversando.","ok");$("iaImage").value="";
- }catch(err){message("iaMsg",err.message,"error");addIABubble("⚠️ "+err.message)}
- finally{send.disabled=false;send.textContent="Enviar ✨";$("iaPrompt").focus()}
+  const d=await request("/api/ia/chat",{method:"POST",body:JSON.stringify({prompt,image,conversationId:thread.id})});
+  $("iaTyping")?.remove();thread.messages.push({role:"assistant",text:d.answer});thread.updatedAt=Date.now();iaSave();iaAddMessageToDOM(thread.messages[thread.messages.length-1]);iaMessages.scrollTop=iaMessages.scrollHeight;message("iaMsg","Respuesta lista.","ok");
+ }catch(err){$("iaTyping")?.remove();thread.messages.push({role:"assistant",text:"No pude completar la respuesta: "+err.message});iaSave();iaAddMessageToDOM(thread.messages[thread.messages.length-1]);message("iaMsg",err.message,"error")}
+ finally{iaSending=false;send.disabled=false;iaSelectedImage=null;$("iaImage").value="";$("iaAttachment").classList.add("hidden");$("iaPrompt").focus()}
 });
-$("iaClear").onclick=async()=>{try{await request("/api/ia/chat",{method:"POST",body:JSON.stringify({clear:true})});iaMessages.replaceChildren();addIABubble("🧠 Memoria borrada. Empezamos de nuevo.");message("iaMsg","Memoria eliminada.","ok")}catch(e){message("iaMsg",e.message,"error")}};
+$("iaClear").onclick=async()=>{const t=iaCurrent();if(!t)return;try{await request("/api/ia/chat",{method:"POST",body:JSON.stringify({clear:true,conversationId:t.id})});iaThreads=iaThreads.filter(x=>x.id!==t.id);if(!iaThreads.length)iaNewThread();else{iaCurrentId=iaThreads[0].id;iaRenderHistory();iaRenderMessages();$("iaTitle").textContent=iaCurrent().title}iaSave();message("iaMsg","Conversación eliminada.","ok")}catch(e){message("iaMsg",e.message,"error")}};
+function iaInit(){try{iaThreads=JSON.parse(localStorage.getItem(iaStorageKey())||"[]");if(!Array.isArray(iaThreads))iaThreads=[]}catch{iaThreads=[]}if(!iaThreads.length)iaNewThread();else{iaCurrentId=iaThreads[0].id;iaRenderHistory();iaRenderMessages();$("iaTitle").textContent=iaCurrent().title||"Nuevo chat"}}
+iaInit();
 enter();
 })();
 </script>
