@@ -4,6 +4,7 @@
  */
 import yts from "yt-search";
 import { descargarMedia, validarEnlaceDescarga } from "../../lib/descargas.js";
+import { reservarCupoDescarga } from "../../lib/descargas-limite.js";
 
 const safeFileName = (name) => String(name || "video").replace(/[/\\?%*:|"<>]/g, "-").slice(0, 70);
 
@@ -16,6 +17,7 @@ export default {
     if (!query) return enviartexto(`🎬 Uso: ${config?.prefix?.[0] || "."}play2 <nombre o enlace de YouTube>`);
 
     const wait = await sock.sendMessage(from, { text: "🔎 Buscando y descargando video…" }, { quoted: m }).catch(() => null);
+    let cupo = null;
     try {
       let url = query, title = "Video de YouTube";
       if (!/^https?:\/\//i.test(query)) {
@@ -28,11 +30,14 @@ export default {
         url = validarEnlaceDescarga(query);
         if (!/youtube\.com|youtu\.be/i.test(new URL(url).hostname)) throw new Error("Usa un enlace o nombre de YouTube.");
       }
+      cupo = reservarCupoDescarga(ctx);
+      if (!cupo) return;
       const result = await descargarMedia(url, "video");
       await sock.sendMessage(from, { video: result.buffer, caption: `🎬 *${title}*`, fileName: `${safeFileName(title)}.mp4`, mimetype: "video/mp4" }, { quoted: m });
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
+      cupo?.release();
       const message = `❌ No pude descargar el video: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
