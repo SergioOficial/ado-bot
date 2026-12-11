@@ -34,6 +34,7 @@ const peso = (bytes) => {
 };
 
 export default {
+  isStaff: true,
   command: ['apk', 'aptoide', 'apkdl'],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto } = ctx;
