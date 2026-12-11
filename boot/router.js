@@ -164,6 +164,7 @@ export function crearRouter(deps) {
       // 🛡️ PERMISOS: Verificamos si es Owner, o si es un Bot autorizado (para que los bots puedan usar comandos)
       const esBotAutorizado = m.key.fromMe || sender.endsWith('@bot') || Boolean(db?.subbots?.[sender]);
       const tienePermisosOwner = esOwner(sender, sock) || esBotAutorizado;
+      const tienePermisosStaff = tienePermisosOwner || db?.users?.[sender]?.staff === true;
 
       // 🔒 Modo privado (`.self on`): el bot solo atiende a su dueño. Se mira
       // antes de gastar nada más, y se va en silencio: contestar «no puedes»
@@ -172,6 +173,10 @@ export function crearRouter(deps) {
 
       if (plugin.isOwner && !tienePermisosOwner) {
         return enviartexto("⚠️ Este comando es exclusivo de los Owners.");
+      }
+
+      if (plugin.isStaff && !tienePermisosStaff) {
+        return enviartexto("🛡️ Este comando está reservado al Staff de Ado-Bot.");
       }
 
       if (plugin.isAdmin) {
@@ -186,6 +191,8 @@ export function crearRouter(deps) {
         m,
         from: targetChat,
         sender,
+        isStaff: tienePermisosStaff,
+        isOwner: tienePermisosOwner,
         isGroup,
         args,
         comando,
