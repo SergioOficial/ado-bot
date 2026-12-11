@@ -7,6 +7,7 @@ import yts from "yt-search";
 import { descargarMedia } from "../../lib/descargas.js";
 
 export default {
+  isStaff: true,
   command: ["spotify", "sp", "spt"],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, config } = ctx;
