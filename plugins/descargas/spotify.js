@@ -5,6 +5,7 @@
 import axios from "axios";
 import yts from "yt-search";
 import { descargarMedia } from "../../lib/descargas.js";
+import { reservarCupoDescarga } from "../../lib/descargas-limite.js";
 
 export default {
   isStaff: true,
@@ -18,6 +19,7 @@ export default {
     }
 
     const wait = await sock.sendMessage(from, { text: "🔎 Buscando la canción…" }, { quoted: m }).catch(() => null);
+    let cupo = null;
     try {
       // Spotify no entrega un MP3 descargable: se usa el título público para buscar
       // una versión equivalente en YouTube, sin intentar saltar DRM.
@@ -27,11 +29,14 @@ export default {
       const search = await yts(title);
       const video = search.videos?.[0];
       if (!video?.url) throw new Error("No encontré una coincidencia pública en YouTube.");
+      cupo = reservarCupoDescarga(ctx);
+      if (!cupo) return;
       const result = await descargarMedia(video.url, "audio");
       await sock.sendMessage(from, { audio: result.buffer, mimetype: "audio/mpeg", fileName: `${title.replace(/[/\\?%*:|"<>]/g, "-").slice(0, 70)}.mp3`, ptt: false }, { quoted: m });
       await sock.sendMessage(from, { react: { text: "✅", key: m.key } });
       if (wait?.key) await sock.sendMessage(from, { delete: wait.key }).catch(() => {});
     } catch (error) {
+      cupo?.release();
       const message = `❌ Spotify: ${error.message}`;
       if (wait?.key) await sock.sendMessage(from, { text: message, edit: wait.key }).catch(() => enviartexto(message));
       else await enviartexto(message);
