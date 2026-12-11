@@ -36,7 +36,7 @@ export default {
   command: ["st"],
   description: "Muestra el estado y los recursos de Ado-Bot.",
   execute: async (ctx) => {
-    const { m, sender, sock, isOwner, isStaff, enviartexto } = ctx;
+    const { m, sock, isOwner, isStaff, enviartexto } = ctx;
     const nombre = m?.pushName || sock?.user?.name || "Usuario";
     const rango = isOwner ? "Owner" : isStaff ? "Staff" : "Usuario";
 
@@ -63,7 +63,7 @@ export default {
       `ꕥ \`RAM usada:\` ${mb(memoria.rss)} MB`,
       `ꕥ \`Almac. usado:\` ${obtenerAlmacenamiento()}`,
       "────────────────",
-    ].join("\\n");
+    ].join("\n");
 
     return enviartexto(texto);
   },
