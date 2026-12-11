@@ -1,6 +1,5 @@
 /**
- * Ado-Bot — ficha de estado.
- * Muestra rango, latencia, tiempo activo y uso de recursos.
+ * Ado-Bot — panel privado de estado para Owners.
  */
 import { statfsSync } from "node:fs";
 
@@ -19,57 +18,53 @@ function formatoTiempo(segundos) {
   partes.push(`${s}s`);
   return partes.join(" ");
 }
-
-function mb(bytes) {
-  return (bytes / 1024 / 1024).toFixed(2);
-}
-
-function obtenerAlmacenamiento() {
+function mb(bytes) { return (Number(bytes || 0) / 1024 / 1024).toFixed(2); }
+function obtenerDisco() {
   try {
     const fs = statfsSync(process.cwd());
     const total = Number(fs.blocks) * Number(fs.bsize);
     const libre = Number(fs.bavail) * Number(fs.bsize);
-    return `${mb(total - libre)} MB / ${mb(total)} MB`;
-  } catch {
-    return "No disponible";
-  }
+    return `${mb(Math.max(0, total - libre))} MB / ${mb(total)} MB`;
+  } catch { return "No disponible"; }
 }
 
 export default {
   command: ["st"],
-  description: "Muestra el estado y los recursos de Ado-Bot.",
+  category: "owner",
+  description: "Panel privado de estado y recursos de Ado-Bot.",
+  isOwner: true,
+  isOwnerSilent: true,
   execute: async (ctx) => {
-    const { m, sock, isOwner, isStaff, enviartexto } = ctx;
-    const nombre = m?.pushName || sock?.user?.name || "Usuario";
-    const rango = isOwner ? "Owner" : isStaff ? "Staff" : "Usuario";
+    const { m, sock, isOwner, enviartexto } = ctx;
+    if (isOwner !== true) return;
 
-    let ping = "N/D";
-    try {
-      const marca = m?.messageTimestamp?.toNumber?.() ?? Number(m?.messageTimestamp);
-      if (Number.isFinite(marca) && marca > 0) {
-        ping = `${Math.max(0, Date.now() - marca * 1000)} ms`;
-      }
-    } catch {}
-
+    const nombre = m?.pushName || sock?.user?.name || "Owner";
     const memoria = process.memoryUsage();
     const uptime = formatoTiempo(process.uptime());
+    // Antigüedad del mensaje recibido; no se etiqueta como ping de red.
+    let demora = "N/D";
+    try {
+      const marca = m?.messageTimestamp?.toNumber?.() ?? Number(m?.messageTimestamp);
+      if (Number.isFinite(marca) && marca > 0) demora = `${Math.max(0, Date.now() - marca * 1000)} ms`;
+    } catch {}
 
     const texto = [
-      "⌗°亗°₊",
-      `Usuario: *${nombre}*`,
-      `Rango: *${rango}*`,
-      "────────────────",
-      `❀ Ping: ${ping}`,
-      "────────────────",
-      `ⴵ Uptime: [ ${uptime} ]`,
-      "────────────────",
-      "ⴵ Último en reiniciar: No registrado",
-      "ⴵ Último en actualizar: No registrado",
-      `ꕥ RAM usada: ${mb(memoria.rss)} MB`,
-      `ꕥ Almac. usado: ${obtenerAlmacenamiento()}`,
-      "────────────────",
-    ].join("\n");
-
+      "╭━━━〔 ✦ A D O - B O T ✦ 〕━━━╮",
+      "┃          PANEL DE CONTROL",
+      "┣━━━━━━━━━━━━━━━━━━━━",
+      `┃ ❖ Owner: *${nombre}*`,
+      "┃ ◈ Rango: *OWNER VERIFICADO*",
+      "┣━━━━━━━━━━━━━━━━━━━━",
+      `┃ ⚡ Demora del mensaje: ${demora}`,
+      `┃ ⏱️ Proceso activo: ${uptime}`,
+      "┣━━━━━━━━━━━━━━━━━━━━",
+      `┃ 🧠 RAM del proceso: ${mb(memoria.rss)} MB`,
+      `┃ 💾 Disco del servidor: ${obtenerDisco()}`,
+      "┣━━━━━━━━━━━━━━━━━━━━",
+      "┃ Estado: *EN LÍNEA*",
+      "╰━━━━━━━━━━━━━━━━━━━━╯",
+      "_Ado-Bot • Owner Console_",
+    ].join("\\n");
     return enviartexto(texto);
   },
 };
