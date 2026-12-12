@@ -84,13 +84,65 @@ export function crearRouter(deps) {
       const prefijos = prefijosDe(db, config) || prefijosDeConfig;
       const prefijoPrincipal = prefijos[0];
 
-      // 🚪 ¿Esto es un comando que me toca?
-      const entrada = compuerta(m, {
+      // 🧠 Ado IA sin prefijo: solo se activa al mencionar "Ado" al inicio
+      // o al responder directamente a un mensaje enviado por este bot.
+      const mensajeActual = m.message || {};
+      const textoNatural = String(
+        mensajeActual.conversation ||
+        mensajeActual.extendedTextMessage?.text ||
+        mensajeActual.imageMessage?.caption ||
+        mensajeActual.videoMessage?.caption ||
+        mensajeActual.documentMessage?.caption ||
+        ""
+      ).trim();
+      const contextoCitado =
+        mensajeActual.extendedTextMessage?.contextInfo ||
+        mensajeActual.imageMessage?.contextInfo ||
+        mensajeActual.videoMessage?.contextInfo ||
+        mensajeActual.documentMessage?.contextInfo ||
+        mensajeActual.audioMessage?.contextInfo ||
+        {};
+      const participanteCitado = String(contextoCitado.participant || contextoCitado.remoteJid || "");
+      const idBot = String(sock?.user?.id || sock?.user?.jid || "");
+      const respondeAlBot = Boolean(
+        contextoCitado.quotedMessage &&
+        participanteCitado &&
+        idBot &&
+        (
+          participanteCitado === idBot ||
+          numeroDe(participanteCitado) === numeroDe(idBot)
+        )
+      );
+      const empiezaConAdo = /^ado(?:[,:;.!?…-]+|\\s+)/i.test(textoNatural);
+      const textoParaIa = empiezaConAdo
+        ? textoNatural.replace(/^ado(?:[,:;.!?…-]+|\\s+)/i, "").trim()
+        : textoNatural;
+      const activarIaNatural = Boolean(
+        textoParaIa &&
+        (empiezaConAdo || respondeAlBot) &&
+        !textoNatural.startsWith(prefijoPrincipal)
+      );
+
+      // 🚪 Primero comandos normales con prefijo; si no hay comando,
+      // aceptar únicamente las dos formas explícitas de conversación con Ado.
+      const entradaComando = compuerta(m, {
         prefijos,
         conoce: (nombre) => commands?.has?.(nombre) ?? false,
         prefijoBoton: prefijoPrincipal,
-        permitirPropios, // 👈 Le pasamos la configuración a la compuerta
+        permitirPropios,
       });
+      const entrada = entradaComando.pasa
+        ? entradaComando
+        : activarIaNatural
+          ? {
+              pasa: true,
+              texto: `ia2 ${textoParaIa}`,
+              comando: "ia2",
+              args: textoParaIa.split(/\\s+/).filter(Boolean),
+              prefijo: "",
+              deBoton: false,
+            }
+          : entradaComando;
       if (!entrada.pasa) return;
 
       ritmo?.anotarEntrante?.(m.key?.remoteJid);
