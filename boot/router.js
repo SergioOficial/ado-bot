@@ -155,6 +155,22 @@ export function crearRouter(deps) {
       const plugin = commands.get(comando);
       if (!plugin) return;
 
+      // Bloques configurables por grupo: cada categoría se guarda en db.chats.
+      // Los comandos de control siempre pasan para poder volver a encenderla.
+      const chatActual = db?.chats?.[remoteJid] || {};
+      const comandosMascotas = new Set(["adoptar","animal","mascotas","listamascotas","nombrar","acariciar","alimentar","pasear","animaltop","pelear","atacar","cambiar","huir","capturar","petactivo"]);
+      let bloquePlugin = String(plugin.carpeta || "").toLowerCase();
+      if (bloquePlugin === "economia" || bloquePlugin === "economy") bloquePlugin = "economy";
+      if (bloquePlugin === "rpg" && comandosMascotas.has(comando)) bloquePlugin = "mascotas";
+      const controlBloque = new Set([
+        "economy", "economia", "rpg", "mascotas", "gacha", "perfil",
+        "descargas", "stickers", "ia", "fun", "utils", "info",
+        "reacciones", "subbots", "bloque", "bloques", "togacha"
+      ]);
+      if (isGroup && bloquePlugin && chatActual.bloques?.[bloquePlugin] === false && !controlBloque.has(comando)) {
+        return mandar(from, { text: `🔧 El bloque *${bloquePlugin}* está desactivado en este grupo.\n> Un administrador puede activarlo con *${prefijoPrincipal}${bloquePlugin} on*.` }, { quoted: m }).catch(() => {});
+      }
+
       // 🚨 INTERRUPTORES DE GRUPO (Bot apagado)
       if (isGroup && db?.chats?.[remoteJid]?.botApagado) {
         if (comando !== "bot" && comando !== "boton") return;
