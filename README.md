@@ -195,16 +195,17 @@ cargados de verdad. Si añades un comando, aparece; si lo borras, desaparece.
 | 🎴 **Gacha** |  7 | `.charinfo` `.claim` `.gacha` `.harem` `.rw` `.vote` … |
 | 🌟 **Perfil** |  8 | `.afk` `.delperfil` `.level` `.marry` `.perfil` `.reg` … |
 | 📥 **Descargas** | 12 | `.apk` `.fb` `.gitsearch` `.instagram` `.mediafire` `.pinterest` … |
-| 🖌️ **Stickers** |  5 | `.brat` `.bratv` `.emojimix` `.sticker` `.stickers` |
-| 🧠 **IA** |  4 | `.chatgpt` `.iaaudio` `.iam` `.imagen` |
-| 🎉 **Diversión** | 20 | `.8ball` `.ajedrez` `.ajedrez2` `.cerito` `.dahs` `.gato` … |
-| 🔔 **Utilidades** | 22 | `.acortar` `.angry` `.clima` `.crypto` `.encuesta` `.get` … |
-| ℹ️ **Info** | 10 | `.allmenu` `.creadores` `.health` `.info` `.infobothtml` `.menuprem` … |
-| 🛡️ **Admin** | 16 | `.antilink` `.bot` `.close` `.count` `.del` `.gp` … |
+| 🖌️ **Stickers** |  6 | `.audiosticker` `.brat` `.bratv` `.emojimix` `.sticker` `.stickers` |
+| 🧠 **IA** |  4 | `.ia` `.iaaudio` `.iam` `.imagen` |
+| 🎉 **Diversión** | 29 | `.8ball` `.ahorcado` `.ajedrez` `.ajedrez2` `.blackjack` `.buscaminas` … |
+| 🔔 **Utilidades** | 23 | `.4ca` `.acortar` `.clima` `.crypto` `.encuesta` `.get` … |
+| ℹ️ **Info** | 13 | `.allmenu` `.cafe` `.creadores` `.diccionario` `.health` `.info` … |
+| 🛡️ **Admin** | 21 | `.antilink` `.bot` `.close` `.count` `.del` `.desilenciarusuario` … |
 | 🤖 **Sub-bots** |  6 | `.addowner` `.bots` `.delowner` `.jadibot` `.serbot` `.stopbot` |
-| 👑 **Owner** | 36 | `.addpremium` `.backup` `.bc` `.botinfo` `.botsesion` `.clear` … |
+| 👑 **Owner** | 43 | `.4cf` `.4cs` `.activarbots` `.addpremium` `.backup` `.bc` … |
 | 💎 **Premium** |  2 | `.canjear` `.prem` |
 | 🧪 **Test** |  1 | `.boton1` |
+| 📁 **Reacciones** | 57 | `.angry` `.baka` `.bite` `.blush` `.bonk` `.bored` … |
 <!-- categorias:fin -->
 
 </details>
@@ -393,10 +394,10 @@ sesión vinculada.
 
 | Comando | Qué hace |
 |---|---|
-| `npm run verificar` | Cliente, botones, versión de WhatsApp, sintaxis, carga real de los 187 plugins y owners. |
-| `npm run probar` | **327 pruebas**: compuerta de mensajes, router, anti-eco, sub-bots, recordatorios, encuestas, morse, red segura, economía, fechas y actividad. |
-| `npm run humo` | Llama a los 143 plugins con un contexto falso y señala los que revientan (los que borran archivos o reinician no se ejecutan nunca). |
-| `npm run sintaxis` | `node --check` en los 273 archivos del árbol, incluidos los plugins que solo se cargan al usarse. |
+| `npm run verificar` | Cliente, botones, versión de WhatsApp, sintaxis, carga real de los 203 plugins y owners. |
+| `npm run probar` | **402 pruebas**: compuerta de mensajes, router, anti-eco, sub-bots, recordatorios, encuestas, morse, red segura, economía, fechas y actividad. |
+| `npm run humo` | Llama a los 203 plugins con un contexto falso y señala los que revientan (los que borran archivos o reinician no se ejecutan nunca). |
+| `npm run sintaxis` | `node --check` en los 264 archivos del árbol, incluidos los plugins que solo se cargan al usarse. |
 | `npm run imports` | Que todo `import` apunte a un archivo que existe, a un nombre que de verdad se exporta y a un paquete declarado en `package.json`. |
 | `npm run lint` | ESLint con las reglas que atrapan bugs: variables que no existen, claves duplicadas, código inalcanzable. Encuentra lo que `node --check` y las pruebas no ven. |
 | `npm run auditar` | Qué comandos dependen de una API externa y qué archivo no existe. Informe en `docs/COMANDOS.md`. |
@@ -800,14 +801,14 @@ línea.
 <h2 id="estado">📊 Estado</h2>
 
 <!-- estado:inicio -->
-_Actualizado el 2026-11-23 con `npm run readme`; los números salen del árbol, de la suite y de GitHub._
+_Actualizado el 2026-12-12 con `npm run readme`; los números salen del árbol, de la suite y de GitHub._
 
 | | |
 |---|---|
-| **Versión** | `3.7.9` |
-| **Plugins** | 187 archivos, 585 nombres de comando en 16 categorías |
-| **Código** | 280 archivos JavaScript |
-| **Pruebas** | **354** en verde |
+| **Versión** | `3.8.0` |
+| **Plugins** | 203 archivos, 688 nombres de comando en 17 categorías |
+| **Código** | 331 archivos JavaScript |
+| **Pruebas** | **402** en verde |
 | **Porteo** | 147 de 222 comandos de la base; 75 pendientes ([detalle](docs/PORTE.md)) |
 <!-- estado:fin -->
 
@@ -822,14 +823,14 @@ _Actualizado el 2026-11-23 con `npm run readme`; los números salen del árbol, 
 
 | Fecha | Cambio |
 |---|---|
-| 2026-11-23 | fix(subbots): un conteo que dice la verdad, un panel que obedece y un techo de red |
-| 2026-11-23 | fix(pruebas): quitar dos escapes que el lint no perdona |
-| 2026-11-23 | feat(instalador): el instalador cuenta lo que hace, y deja el comando `ado` |
-| 2026-11-23 | fix(arranque): el código de vinculación ya no se pierde bajo el cartel del bot |
-| 2026-11-23 | fix(instalador): el temporal que no existe en Termux, y el verificador que nunca fallaba |
-| 2026-11-23 | docs(readme): portada, cifras y divisores dibujados en casa |
-| 2026-11-23 | refactor(plugins): close, open y del se van a admin |
-| 2026-11-22 | docs(readme): las secciones que faltaban, sin tablas pegadas y el porteo a la vista |
+| 2026-12-12 | chore: ignorar logs de runtime |
+| 2026-12-12 | fix(descargas): usar cookies.txt en yt-dlp si existe |
+| 2026-12-12 | feat(disk): añadir guardián de presupuesto en modo shadow |
+| 2026-12-11 | fix(downloads): finalize Spotify quota only after successful send |
+| 2026-12-11 | fix(downloads): finalize Facebook quota only after successful send |
+| 2026-12-11 | fix(downloads): finalize Instagram quota only after successful send |
+| 2026-12-11 | fix(downloads): finalize TikTok quota only after successful send |
+| 2026-12-11 | fix(downloads): finalize video quota only after successful send |
 
 <!-- cambios:fin -->
 
@@ -849,23 +850,23 @@ _Actualizado el 2026-11-23 con `npm run readme`; los números salen del árbol, 
 </div>
 
 <!-- stats:inicio -->
-_Datos pedidos a GitHub el 2026-11-23. Se actualizan con `npm run readme`._
+_Datos pedidos a GitHub el 2026-12-12. Se actualizan con `npm run readme`._
 
 | Dato | Valor |
 |---|---|
-| Commits totales | **428** |
-| Días desde el primer commit | **12** |
-| Último cambio | **2026-11-23** (hace 0 d) |
-| Estrellas · forks · avisos abiertos | **3** · **0** · **0** |
-| Tamaño del repositorio | **1.5 MB** |
+| Commits totales | **677** |
+| Días desde el primer commit | **31** |
+| Último cambio | **2026-12-12** (hace 0 d) |
+| Estrellas · forks · avisos abiertos | **4** · **0** · **0** |
+| Tamaño del repositorio | **2.9 MB** |
 
 | Colaborador | Qué hizo | Commits | % |
 |---|---|---|---|
-| [@SergioOficial](https://github.com/SergioOficial) | Autor del bot, la base y los plugins | 358 | 83.6% |
-| [@riokuroxi-svg](https://github.com/riokuroxi-svg) | Auditoría, anti-ban, menú, README y porteo de la base | 62 | 14.5% |
-| [@levi-hub805](https://github.com/levi-hub805) | Contribuciones puntuales | 4 | 0.9% |
-| [@afvm2025](https://github.com/afvm2025) | Contribuciones puntuales | 3 | 0.7% |
-| [@sergio](https://github.com/sergio) | Contribuciones puntuales | 1 | 0.2% |
+| [@SergioOficial](https://github.com/SergioOficial) | Autor del bot, la base y los plugins | 580 | 85.7% |
+| [@riokuroxi-svg](https://github.com/riokuroxi-svg) | Auditoría, anti-ban, menú, README y porteo de la base | 89 | 13.1% |
+| [@levi-hub805](https://github.com/levi-hub805) | Contribuciones puntuales | 4 | 0.6% |
+| [@afvm2025](https://github.com/afvm2025) | Contribuciones puntuales | 3 | 0.4% |
+| [@sergio](https://github.com/sergio) | Contribuciones puntuales | 1 | 0.1% |
 <!-- stats:fin -->
 
 <div align="center">
