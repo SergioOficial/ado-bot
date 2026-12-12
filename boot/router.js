@@ -113,9 +113,9 @@ export function crearRouter(deps) {
           numeroDe(participanteCitado) === numeroDe(idBot)
         )
       );
-      const empiezaConAdo = /^ado(?:[,:;.!?…-]+|\\s+)/i.test(textoNatural);
+      const empiezaConAdo = /^ado(?:[,:;.!?…-]+|\s+)/i.test(textoNatural);
       const textoParaIa = empiezaConAdo
-        ? textoNatural.replace(/^ado(?:[,:;.!?…-]+|\\s+)/i, "").trim()
+        ? textoNatural.replace(/^ado(?:[,:;.!?…-]+|\s+)/i, "").trim()
         : textoNatural;
       const activarIaNatural = Boolean(
         textoParaIa &&
@@ -138,7 +138,7 @@ export function crearRouter(deps) {
               pasa: true,
               texto: `ia2 ${textoParaIa}`,
               comando: "ia2",
-              args: textoParaIa.split(/\\s+/).filter(Boolean),
+              args: textoParaIa.split(/\s+/).filter(Boolean),
               prefijo: "",
               deBoton: false,
             }
