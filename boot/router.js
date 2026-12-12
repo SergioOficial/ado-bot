@@ -9,6 +9,7 @@
 
 import { compuerta } from "../lib/compuerta.js";
 import { prefijosDe, modoPrivado } from "../lib/ajustes.js";
+import { recordarMensaje } from "../lib/mensajes-recientes.js";
 
 /**
  * @param {object} deps
@@ -72,6 +73,7 @@ export function crearRouter(deps) {
       if (!Array.isArray(mensajes) || !mensajes.length) return;
 
       const m = mensajes[0];
+      recordarMensaje(m);
 
       const db = obtenerDb?.();
       if (!db) {

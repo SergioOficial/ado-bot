@@ -9,6 +9,10 @@ import { formatearLog } from "../../lib/log-formato.js";
 // 📁 Crear carpeta temporal si no existe
 if (!fs.existsSync(TEMPORAL)) fs.mkdirSync(TEMPORAL, { recursive: true });
 const logFile = "./tmp/console.log";
+const VIVAS = new Map();
+const DURACION_MS = 60_000;
+const INTERVALO_MS = 5_000;
+const MAX_ACTUALIZACIONES = 8;
 
 // 🕵️‍♂️ Interceptar la consola (Solo se ejecuta una vez)
 if (!global.__consoleHooked) {
@@ -34,12 +38,55 @@ if (!global.__consoleHooked) {
   console.warn = (...args) => { writeLog("WARN", args); originalWarn(...args); };
 }
 
+function recortar(linea) {
+  const limpia = String(linea).replace(/\s+/g, " ").trim();
+  return limpia.length > 320 ? limpia.slice(0, 317) + "..." : limpia;
+}
+
+function leerNuevas(posicion) {
+  if (!fs.existsSync(logFile)) return { texto: "", posicion };
+  const buf = fs.readFileSync(logFile);
+  if (buf.length <= posicion) return { texto: "", posicion };
+  // Se corta por bytes: el log lleva emojis y `statSync().size` cuenta bytes,
+  // no caracteres. Cortar un string por esa cifra desalinea el texto.
+  return { texto: buf.subarray(posicion).toString("utf8"), posicion: buf.length };
+}
+
+async function seguirConsola(sock, from, m, enviartexto) {
+  if (VIVAS.has(from)) return enviartexto("🔴 La consola en vivo ya está activa en este chat.");
+  const posicion = fs.existsSync(logFile) ? fs.statSync(logFile).size : 0;
+  const viva = { posicion, fin: Date.now() + DURACION_MS, actualizaciones: 0, timer: null };
+  VIVAS.set(from, viva);
+  await sock.sendMessage(from, { text: "🔴 *CONSOLA EN VIVO*\n\nDurante 60 segundos enviaré las líneas nuevas (máximo 8 actualizaciones)." }, { quoted: m });
+  const paso = async () => {
+    if (!VIVAS.has(from)) return;
+    if (Date.now() >= viva.fin || viva.actualizaciones >= MAX_ACTUALIZACIONES) {
+      clearTimeout(viva.timer);
+      VIVAS.delete(from);
+      await sock.sendMessage(from, { text: "⏹ *Consola en vivo detenida.*" }).catch(() => {});
+      return;
+    }
+    const { texto, posicion: nueva } = leerNuevas(viva.posicion);
+    viva.posicion = nueva;
+    const lineas = texto.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (lineas.length) {
+      viva.actualizaciones++;
+      await sock.sendMessage(from, { text: "🔴 *CONSOLA EN VIVO*\n\n" + lineas.slice(0, 15).map(recortar).join("\n") }).catch(() => {});
+    }
+    viva.timer = setTimeout(paso, INTERVALO_MS);
+  };
+  viva.timer = setTimeout(paso, INTERVALO_MS);
+  return null;
+}
+
 export default {
-  command: ["error", "errors", "logs", "consola"],
+  command: ["error", "errors", "logs", "consola", "consolaviva"],
   isOwner: true, // Solo los owners pueden ver los errores
   execute: async (ctx) => {
-    const { enviartexto, args, sock, from, m } = ctx;
+    const { enviartexto, args, sock, from, m, comando } = ctx;
     const action = args[0]?.toLowerCase();
+
+    if (comando === "consolaviva") return seguirConsola(sock, from, m, enviartexto);
 
     // 🧹 Limpiar los logs
     if (action === "clear" || action === "limpiar") {

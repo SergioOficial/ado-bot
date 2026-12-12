@@ -23,12 +23,21 @@ const AVISO = [
 ].join("\n");
 
 export default {
-  command: ["self", "privado"],
+  command: ["self", "privado", "antiprivado", "desactivarprivado"],
   isOwner: true,
   execute: async (ctx) => {
-    const { args, enviartexto, db } = ctx;
+    const { args, enviartexto, db, comando } = ctx;
     const orden = String(args[0] || "").toLowerCase();
     const encendido = modoPrivado(db);
+
+    if (comando === "antiprivado") {
+      fijarAjuste(db, "privado", true);
+      return enviartexto("✅ *MODO PRIVADO ACTIVADO*\n\nSolo los owners pueden usar el bot por privado.");
+    }
+    if (comando === "desactivarprivado") {
+      fijarAjuste(db, "privado", false);
+      return enviartexto("🔓 *MODO PRIVADO DESACTIVADO*\n\nLos mensajes privados vuelven a estar abiertos para todos.");
+    }
 
     if (["on", "enable", "activar", "si", "sí", "1"].includes(orden)) {
       if (encendido) return enviartexto("🔒 El modo privado ya estaba encendido.");

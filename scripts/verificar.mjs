@@ -130,7 +130,11 @@ for (const f of archivos) {
   try {
     const mod = await import(pathToFileURL(f).href);
     const p = mod.default;
-    if (!p || (!p.command && !p.event)) {
+    // Un archivo puede exportar un plugin o una lista de plugins (familias
+    // de comandos). Todos los elementos tienen que exportar command o event.
+    const definiciones = Array.isArray(p) ? p : p ? [p] : [];
+    const invalido = definiciones.find((x) => !x || (!x.command && !x.event));
+    if (!definiciones.length || invalido) {
       noCargan.push(`${relative(process.cwd(), f)}: no exporta command ni event`);
       continue;
     }

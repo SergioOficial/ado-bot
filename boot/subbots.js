@@ -48,6 +48,7 @@ import {
 } from "../lib/subbots.js";
 import { SUB_SESIONES, SUB_CONFIGS, asegurarCarpetas } from "../lib/rutas.js";
 import { numeroDe } from "./router.js";
+import { leerControl } from "../lib/control-subbots.js";
 
 export const LIMITE_SUBBOTS = 10;
 
@@ -223,8 +224,12 @@ export function crearGestorSubbots(deps) {
       );
     }
 
-    if (sockets.size + enCurso.size >= maximo) {
-      return contestar(`⚠️ Límite de subbots alcanzado (${maximo}).`);
+    const control = leerControl();
+    if (!control.enabled) {
+      return contestar("⛔ La creación de sub-bots está desactivada. Usa `.activarbots` para volver a permitir conexiones.");
+    }
+    if (sockets.size + enCurso.size >= control.limit) {
+      return contestar(`⚠️ Límite de sub-bots alcanzado (${control.limit}).`);
     }
 
     if (sockets.has(phoneNumber)) {
@@ -507,7 +512,7 @@ export function crearGestorSubbots(deps) {
 
     for (const numero of listos) {
       if (sockets.has(numero) || enCurso.has(numero)) continue;
-      if (sockets.size + enCurso.size >= maximo) break;
+      if (sockets.size + enCurso.size >= leerControl().limit) break;
       try {
         const destino = `${numero}@s.whatsapp.net`;
         await startSubbot(padre, destino, destino, (t) => avisar(destino, t), "sesion");
@@ -529,7 +534,7 @@ export function crearGestorSubbots(deps) {
     return {
       activos: activos.size,
       pendientes: pendientes.size,
-      maximo,
+      maximo: leerControl().limit,
       numeros: conectados,
       conectando: conectando,
       reintentando: [...intentos.entries()].map(([n, d]) => ({ numero: n, intentos: d.intentos })),

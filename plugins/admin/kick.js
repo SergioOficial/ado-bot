@@ -13,6 +13,7 @@
  */
 import { objetivo, mencion, numeroDe, esAdminMeta, participantes, mismoNumero } from "../../lib/grupo.js";
 import { config } from "../../config.js";
+import { mensajesDe } from "../../lib/mensajes-recientes.js";
 
 export default {
   command: ["kick", "echar", "expulsar"],
@@ -46,15 +47,31 @@ export default {
     const razon = (mencionado ? args.slice(1) : args).join(" ").replace(/^[\d+\s]+/, "").trim();
 
     try {
+      for (const entrada of mensajesDe(from, jid).slice(0, 50)) {
+        try {
+          await sock.sendMessage(from, {
+            delete: {
+              remoteJid: from,
+              fromMe: false,
+              id: entrada.key.id,
+              participant: entrada.key.participant || entrada.sender,
+            },
+          });
+        } catch {}
+      }
       await sock.groupParticipantsUpdate(from, [jid], "remove");
-      return sock.sendMessage(
-        from,
-        {
-          text: `🚪 ${mencion(jid, db)} salió del grupo.${razon ? `\n> Motivo: ${razon}` : ""}`,
-          mentions: [jid],
-        },
-        { quoted: m }
-      );
+      const tarjeta =
+        "╭━━〔 🚫 USUARIO EXPULSADO 〕━━╮\n\n" +
+        `│ 👤 Usuario: @${numeroDe(jid)}\n` +
+        "│ ⚙️ Acción: BAN\n" +
+        "│ 🧹 Limpieza: mensajes disponibles\n" +
+        `│ 👮 Administrador: @${numeroDe(sender)}\n` +
+        "│\n" +
+        "│ ✅ El usuario fue expulsado.\n" +
+        "│ ✅ Se intentó eliminar sus mensajes disponibles.\n\n" +
+        "╰━━━━━━━━━━━━━━━━━━━━━━╯\n\n" +
+        "Ado-Bot • Administración";
+      return sock.sendMessage(from, { text: tarjeta, mentions: [jid, sender] }, { quoted: m });
     } catch (err) {
       return enviartexto(
         `❌ No pude sacarlo.\n_${err.message}_\n> Casi siempre es porque yo no soy administrador o porque él es admin.`
