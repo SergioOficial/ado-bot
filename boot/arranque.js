@@ -55,6 +55,7 @@ import {
 import { crearRouter, numeroDe } from "./router.js";
 import { crearGestorSubbots } from "./subbots.js";
 import { vigilarRecordatorios, vigilarMemoria, prepararAntiban } from "./vigilantes.js";
+import { createDiskGuard } from "../lib/disk-guard.js";
 import { iniciarPanelApi } from "../lib/panel-api.js";
 
 import "../lib/database.js";
@@ -503,6 +504,14 @@ export async function arrancar() {
       recordatorios.iniciar();
       memoria.iniciar();
       estado.vigilantes.push(recordatorios, memoria);
+
+      // Presupuesto de disco en modo shadow: mide y registra, no borra nada.
+      // ADO_DISK_GUARD=0 sólo lo apaga para diagnosticar.
+      if (process.env.ADO_DISK_GUARD !== "0") {
+        const disco = createDiskGuard();
+        disco.iniciar();
+        estado.vigilantes.push(disco);
+      }
     }
     estado.antiban?.cola?.reanudar?.("conexion");
     estado.antiban?.vigilante?.latido?.();
