@@ -9,6 +9,7 @@ import { esAdmin } from "../../lib/grupo.js";
 
 const BLOQUES = {
   economy: { titulo: "Economía", carpeta: "economia", aliases: ["economia"] },
+  gacha: { titulo: "Gacha", carpeta: "gacha" },
   rpg: { titulo: "RPG", carpeta: "rpg" },
   mascotas: { titulo: "Mascotas", carpeta: "rpg" },
   perfil: { titulo: "Perfil", carpeta: "perfil" },
@@ -20,7 +21,8 @@ const BLOQUES = {
   info: { titulo: "Información", carpeta: "info" },
   reacciones: { titulo: "Reacciones", carpeta: "reacciones" },
   subbots: { titulo: "Sub-bots", carpeta: "subbots" },
-  premium: { titulo: "Premium", carpeta: "premium" }
+  premium: { titulo: "Premium", carpeta: "premium" },
+  admin: { titulo: "Administración", carpeta: "admin" }
 };
 
 const ESTADOS = { on: true, enable: true, activar: true, off: false, disable: false, desactivar: false };
@@ -66,6 +68,7 @@ export default {
     if (!db.chats[from]) db.chats[from] = {};
     if (!db.chats[from].bloques) db.chats[from].bloques = {};
     db.chats[from].bloques[clave] = ESTADOS[accion];
+    if (clave === "gacha") db.chats[from].gacha = ESTADOS[accion];
     if (typeof globalThis.saveDatabase === "function") globalThis.saveDatabase();
 
     return enviartexto(
