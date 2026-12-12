@@ -23,6 +23,7 @@ export default {
     const { sock, from, m, sender, args, comando, enviartexto, db, PREFIX, isOwnerCheck, isGroup, isStaff } = ctx;
 
     const chat = chatDeGacha(db, from);
+    chat.bloques ||= {};
     const accion = String(args[0] || "").toLowerCase();
     const estados = { on: true, enable: true, activar: true, off: false, disable: false, desactivar: false };
 
@@ -36,6 +37,7 @@ export default {
       }
 
       chat.gacha = estados[accion];
+      chat.bloques.gacha = estados[accion];
       if (!chat.gacha) limpiarRolls(chat, Date.now());
 
       return enviartexto(
@@ -51,7 +53,7 @@ export default {
 
     return enviartexto(
       [
-        `🎴 *GACHA* — ${chat.gacha === false ? "APAGADO 🔴" : "ENCENDIDO 🟢"}`,
+        `🎴 *GACHA* — ${chat.gacha === false || chat.bloques.gacha === false ? "APAGADO 🔴" : "ENCENDIDO 🟢"}`,
         ``,
         `┏━━━━━━━━━━━━━━━━━━┓`,
         `┃ 🎲 *Tirar* » ${PREFIX}rw`,
