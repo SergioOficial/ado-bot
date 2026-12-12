@@ -33,9 +33,7 @@ function bloqueDe(comando) {
 
 export default {
   command: [
-    "bloque", "bloques",
-    "economy", "economia", "rpg", "mascotas", "perfil", "descargas",
-    "stickers", "ia", "fun", "utils", "info", "reacciones", "subbots", "premium"
+    "bloque", "bloques", "economy", "economia", "reacciones"
   ],
   execute: async (ctx) => {
     const { sock, from, sender, args, comando, enviartexto, db, isGroup, isStaff, PREFIX } = ctx;
