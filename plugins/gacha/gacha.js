@@ -20,7 +20,7 @@ export default {
   command: ["gacha", "togacha"],
 
   execute: async (ctx) => {
-    const { sock, from, m, sender, args, comando, enviartexto, db, PREFIX, isOwnerCheck, isGroup } = ctx;
+    const { sock, from, m, sender, args, comando, enviartexto, db, PREFIX, isOwnerCheck, isGroup, isStaff } = ctx;
 
     const chat = chatDeGacha(db, from);
     const accion = String(args[0] || "").toLowerCase();
@@ -29,10 +29,10 @@ export default {
     // ── Encender o apagar ──
     if (accion in estados) {
       const esDueño = isOwnerCheck ? isOwnerCheck(sender, sock) : false;
-      const autorizado = esDueño || (isGroup && (await esAdmin(sock, from, sender, esDueño)));
+      const autorizado = isStaff === true || esDueño || (isGroup && (await esAdmin(sock, from, sender, esDueño)));
 
       if (!autorizado) {
-        return enviartexto("⚠️ Solo un administrador del grupo puede encender o apagar el gacha.");
+        return enviartexto("⚠️ Solo un administrador del grupo o Staff de Ado-Bot puede encender o apagar el gacha.");
       }
 
       chat.gacha = estados[accion];
