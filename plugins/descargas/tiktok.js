@@ -12,7 +12,7 @@ function esEnlaceTikTok(value) {
   try {
     const url = new URL(value);
     return ["tiktok.com", "vm.tiktok.com", "vt.tiktok.com"].some(
-      (host) => url.hostname === host || url.hostname.endsWith(`. ${host}`.replace(" ", ""))
+      (host) => url.hostname === host || url.hostname.endsWith(`.${host}`)
     );
   } catch {
     return false;
