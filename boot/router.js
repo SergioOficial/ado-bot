@@ -162,12 +162,8 @@ export function crearRouter(deps) {
       let bloquePlugin = String(plugin.carpeta || "").toLowerCase();
       if (bloquePlugin === "economia" || bloquePlugin === "economy") bloquePlugin = "economy";
       if (bloquePlugin === "rpg" && comandosMascotas.has(comando)) bloquePlugin = "mascotas";
-      const controlBloque = new Set([
-        "economy", "economia", "rpg", "mascotas", "gacha", "perfil",
-        "descargas", "stickers", "ia", "fun", "utils", "info",
-        "reacciones", "subbots", "bloque", "bloques", "togacha"
-      ]);
-      if (isGroup && bloquePlugin && chatActual.bloques?.[bloquePlugin] === false && !controlBloque.has(comando)) {
+      const esControlBloque = plugin.archivo === "bloques" || comando === "gacha" || comando === "togacha";
+      if (isGroup && bloquePlugin && chatActual.bloques?.[bloquePlugin] === false && !esControlBloque) {
         return mandar(from, { text: `🔧 El bloque *${bloquePlugin}* está desactivado en este grupo.\n> Un administrador puede activarlo con *${prefijoPrincipal}${bloquePlugin} on*.` }, { quoted: m }).catch(() => {});
       }
 
