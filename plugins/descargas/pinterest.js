@@ -167,7 +167,6 @@ async function sendSwipeCarousel(sock, jid, quoted, query, gallery) {
 }
 
 export default {
-  isStaff: true,
   command: ["pinterest", "pin", "pint", "pinterestimg"],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, config } = ctx;
