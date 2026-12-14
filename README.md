@@ -967,6 +967,10 @@ _Datos pedidos a GitHub el 2026-12-12. Se actualizan con `npm run readme`._
 
 </details>
 
+
+
+---
+
 <div align="center">
 
 ⭐ Si te gusta el proyecto, dale una estrella ⭐
@@ -976,5 +980,3 @@ Hecho con 💫 desde Cuba, Colombia y México para el mundo
 <sub>Escrito por [SergioOficial](https://github.com/SergioOficial) · [Ado-Bot](https://github.com/SergioOficial/ado-bot) · AGPL-3.0-only</sub>
 
 </div>
-
----
