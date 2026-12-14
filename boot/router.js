@@ -11,6 +11,66 @@ import { compuerta } from "../lib/compuerta.js";
 import { prefijosDe, modoPrivado } from "../lib/ajustes.js";
 import { recordarMensaje } from "../lib/mensajes-recientes.js";
 
+// ═══════════════════════════════════════════════════════════════════
+//  Presencia «escribiendo…» ligada a la vida del comando
+//
+//  El bug del bot «mudo»: el plugin responde llamando a `sendMessage`, la
+//  respuesta queda en la cola anti-ban, y si la cola está retenida (tope
+//  diario del warm-up, ritmo o reconexión) el mensaje tarda minutos. Mientras
+//  tanto el chat se queda sin teclado y sin respuesta: parece que el bot se
+//  colgó con el «escribiendo…» encendido y nunca contesta.
+//
+//  Aquí el teclado se enciende con el comando y sigue vivo (refresco) hasta
+//  que la cola ya no tiene trabajo pendiente. Se apaga siempre al final, con
+//  techo de tiempo: la presencia nunca queda encendida para siempre.
+// ═══════════════════════════════════════════════════════════════════
+const PRESENCIA_MS = 8000;
+const PRESENCIA_TECHO_MS = 120000;
+
+function presenciaEncendida(jid) {
+  if (String(process.env.PRESENCIA || "").toLowerCase() === "off") return null;
+  if (typeof jid !== "string" || !jid) return null;
+  // Los canales y los estados no tienen «escribiendo»; los grupos sí.
+  if (jid.endsWith("@newsletter") || jid.endsWith("@broadcast")) return null;
+  return jid;
+}
+
+function crearPresencia(sock, jid) {
+  if (!presenciaEncendida(jid)) return async () => {};
+  if (!sock || typeof sock.sendPresenceUpdate !== "function") return async () => {};
+  const teclear = () => {
+    try { Promise.resolve(sock.sendPresenceUpdate("composing", jid)).catch(() => {}); } catch {}
+  };
+  teclear();
+  const timer = setInterval(teclear, PRESENCIA_MS);
+  timer.unref?.();
+  let terminado = false;
+  return async (cola) => {
+    if (terminado) return;
+    terminado = true;
+    clearInterval(timer);
+    // La respuesta del comando sigue en cola: se acompaña hasta que salga.
+    const pendiente = () => {
+      try {
+        if (!cola) return false;
+        // crearCola (lib/antiban.js) expone pausada() y largo().
+        if (typeof cola.pausada === "function" && cola.pausada()) return true;
+        if (typeof cola.largo === "function" && cola.largo() > 0) return true;
+        return false;
+      } catch {
+        return false;
+      }
+    };
+    const fin = Date.now() + PRESENCIA_TECHO_MS;
+    while (pendiente() && Date.now() < fin) {
+      teclear();
+      await new Promise((r) => setTimeout(r, PRESENCIA_MS));
+    }
+    try { Promise.resolve(sock.sendPresenceUpdate("paused", jid)).catch(() => {}); } catch {}
+  };
+}
+
+
 /**
  * @param {object} deps
  * @param {object}   deps.sock          cliente de WhatsApp (principal o sub-bot)
@@ -292,7 +352,8 @@ export function crearRouter(deps) {
         ...extras,
       };
 
-      // 🔒 Ejecución aislada
+      // 🔒 Ejecución aislada (con el teclado encendido mientras trabaja)
+      const cerrarPresencia = crearPresencia(sock, targetChat);
       try {
         if (urgentes.has(comando) && cola?.conPrioridad) {
           await cola.conPrioridad(() => plugin.execute(ctx));
@@ -303,6 +364,8 @@ export function crearRouter(deps) {
         console.error(`❌ Error en #${comando}:`, error?.stack || error);
         salud?.anotarError?.(error);
         await enviartexto(`⚠️ Error en *${comando}*.\n_${error?.message || error}_`);
+      } finally {
+        await cerrarPresencia(cola);
       }
     } catch (error) {
       registrar(error);
