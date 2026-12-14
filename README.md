@@ -210,6 +210,54 @@ cargados de verdad. Si añades un comando, aparece; si lo borras, desaparece.
 
 </details>
 
+
+## 🎵 Publicar música en canales: `.4ca`
+
+El comando `.4ca` permite que cualquier usuario publique un audio citado en un canal de WhatsApp indicando su enlace de invitación o su JID.
+
+1. Responde al audio o archivo de música que quieras publicar.
+2. Envía `.4ca <enlace-del-canal>` o `.4ca <jid-del-canal>`.
+3. Ado-Bot resuelve el enlace, descarga el audio y lo publica como música (no como nota de voz).
+
+Ejemplos:
+
+```text
+.4ca https://whatsapp.com/channel/0029V...
+.4ca 120363000000000000@newsletter
+```
+
+**Requisito:** Ado-Bot debe ser administrador del canal de destino. El permiso de uso del comando es público; WhatsApp sigue controlando quién puede publicar en cada canal.
+
+## 🪪 Obtener el JID: `.jid`
+
+- `.jid` — muestra el identificador del chat actual (grupo, privado o canal).
+- `.jid <enlace-del-canal>` — resuelve el enlace y muestra el JID del canal.
+- `.jid <jid-del-canal>` — confirma y muestra el JID indicado.
+
+## 🛡️ Permisos Staff
+
+Los comandos de descarga están temporalmente restringidos al Staff mientras se
+revisan y estabilizan sus proveedores. Un usuario normal recibirá un aviso de
+acceso restringido; los Owners también pueden utilizarlos.
+
+| Comando | Función |
+|---|---|
+| `.staff` | Lista los miembros Staff |
+| `.addstaff @usuario` | Concede permisos Staff |
+| `.delstaff @usuario` | Retira permisos Staff |
+
+También puedes responder al mensaje de una persona en vez de mencionarla. Los
+cambios se guardan en `db.users` y se conservan tras reiniciar el bot.
+
+**Importante:** solo un Owner puede administrar el Staff. Ser Staff no convierte
+a nadie en Owner ni permite usar comandos exclusivos de Owner. Los comandos
+Staff se identifican mediante `isStaff: true` en el plugin; el control se aplica
+en `boot/router.js`, antes de ejecutar el comando.
+
+Cuando las descargas estén comprobadas y funcionales, se podrá retirar
+`isStaff: true` de cada plugin para volver a hacerlas públicas.
+
+
 <details>
 <summary><strong>🩸 Instalaciones</strong> — Paso a paso</summary>
 
@@ -409,6 +457,38 @@ sesión vinculada.
 Si algo falla, ahí se ve si el problema es del bot o de la sesión — antes de
 culpar al teléfono. ¿Actualizaste y algo se rompió? Punto de retorno:
 `docs/RETORNO.md`.
+
+
+## 🧰 Disco de 1 GB: presupuesto en modo shadow
+
+Ado-Bot lleva un **Disk Budget Guard** que arranca con el bot y vigila lo que
+puede llenar el disco. Está en modo *shadow*: mide, registra y **no borra nada**.
+La limpieza real se activa aparte, después de revisar el journal.
+
+| Clase | Qué mide | Presupuesto |
+|---|---|---|
+| `play-audio` | `cache/play-audio` | 150 MB (el tope heredado era 350 MB) |
+| `ytdlp` | `media/cache-ytdlp` | 150 MB (el tope heredado era 250 MB) |
+| `tmp` | `tmp/`, `temp/`, `bin/.tmp` (incluye `tmp/console.log`) | 75 MB |
+| `logs` | `logs/` | 50 MB |
+| `global` | todo el disco | 80% del total |
+
+El journal es JSONL y vive en `logs/disk-guard/journal.jsonl` (rota a 1 MB y
+conserva tres copias; sus rotaciones no cuentan para el presupuesto de
+`logs`). Cada línea tiene siempre los mismos campos:
+
+```json
+{"ts":"...","class":"tmp","bytes":123,"action":"observe","reason":"ok","legacyExceeded":false,"freeBytes":456,"projectedFullHours":null,"budgetBytes":75,"legacyMaxBytes":null}
+```
+
+- `action` siempre es `observe`: en este modo el guardián no borra.
+- `reason` es `ok`, `over_budget` o `scan_error`.
+- `projectedFullHours` es `null` hasta que hay dos muestras con una tendencia
+  de caída clara; no es un error.
+- `ADO_DISK_GUARD=0` lo apaga sólo para diagnosticar. La denylist (código,
+  configuración, sesiones, bases, backups y `.fix`) vive en el código y no se
+  puede desactivar desde la configuración.
+
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/divisor-oscura.svg">
@@ -898,79 +978,3 @@ Hecho con 💫 desde Cuba, Colombia y México para el mundo
 </div>
 
 ---
-
-## 🎵 Publicar música en canales: `.4ca`
-
-El comando `.4ca` permite que cualquier usuario publique un audio citado en un canal de WhatsApp indicando su enlace de invitación o su JID.
-
-1. Responde al audio o archivo de música que quieras publicar.
-2. Envía `.4ca <enlace-del-canal>` o `.4ca <jid-del-canal>`.
-3. Ado-Bot resuelve el enlace, descarga el audio y lo publica como música (no como nota de voz).
-
-Ejemplos:
-
-```text
-.4ca https://whatsapp.com/channel/0029V...
-.4ca 120363000000000000@newsletter
-```
-
-**Requisito:** Ado-Bot debe ser administrador del canal de destino. El permiso de uso del comando es público; WhatsApp sigue controlando quién puede publicar en cada canal.
-
-## 🪪 Obtener el JID: `.jid`
-
-- `.jid` — muestra el identificador del chat actual (grupo, privado o canal).
-- `.jid <enlace-del-canal>` — resuelve el enlace y muestra el JID del canal.
-- `.jid <jid-del-canal>` — confirma y muestra el JID indicado.
-
-## 🛡️ Permisos Staff
-
-Los comandos de descarga están temporalmente restringidos al Staff mientras se
-revisan y estabilizan sus proveedores. Un usuario normal recibirá un aviso de
-acceso restringido; los Owners también pueden utilizarlos.
-
-| Comando | Función |
-|---|---|
-| `.staff` | Lista los miembros Staff |
-| `.addstaff @usuario` | Concede permisos Staff |
-| `.delstaff @usuario` | Retira permisos Staff |
-
-También puedes responder al mensaje de una persona en vez de mencionarla. Los
-cambios se guardan en `db.users` y se conservan tras reiniciar el bot.
-
-**Importante:** solo un Owner puede administrar el Staff. Ser Staff no convierte
-a nadie en Owner ni permite usar comandos exclusivos de Owner. Los comandos
-Staff se identifican mediante `isStaff: true` en el plugin; el control se aplica
-en `boot/router.js`, antes de ejecutar el comando.
-
-Cuando las descargas estén comprobadas y funcionales, se podrá retirar
-`isStaff: true` de cada plugin para volver a hacerlas públicas.
-
-## 🧰 Disco de 1 GB: presupuesto en modo shadow
-
-Ado-Bot lleva un **Disk Budget Guard** que arranca con el bot y vigila lo que
-puede llenar el disco. Está en modo *shadow*: mide, registra y **no borra nada**.
-La limpieza real se activa aparte, después de revisar el journal.
-
-| Clase | Qué mide | Presupuesto |
-|---|---|---|
-| `play-audio` | `cache/play-audio` | 150 MB (el tope heredado era 350 MB) |
-| `ytdlp` | `media/cache-ytdlp` | 150 MB (el tope heredado era 250 MB) |
-| `tmp` | `tmp/`, `temp/`, `bin/.tmp` (incluye `tmp/console.log`) | 75 MB |
-| `logs` | `logs/` | 50 MB |
-| `global` | todo el disco | 80% del total |
-
-El journal es JSONL y vive en `logs/disk-guard/journal.jsonl` (rota a 1 MB y
-conserva tres copias; sus rotaciones no cuentan para el presupuesto de
-`logs`). Cada línea tiene siempre los mismos campos:
-
-```json
-{"ts":"...","class":"tmp","bytes":123,"action":"observe","reason":"ok","legacyExceeded":false,"freeBytes":456,"projectedFullHours":null,"budgetBytes":75,"legacyMaxBytes":null}
-```
-
-- `action` siempre es `observe`: en este modo el guardián no borra.
-- `reason` es `ok`, `over_budget` o `scan_error`.
-- `projectedFullHours` es `null` hasta que hay dos muestras con una tendencia
-  de caída clara; no es un error.
-- `ADO_DISK_GUARD=0` lo apaga sólo para diagnosticar. La denylist (código,
-  configuración, sesiones, bases, backups y `.fix`) vive en el código y no se
-  puede desactivar desde la configuración.
