@@ -51,7 +51,7 @@ export default {
       return enviartexto(
         `《✧》 *Descargar un enlace*\n\n` +
         `Uso: *${PREFIX}get <url>*\n` +
-        `Ejemplo: *${PREFIX}get https://ejemplo.com/archivo.pdf*\n\n` +
+        `Ejemplo: *${PREFIX}get https://ejemplo.com/archivo.pdf*\n` +
         `Acepta imágenes, documentos, audio, vídeo, ZIP, JSON y otros archivos públicos.\n` +
         `Límite: *${MAX_DESCARGA / 1048576} MB*.\n` +
         `No acepta enlaces a redes privadas ni redirecciones.`
@@ -66,13 +66,13 @@ export default {
       const mime = String(tipo || "application/octet-stream").split(";")[0].trim();
       const archivo = nombreDeArchivo(url, mime);
       const info = [
-        "《⊛》 *Descarga completada*",
-        `🌐 *Servidor:* ${destino.host}`,
-        `📄 *Archivo:* ${archivo}`,
-        `🧩 *Tipo:* ${mime}`,
-        `📦 *Tamaño:* ${bytesLegibles(buffer.length)}`,
-        `📡 *HTTP:* ${estado}`,
-        `🔗 *Enlace:* ${url}`,
+        "《⊛》 *Descarga completada*\n\n",
+        `🌐 *Servidor:* ${destino.host}\n`,
+        `📄 *Archivo:* ${archivo}\n`,
+        `🧩 *Tipo:* ${mime}\n`,
+        `📦 *Tamaño:* ${bytesLegibles(buffer.length)}\n`,
+        `📡 *HTTP:* ${estado}\n\n`,
+        `> *Enlace:* ${url}`,
       ].join("\\n");
 
       if (mime.startsWith("image/")) {
