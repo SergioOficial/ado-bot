@@ -49,16 +49,16 @@ export default {
 
     if (!enlace) {
       return enviartexto(
-        `《✧》 *Descargar un enlace*\n\n` +
-        `Uso: *${PREFIX}get <url>*\n` +
-        `Ejemplo: *${PREFIX}get https://ejemplo.com/archivo.pdf*\n` +
-        `Acepta imágenes, documentos, audio, vídeo, ZIP, JSON y otros archivos públicos.\n` +
-        `Límite: *${MAX_DESCARGA / 1048576} MB*.\n` +
+        `《✧》 *Descargar un enlace*` +
+        `Uso: *${PREFIX}get <url>*` +
+        `Ejemplo: *${PREFIX}get https://ejemplo.com/archivo.pdf*` +
+        `Acepta imágenes, documentos, audio, vídeo, ZIP, JSON y otros archivos públicos.` +
+        `Límite: *${MAX_DESCARGA / 1048576} MB*.` +
         `No acepta enlaces a redes privadas ni redirecciones.`
       );
     }
 
-    await sock.sendMessage(from, { react: { text: "⏳", key: m.key } }).catch(() => {});
+    await sock.sendMessage(from, { react: { text: "⏱️", key: m.key } }).catch(() => {});
 
     try {
       const { buffer, tipo, estado, url } = await pedirSeguro(enlace);
@@ -66,12 +66,12 @@ export default {
       const mime = String(tipo || "application/octet-stream").split(";")[0].trim();
       const archivo = nombreDeArchivo(url, mime);
       const info = [
-        "《⊛》 *Descarga completada*\n\n",
-        `🌐 *Servidor:* ${destino.host}\n`,
-        `📄 *Archivo:* ${archivo}\n`,
-        `🧩 *Tipo:* ${mime}\n`,
-        `📦 *Tamaño:* ${bytesLegibles(buffer.length)}\n`,
-        `📡 *HTTP:* ${estado}\n\n`,
+        "《⊛》 *Descarga completada*",
+        `🌐 *Servidor:* ${destino.host}`,
+        `📄 *Archivo:* ${archivo}`,
+        `🧩 *Tipo:* ${mime}`,
+        `📦 *Tamaño:* ${bytesLegibles(buffer.length)}`,
+        `📡 *HTTP:* ${estado}`,
         `> *Enlace:* ${url}`,
       ].join("\\n");
 
