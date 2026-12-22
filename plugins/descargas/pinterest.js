@@ -143,7 +143,7 @@ async function sendSwipeCarousel(sock, jid, quoted, query, gallery) {
       text: `Resultados para: ${clean(query, 90)}`
     }),
     footer: proto.Message.InteractiveMessage.Footer.create({
-      text: ` ${cards.length} imágenes · Desliza horizontalmente »`
+      text: ` ${cards.length} imágenes · Desliza horizontalmente˚₊ »`
     }),
     carouselMessage: proto.Message.InteractiveMessage.CarouselMessage.create({
       cards,
@@ -175,7 +175,7 @@ export default {
 
     if (!query) {
       return enviartexto(
-        "🖼️ *PINTEREST — CARRUSEL*\n\n" +
+        " *𐔌PINTEREST — CARRUSEL*\n\n" +
         `Uso: ${config.prefix}pin <búsqueda>\n` +
         `Ejemplo: ${config.prefix}pin fondos anime\n\n` +
         "Envía una sola tarjeta interactiva que puedes deslizar horizontalmente."
