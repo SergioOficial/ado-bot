@@ -215,9 +215,14 @@ export function crearGestorSubbots(deps) {
    * @param {"code"|"sesion"} method
    */
   async function startSubbot(_padre, senderJid, remoteJid, reply, method, creador = null, opciones = {}) {
-    const phoneNumber = numeroDe(senderJid);
+    const identificador = String(senderJid || "");
+    const phoneNumber = /^\d{8,15}(?::\d+)?@s\.whatsapp\.net$/i.test(identificador)
+      ? numeroDe(identificador) : "";
     const contestar = typeof reply === "function" ? reply : (t) => avisar(remoteJid, t);
 
+    if (method === "code" && String(remoteJid || "").endsWith("@g.us")) {
+      return contestar("🔒 Solicita el código por privado al bot.");
+    }
     if (!numeroValido(phoneNumber)) {
       return contestar(
         `❌ *Número inválido:* \`${phoneNumber}\`\n\nParece un LID.\n👉 Usa: *${prefijo()}jadibot 5354386852*`
@@ -246,12 +251,12 @@ export function crearGestorSubbots(deps) {
     // Se apunta quién lo pidió la primera vez. Es lo que permite que `.serbot`
     // enseñe a cada uno lo suyo y a nadie lo ajeno.
     try {
-      const cfg = loadSubConfig(phoneNumber);
+      const cfg = opciones.noRegistrarDueno ? null : loadSubConfig(phoneNumber);
       const dueno = numeroDe(creador || senderJid);
-      const lista = Array.isArray(cfg.owners) ? cfg.owners.map((o) => numeroDe(o)) : [];
-      if (dueno && !lista.includes(dueno)) saveSubConfig(phoneNumber, { ...cfg, owners: [...lista, dueno] });
+      const lista = Array.isArray(cfg?.owners) ? cfg.owners.map((o) => numeroDe(o)) : [];
+      if (cfg && dueno && !lista.includes(dueno)) saveSubConfig(phoneNumber, { ...cfg, owners: [...lista, dueno] });
     } catch (err) {
-      registrar(err);
+      if (!opciones.noRegistrarDueno) registrar(err);
     }
 
     try {
@@ -386,26 +391,24 @@ export function crearGestorSubbots(deps) {
             );
             const temporizador = setTimeout(() => {
               pendientes.delete(phoneNumber);
-              startSubbot(obtenerPadre?.(), senderJid, remoteJid, contestar, method).catch(registrar);
+              startSubbot(obtenerPadre?.(), senderJid, remoteJid, contestar, method, null, opciones).catch(registrar);
             }, decision.esperaMs);
             pendientes.set(phoneNumber, temporizador);
             temporizador.unref?.();
             return;
           }
 
-          // Sesión sin vincular: se borra para que el reintento arranque limpio.
+          // Conservar incluso las sesiones incompletas para revisión.
           if (!subSock.authState?.creds?.registered) {
-            try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
             limpiarIntentos(phoneNumber);
             await avisar(
               remoteJid,
-              `❌ *Fallo al vincular el Sub-bot.*\n\nLa sesión ha sido eliminada. Puedes reintentar con *${prefijo()}jadibot ${phoneNumber}*`
+              `❌ *Fallo al vincular el Sub-bot.*\n\nLa sesión se conservó. Puedes reintentar con *${prefijo()}jadibot ${phoneNumber}*`
             );
             return;
           }
 
           if (reason === DisconnectReason.loggedOut) {
-            try { fs.rmSync(sessionPath, { recursive: true, force: true }); } catch {}
             limpiarIntentos(phoneNumber);
             await avisar(remoteJid, `❌ El Sub-bot ${phoneNumber} cerró sesión.`);
             return;
@@ -423,7 +426,7 @@ export function crearGestorSubbots(deps) {
           console.log(`♻️ Sub-bot ${phoneNumber} cerrado (código ${reason}); reintento en ${decision.esperaMs / 1000} s.`);
           const temporizador = setTimeout(() => {
             pendientes.delete(phoneNumber);
-            startSubbot(obtenerPadre?.(), senderJid, remoteJid, contestar, "sesion").catch(registrar);
+            startSubbot(obtenerPadre?.(), senderJid, remoteJid, contestar, "sesion", null, opciones).catch(registrar);
           }, decision.esperaMs);
           pendientes.set(phoneNumber, temporizador);
           temporizador.unref?.();
@@ -497,7 +500,6 @@ export function crearGestorSubbots(deps) {
   /** Al conectar el principal, vuelven los sub-bots que ya estaban vinculados. */
   async function restaurarSubbots() {
     if (restaurado) return [];
-    restaurado = true;
 
     const padre = obtenerPadre?.();
     if (!padre) return [];
@@ -509,6 +511,9 @@ export function crearGestorSubbots(deps) {
       console.log(`⚠️ No se pudo leer la lista de sub-bots: ${err?.message || err}`);
       return [];
     }
+    // Marcar solo cuando existe padre y se pudo leer el inventario. Si no,
+    // una llamada prematura impedía intentar la restauración más adelante.
+    restaurado = true;
 
     for (const numero of listos) {
       if (sockets.has(numero) || enCurso.has(numero)) continue;

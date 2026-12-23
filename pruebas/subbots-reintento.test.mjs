@@ -15,7 +15,7 @@
  * comprueba que la espera crece y que llega un punto en que se rinde.
  */
 import { igual, esVerdad } from "./ayuda.mjs";
-import { esperaDeReintento, decideReintento, REINTENTOS, LIMITE_SUBBOTS } from "../boot/subbots.js";
+import { crearGestorSubbots, esperaDeReintento, decideReintento, REINTENTOS, LIMITE_SUBBOTS } from "../boot/subbots.js";
 
 /** Recorre una racha de caídas y devuelve qué decidió cada una. */
 function simularRacha(caidas, cfg = REINTENTOS) {
@@ -37,6 +37,15 @@ function simularRacha(caidas, cfg = REINTENTOS) {
 }
 
 export const pruebas = [
+  ["la restauración espera al socket principal antes de marcarse completada", async () => {
+    let padre = null;
+    const gestor = crearGestorSubbots({ obtenerPadre: () => padre });
+    await gestor.restaurarSubbots();
+    igual(gestor.resumen().restaurado, false, "sin padre debe poder reintentarse");
+    padre = { sendMessage: async () => ({}) };
+    await gestor.restaurarSubbots();
+    igual(gestor.resumen().restaurado, true, "con padre se completa");
+  }],
   ["la espera crece y tiene techo", () => {
     igual(esperaDeReintento(1), REINTENTOS.baseMs, "primer intento");
     igual(esperaDeReintento(2), REINTENTOS.baseMs * 2, "segundo");

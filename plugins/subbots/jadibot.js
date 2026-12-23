@@ -2,25 +2,28 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
  */
+import { resolverTelefonoPairing } from "../../lib/pairing-telefono.js";
+
 export default {
   command: ["jadibot", "subbot", "code"],
   execute: async (ctx) => {
     const { sock, sender, from, args, enviartexto, jidToNumber, startSubbot, config, comando, db, isOwnerCheck } = ctx;
 
-    // 1. LÓGICA PARA EL SUB-BOT (.code) - Gratis para todos
+    // El código y cualquier número escrito se manejan solo en privado.
     if (comando === "code") {
-      const num = jidToNumber(sender);
-      // Validar que no sea un LID
-      if (!num || num.length < 8 || num.length > 15 || /^1\d{14}$/.test(num)) {
-        return enviartexto(`⚠️ *No puedo detectar tu número real.*\nEsto pasa en grupos. Usa: *${config.prefix}jadibot 5354386852*`);
-      }
-      // El tercer dato que se apunta es quién lo pidió: así `.serbot` sabe de
-      // quién es cada cuenta y no enseña las ajenas.
-      return startSubbot(sock, sender, from, enviartexto, "code", jidToNumber(sender));
+      if (ctx.isGroup || String(from).endsWith("@g.us")) return enviartexto("🔒 Solicita el código por privado al bot.");
+      const escrito = (args || []).join(" ").trim();
+      const resultado = await resolverTelefonoPairing({ key: ctx.m?.key, sender, sock, escrito });
+      if (!resultado.telefono) return enviartexto(`⚠️ No pude detectar tu teléfono. Usa ${config.prefix?.[0] || "."}code seguido de tu número completo con código de país.`);
+      const destino = `${resultado.telefono}@s.whatsapp.net`;
+      // Una entrada manual no demuestra que el remitente sea dueño del número.
+      const creador = resultado.origen === "manual" ? null : resultado.telefono;
+      return startSubbot(sock, destino, from, enviartexto, "code", creador, { noRegistrarDueno: resultado.origen === "manual" });
     }
 
     // 2. LÓGICA PARA EL PREM-BOT (.jadibot) - Solo Owners o Premium
     if (comando === "jadibot" || comando === "subbot") {
+      if (ctx.isGroup || String(from).endsWith("@g.us")) return enviartexto("🔒 Solicita el código por privado al bot.");
       // Verificar rango
       const user = db.users[sender];
       const esOwner = isOwnerCheck(sender, sock);

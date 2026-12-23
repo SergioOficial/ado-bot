@@ -4,7 +4,6 @@ import os from "os";
 import path from "path";
 import { igual, esVerdad } from "./ayuda.mjs";
 import {
-  pareceLid,
   numeroValido,
   rutaSesion,
   rutaConfig,
@@ -36,12 +35,11 @@ function sesion(raiz, numero, registrada = true) {
 const LEER = (f) => fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8");
 
 export const pruebas = [
-  ["un LID no sirve para pedir código, un teléfono sí", () => {
-    esVerdad(pareceLid("123456789012345"), "15 dígitos con 1 delante");
-    esVerdad(!pareceLid("5215574370309"), "el número del dueño no es un LID");
+  ["los números se validan sin confundir longitud con LID", () => {
     igual(numeroValido("5215574370309"), true, "con lada");
     igual(numeroValido("5574370309"), true, "sin lada");
-    igual(numeroValido("123456789012345"), false, "LID");
+    igual(numeroValido("123456789012345"), true, "un número de 15 dígitos es posible");
+    igual(numeroValido("123456789012345@lid"), false, "un LID etiquetado no es teléfono");
     igual(numeroValido("123"), false, "muy corto");
     igual(numeroValido(""), false, "vacío");
   }],

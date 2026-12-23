@@ -144,16 +144,7 @@ export default {
 
     // ── Pedir código para uno nuevo ────────────────────────────────────────
     if (["code", "codigo", "código"].includes(accion)) {
-      const numero = objetivo || userPhone;
-      if (!numero) return enviartexto(`⚠️ Uso: *${prefijo}serbot code <número>*`);
-      if (numero !== userPhone && !esOwner) {
-        return enviartexto(
-          `💎 Para vincular otro número hace falta Premium o ser dueño del bot.\n` +
-            `> Mientras tanto, usa *${prefijo}code* con tu propio número: es gratis.`
-        );
-      }
-      const destino = `${numero}@s.whatsapp.net`;
-      return startSubbot(sock, destino, from, enviartexto, "code", userPhone);
+      return enviartexto(`🔒 Para vincular de forma segura, usa *${prefijo}code* en privado.`);
     }
 
     // ── Panel ──────────────────────────────────────────────────────────────
