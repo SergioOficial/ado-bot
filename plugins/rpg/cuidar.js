@@ -199,7 +199,7 @@ export default {
       "┗━━━━━━━━━━━━━━━━━━━━━━━━┛",
       subio ? `🎉 *¡${pet.name || petKey} ha subido al nivel ${pet.level}!* 🚀` : "",
       "🐾 ¡Sigue cuidándola! Toca un botón o abre «Más cuidados».",
-    ].filter(Boolean).join("\\n");
+    ].filter(Boolean).join("\n");
 
     const prefijo = String(ctx.PREFIX || ctx.config?.prefix?.[0] || ".");
     const botonesRapidos = ["alimentar", "jugar", "pasear"].map((key) =>
@@ -215,7 +215,7 @@ export default {
     if (ctx.sock?.sendMessage && ctx.from) {
       await enviarConBotones(ctx.sock, ctx.from, { texto, titulo: "Mascotas de Ado", pie: "Ado-Bot · Sistema de mascotas", botones, cita: ctx.m });
     } else {
-      await enviartexto(`${texto}\\n\\n${filas.map((f) => `• ${prefijo}${f.id.slice(prefijo.length)}`).join("\\n")}`);
+      await enviartexto(`${texto}\n\n${filas.map((f) => `• ${prefijo}${f.id.slice(prefijo.length)}`).join("\n")}`);
     }
   }
 };
