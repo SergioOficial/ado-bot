@@ -234,28 +234,16 @@ Ejemplos:
 - `.jid <enlace-del-canal>` — resuelve el enlace y muestra el JID del canal.
 - `.jid <jid-del-canal>` — confirma y muestra el JID indicado.
 
-## 🛡️ Permisos Staff
+## 📥 Descargas públicas
 
-Los comandos de descarga están temporalmente restringidos al Staff mientras se
-revisan y estabilizan sus proveedores. Un usuario normal recibirá un aviso de
-acceso restringido; los Owners también pueden utilizarlos.
+Los comandos `.play` y `.pinterest` están disponibles para **todos los usuarios**.
+No necesitas ser Staff ni Owner.
 
 | Comando | Función |
 |---|---|
-| `.staff` | Lista los miembros Staff |
-| `.addstaff @usuario` | Concede permisos Staff |
-| `.delstaff @usuario` | Retira permisos Staff |
+| `.play <nombre o enlace>` | Busca en YouTube y envía el audio MP3. |
+| `.pinterest <búsqueda>` | Busca imágenes y las envía en un carrusel deslizable. |
 
-También puedes responder al mensaje de una persona en vez de mencionarla. Los
-cambios se guardan en `db.users` y se conservan tras reiniciar el bot.
-
-**Importante:** solo un Owner puede administrar el Staff. Ser Staff no convierte
-a nadie en Owner ni permite usar comandos exclusivos de Owner. Los comandos
-Staff se identifican mediante `isStaff: true` en el plugin; el control se aplica
-en `boot/router.js`, antes de ejecutar el comando.
-
-Cuando las descargas estén comprobadas y funcionales, se podrá retirar
-`isStaff: true` de cada plugin para volver a hacerlas públicas.
 
 
 <details>
