@@ -270,7 +270,7 @@ export function crearRouter(deps) {
       // Bloques configurables por grupo: cada categoría se guarda en db.chats.
       // Los comandos de control siempre pasan para poder volver a encenderla.
       const chatActual = db?.chats?.[remoteJid] || {};
-      const comandosMascotas = new Set(["adoptar","animal","mascotas","listamascotas","nombrar","acariciar","alimentar","pasear","animaltop","pelear","atacar","cambiar","huir","capturar","petactivo","jugar","entrenar","descansar"]);
+      const comandosMascotas = new Set(["adoptar","animal","mascotas","listamascotas","nombrar","acariciar","alimentar","pasear","animaltop","pelear","atacar","cambiar","huir","capturar","petactivo","jugar","entrenar","descansar","banar","cepillar","limpiar","beber","premiar","dormir","despertar","curar","revisar","correr","nadar","buscar","traer","esconder","cantar","bailar","foto","proteger","mimar","cocinar"]);
       let bloquePlugin = String(plugin.carpeta || "").toLowerCase();
       if (bloquePlugin === "economia" || bloquePlugin === "economy") bloquePlugin = "economy";
       if (bloquePlugin === "rpg" && comandosMascotas.has(comando)) bloquePlugin = "mascotas";
