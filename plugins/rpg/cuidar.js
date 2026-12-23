@@ -77,7 +77,7 @@ const CUIDADOS = {
   },
   "nadar": {
     "label": "Nadar",
-    "verb": "nadate con",
+    "verb": "nadastes con",
     "points": 5,
     "cooldown": 1200000
   },
