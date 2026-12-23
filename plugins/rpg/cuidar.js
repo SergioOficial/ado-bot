@@ -2,6 +2,8 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
  */
+import { enviarConBotones, rapido, lista } from "../../lib/botones.js";
+
 function checkLevelUp(pet) {
   let subio = false;
   while (pet.points >= pet.level * 100 && pet.level < 50) {
@@ -12,36 +14,162 @@ function checkLevelUp(pet) {
   return subio;
 }
 
+const CUIDADOS = {
+  "banar": {
+    "label": "Bañar",
+    "verb": "bañaste",
+    "points": 3,
+    "cooldown": 720000
+  },
+  "cepillar": {
+    "label": "Cepillar",
+    "verb": "cepillaste",
+    "points": 2,
+    "cooldown": 360000
+  },
+  "limpiar": {
+    "label": "Limpiar",
+    "verb": "limpiaste su espacio",
+    "points": 2,
+    "cooldown": 600000
+  },
+  "beber": {
+    "label": "Dar agua",
+    "verb": "le diste agua a",
+    "points": 1,
+    "cooldown": 240000
+  },
+  "premiar": {
+    "label": "Dar premio",
+    "verb": "premiaste a",
+    "points": 3,
+    "cooldown": 900000
+  },
+  "dormir": {
+    "label": "Poner a dormir",
+    "verb": "ayudaste a dormir a",
+    "points": 4,
+    "cooldown": 1800000
+  },
+  "despertar": {
+    "label": "Despertar",
+    "verb": "despertaste a",
+    "points": 2,
+    "cooldown": 1800000
+  },
+  "curar": {
+    "label": "Curar",
+    "verb": "cuidaste y curaste a",
+    "points": 5,
+    "cooldown": 3600000
+  },
+  "revisar": {
+    "label": "Revisar",
+    "verb": "revisaste a",
+    "points": 1,
+    "cooldown": 300000
+  },
+  "correr": {
+    "label": "Correr",
+    "verb": "saliste a correr con",
+    "points": 5,
+    "cooldown": 1080000
+  },
+  "nadar": {
+    "label": "Nadar",
+    "verb": "nadate con",
+    "points": 5,
+    "cooldown": 1200000
+  },
+  "buscar": {
+    "label": "Juego de buscar",
+    "verb": "jugaste a buscar con",
+    "points": 4,
+    "cooldown": 720000
+  },
+  "traer": {
+    "label": "Jugar a traer",
+    "verb": "jugaste a traer con",
+    "points": 3,
+    "cooldown": 600000
+  },
+  "esconder": {
+    "label": "Escondidas",
+    "verb": "jugaste a las escondidas con",
+    "points": 2,
+    "cooldown": 480000
+  },
+  "cantar": {
+    "label": "Cantar",
+    "verb": "cantaste para",
+    "points": 2,
+    "cooldown": 480000
+  },
+  "bailar": {
+    "label": "Bailar",
+    "verb": "bailaste con",
+    "points": 2,
+    "cooldown": 480000
+  },
+  "foto": {
+    "label": "Hacer foto",
+    "verb": "te hiciste una foto con",
+    "points": 1,
+    "cooldown": 300000
+  },
+  "proteger": {
+    "label": "Proteger",
+    "verb": "protegiste a",
+    "points": 4,
+    "cooldown": 900000
+  },
+  "mimar": {
+    "label": "Mimar",
+    "verb": "mimaste a",
+    "points": 3,
+    "cooldown": 600000
+  },
+  "cocinar": {
+    "label": "Preparar comida",
+    "verb": "preparaste comida para",
+    "points": 4,
+    "cooldown": 1200000
+  }
+};
+const ACCIONES = {
+  acariciar: { label: "Acariciar", verb: "acariciaste", points: 1, cooldown: 10 * 60 * 1000, field: "lastPet" },
+  alimentar: { label: "Alimentar", verb: "alimentaste", points: 2, cooldown: 5 * 60 * 1000, field: "lastFeed" },
+  pasear: { label: "Pasear", verb: "paseaste", points: 5, cooldown: 15 * 60 * 1000, field: "lastWalk" },
+  jugar: { label: "Jugar", verb: "jugaste con", points: 3, cooldown: 8 * 60 * 1000, field: "lastPlay" },
+  entrenar: { label: "Entrenar", verb: "entrenaste a", points: 7, cooldown: 20 * 60 * 1000, field: "lastTrain" },
+  descansar: { label: "Descansar", verb: "dejaste descansar a", points: 2, cooldown: 30 * 60 * 1000, field: "lastRest" },
+  ...Object.fromEntries(Object.entries(CUIDADOS).map(([key, value]) => [key, { ...value, field: `last_${key}` }])),
+};
+
 export default {
-  command: ["acariciar", "alimentar", "pasear", "nombrar", "jugar", "entrenar", "descansar"],
+  command: ["acariciar", "alimentar", "pasear", "nombrar", "jugar", "entrenar", "descansar", ...Object.keys(CUIDADOS)],
   execute: async (ctx) => {
-    const { sender, comando, args, enviartexto, db, config } = ctx;
+    const { sender, comando, args, enviartexto, db } = ctx;
     if (!db.users[sender] || !db.users[sender].pets) return enviartexto("❌ No tienes mascotas. Adopta una primero.");
 
     const user = db.users[sender];
     const target = args[0]?.toLowerCase();
-    if (!target) return enviartexto(`🐾 Menciona el animal o su nombre.`);
+    if (!target) return enviartexto("🐾 Menciona el animal o su nombre.");
 
-    // Buscar mascota por especie o por nombre
     let petKey = null;
     for (const [key, p] of Object.entries(user.pets)) {
-      if (key === target || p.name.toLowerCase() === target) {
+      if (key.toLowerCase() === target || String(p.name || key).toLowerCase() === target) {
         petKey = key;
         break;
       }
     }
-
     if (!petKey) return enviartexto("❌ No tienes esa mascota.");
 
     const pet = user.pets[petKey];
     const now = Date.now();
-    let msg = "";
-    let pts = 0;
-    let cd = 0;
-
     if (comando === "nombrar") {
-      cd = 24 * 60 * 60 * 1000;
-      if (now - pet.lastRename < cd) return enviartexto("⏳ Solo puedes cambiar el nombre 1 vez cada 24 horas.");
+      const cd = 24 * 60 * 60 * 1000;
+      if (now - (pet.lastRename || 0) < cd) return enviartexto("⏳ Solo puedes cambiar el nombre 1 vez cada 24 horas.");
       const newName = args.slice(1).join(" ");
       if (!newName) return enviartexto("⚠️ Escribe el nuevo nombre.");
       pet.name = newName.slice(0, 20);
@@ -49,66 +177,45 @@ export default {
       return enviartexto(`✅ El animal ahora se llama *${pet.name}*.`);
     }
 
-    if (comando === "acariciar") {
-      cd = 10 * 60 * 1000;
-      pts = 1;
-      msg = "acariciaste";
-      if (now - pet.lastPet < cd) return enviartexto(`⏳ Deja descansar a ${pet.name}, vuelve en unos minutos.`);
-      pet.lastPet = now;
+    const accion = ACCIONES[comando];
+    if (!accion) return enviartexto("❌ Ese cuidado no existe.");
+    const ultimo = Number(pet[accion.field] || 0);
+    if (now - ultimo < accion.cooldown) {
+      const minutos = Math.max(1, Math.ceil((accion.cooldown - (now - ultimo)) / 60000));
+      return enviartexto(`⏳ ${pet.name} necesita un descanso. Prueba de nuevo en ${minutos} min.`);
     }
-
-    if (comando === "alimentar") {
-      cd = 5 * 60 * 1000;
-      pts = 2;
-      msg = "alimentaste";
-      if (now - pet.lastFeed < cd) return enviartexto(`⏳ ${pet.name} no tiene hambre ahora.`);
-      pet.lastFeed = now;
-    }
-
-    if (comando === "pasear") {
-      cd = 15 * 60 * 1000;
-      pts = 5;
-      msg = "paseaste";
-      if (now - (pet.lastWalk || 0) < cd) return enviartexto(`⏳ ${pet.name} está cansado, vuelve más tarde.`);
-      pet.lastWalk = now;
-    }
-
-    if (comando === "jugar") {
-      cd = 8 * 60 * 1000;
-      pts = 3;
-      msg = "jugaste con";
-      if (now - (pet.lastPlay || 0) < cd) return enviartexto(`⏳ ${pet.name} necesita descansar un poco antes de jugar otra vez.`);
-      pet.lastPlay = now;
-    }
-
-    if (comando === "entrenar") {
-      cd = 20 * 60 * 1000;
-      pts = 7;
-      msg = "entrenaste a";
-      if (now - (pet.lastTrain || 0) < cd) return enviartexto(`⏳ ${pet.name} está agotado. Vuelve más tarde.`);
-      pet.lastTrain = now;
-    }
-
-    if (comando === "descansar") {
-      cd = 30 * 60 * 1000;
-      pts = 2;
-      msg = "dejaste descansar a";
-      if (now - (pet.lastRest || 0) < cd) return enviartexto(`⏳ ${pet.name} ya descansó recientemente.`);
-      pet.lastRest = now;
-    }
-
-    pet.points += pts;
+    pet[accion.field] = now;
+    pet.points = Number(pet.points || 0) + accion.points;
+    pet.level = Math.max(1, Number(pet.level || 1));
     const subio = checkLevelUp(pet);
 
-    await enviartexto(`
-┏━━━〔 🐾 𝐂𝐔𝐈𝐃𝐀𝐃𝐎 〕━━━┓
-┃ ✨ Has ${msg} a *${pet.name}*.
-┃ ➤ *+${pts}* puntos
-┃
-┃ 📈 *Nivel:* ${pet.level}
-┃ ✨ *Puntos:* ${pet.points}/${pet.level * 100}
-┗━━━━━━━━━━━━━━━━━━━━━━━━┛
-${subio ? `\n🎉 *¡${pet.name} ha subido al nivel ${pet.level}!* 🚀` : ""}
-`.trim());
+    const texto = [
+      "┏━━━〔 🐾 𝐂𝐔𝐈𝐃𝐀𝐃𝐎 〕━━━┓",
+      `┃ ✨ ${accion.verb} *${pet.name || petKey}*.`,
+      `┃ ➤ *+${accion.points}* puntos`,
+      "┃",
+      `┃ 📈 *Nivel:* ${pet.level}`,
+      `┃ ✨ *Puntos:* ${pet.points}/${pet.level * 100}`,
+      "┗━━━━━━━━━━━━━━━━━━━━━━━━┛",
+      subio ? `🎉 *¡${pet.name || petKey} ha subido al nivel ${pet.level}!* 🚀` : "",
+      "🐾 ¡Sigue cuidándola! Toca un botón o abre «Más cuidados».",
+    ].filter(Boolean).join("\\n");
+
+    const prefijo = String(ctx.PREFIX || ctx.config?.prefix?.[0] || ".");
+    const botonesRapidos = ["alimentar", "jugar", "pasear"].map((key) =>
+      rapido(ACCIONES[key].label, `${prefijo}${key} ${petKey}`)
+    );
+    const filas = Object.entries(ACCIONES).map(([key, value]) => ({
+      id: `${prefijo}${key} ${petKey}`,
+      title: value.label,
+      description: `+${value.points} puntos · cuidado de mascota`,
+    }));
+    const botones = [...botonesRapidos, lista("🐾 Más cuidados", [{ title: "Cuidados y juegos", rows: filas }])];
+
+    if (ctx.sock?.sendMessage && ctx.from) {
+      await enviarConBotones(ctx.sock, ctx.from, { texto, titulo: "Mascotas de Ado", pie: "Ado-Bot · Sistema de mascotas", botones, cita: ctx.m });
+    } else {
+      await enviartexto(`${texto}\\n\\n${filas.map((f) => `• ${prefijo}${f.id.slice(prefijo.length)}`).join("\\n")}`);
+    }
   }
 };
