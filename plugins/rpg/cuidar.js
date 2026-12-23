@@ -205,17 +205,22 @@ export default {
     const botonesRapidos = ["alimentar", "jugar", "pasear"].map((key) =>
       rapido(ACCIONES[key].label, `${prefijo}${key} ${petKey}`)
     );
-    const filas = Object.entries(ACCIONES).map(([key, value]) => ({
+    const filasDe = (keys) => keys.map((key) => ({
       id: `${prefijo}${key} ${petKey}`,
-      title: value.label,
-      description: `+${value.points} puntos · cuidado de mascota`,
+      title: ACCIONES[key].label,
+      description: `+${ACCIONES[key].points} puntos · cuidado de mascota`,
     }));
-    const botones = [...botonesRapidos, lista("🐾 Más cuidados", [{ title: "Cuidados y juegos", rows: filas }])];
+    const botones = [
+      ...botonesRapidos,
+      lista("🧼 Higiene y salud", [{ title: "Cuidados básicos", rows: filasDe(["banar", "cepillar", "limpiar", "beber", "curar", "revisar"]) }]),
+      lista("🎾 Actividades", [{ title: "Ejercicio y juegos", rows: filasDe(["correr", "nadar", "buscar", "traer", "esconder", "cantar", "bailar", "foto"]) }]),
+      lista("💖 Mimos y rutina", [{ title: "Cuidados especiales", rows: filasDe(["premiar", "dormir", "despertar", "proteger", "mimar", "cocinar"]) }]),
+    ];
 
     if (ctx.sock?.sendMessage && ctx.from) {
       await enviarConBotones(ctx.sock, ctx.from, { texto, titulo: "Mascotas de Ado", pie: "Ado-Bot · Sistema de mascotas", botones, cita: ctx.m });
     } else {
-      await enviartexto(`${texto}\n\n${filas.map((f) => `• ${prefijo}${f.id.slice(prefijo.length)}`).join("\n")}`);
+      await enviartexto(`${texto}\n\nUsa los botones de cuidado o los comandos de mascotas del menú.`);
     }
   }
 };
