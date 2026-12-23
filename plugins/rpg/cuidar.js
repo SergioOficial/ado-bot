@@ -13,7 +13,7 @@ function checkLevelUp(pet) {
 }
 
 export default {
-  command: ["acariciar", "alimentar", "pasear", "nombrar"],
+  command: ["acariciar", "alimentar", "pasear", "nombrar", "jugar", "entrenar", "descansar"],
   execute: async (ctx) => {
     const { sender, comando, args, enviartexto, db, config } = ctx;
     if (!db.users[sender] || !db.users[sender].pets) return enviartexto("❌ No tienes mascotas. Adopta una primero.");
@@ -69,8 +69,32 @@ export default {
       cd = 15 * 60 * 1000;
       pts = 5;
       msg = "paseaste";
-      if (now - pet.lastWalk < cd) return enviartexto(`⏳ ${pet.name} está cansado, vuelve más tarde.`);
+      if (now - (pet.lastWalk || 0) < cd) return enviartexto(`⏳ ${pet.name} está cansado, vuelve más tarde.`);
       pet.lastWalk = now;
+    }
+
+    if (comando === "jugar") {
+      cd = 8 * 60 * 1000;
+      pts = 3;
+      msg = "jugaste con";
+      if (now - (pet.lastPlay || 0) < cd) return enviartexto(`⏳ ${pet.name} necesita descansar un poco antes de jugar otra vez.`);
+      pet.lastPlay = now;
+    }
+
+    if (comando === "entrenar") {
+      cd = 20 * 60 * 1000;
+      pts = 7;
+      msg = "entrenaste a";
+      if (now - (pet.lastTrain || 0) < cd) return enviartexto(`⏳ ${pet.name} está agotado. Vuelve más tarde.`);
+      pet.lastTrain = now;
+    }
+
+    if (comando === "descansar") {
+      cd = 30 * 60 * 1000;
+      pts = 2;
+      msg = "dejaste descansar a";
+      if (now - (pet.lastRest || 0) < cd) return enviartexto(`⏳ ${pet.name} ya descansó recientemente.`);
+      pet.lastRest = now;
     }
 
     pet.points += pts;
