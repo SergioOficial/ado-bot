@@ -8,7 +8,6 @@ const API = "https://pokeapi.co/api/v2";
 const BALL_COST = 2500;
 const BERRY_COST = 1200;
 const SPECIES_MAX = 1025;
-const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const title = (s) => String(s || "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const money = (n) => "¥" + Number(n || 0).toLocaleString("es-ES");
 const rnd = (n) => Math.floor(Math.random() * n);
