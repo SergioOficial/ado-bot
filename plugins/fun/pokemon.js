@@ -71,6 +71,7 @@ const menuButtons = (pre) => [
 ];
 
 export default {
+  carpeta: "pokemon",
   command: ["pokemon","atrapar","huevo","pokebox","pinfo","alimentar","entrenar","evolucionar","pokebatalla","poketrade","poketienda","shop","toppokemon","topbatallas","poketop"],
   execute: async (ctx) => {
     const { sender, comando, args = [], db, enviartexto } = ctx;
