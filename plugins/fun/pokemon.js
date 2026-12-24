@@ -10,6 +10,8 @@ const BERRY_COST = 1200;
 const SPECIES_MAX = 1025;
 const title = (s) => String(s || "").replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 const money = (n) => "¥" + Number(n || 0).toLocaleString("es-ES");
+// Ilustración oficial de cada especie alojada en el repositorio público de sprites de PokéAPI.
+const artworkUrl = (id) => "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" + Number(id) + ".png";
 const rnd = (n) => Math.floor(Math.random() * n);
 const ensure = (db, id) => {
   db.users ||= {};
@@ -128,7 +130,7 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
     if (comando === "pinfo") {
       const target = args[0] ? getPokemon(p,args[0]) : null;
       const eggs = p.eggs.map(e => Math.max(0,Math.ceil((e.hatchesAt-Date.now())/60000))+" min");
-      if (target) return done(`📘 *${title(target.nickname || target.name)}* (#${target.id})\nNivel: ${levelOf(target)} · XP: ${target.xp||0}/${xpNeed(target)}\nTipos: ${(target.types||[]).join(" / ")}\n❤️ ${target.stats?.hp||0} · ⚔️ ${target.stats?.atk||0} · 🛡️ ${target.stats?.def||0} · ⚡ ${target.stats?.spd||0}`, [rapido("🍓 Alimentar", pre+"alimentar "+target.id),rapido("🏋️ Entrenar",pre+"entrenar "+target.id)]);
+      if (target) return done(`📘 *${title(target.nickname || target.name)}* (#${target.id})\nNivel: ${levelOf(target)} · XP: ${target.xp||0}/${xpNeed(target)}\nTipos: ${(target.types||[]).join(" / ")}\n❤️ ${target.stats?.hp||0} · ⚔️ ${target.stats?.atk||0} · 🛡️ ${target.stats?.def||0} · ⚡ ${target.stats?.spd||0}\n\n🖼️ *Imagen oficial:*\n${artworkUrl(target.id)}\n📚 Fuente: PokéAPI Sprites (ilustración oficial de la especie).`, [rapido("🍓 Alimentar", pre+"alimentar "+target.id),rapido("🏋️ Entrenar",pre+"entrenar "+target.id)]);
       return done(`⏱️ *TUS ESPERAS*\n🥚 Huevos: ${eggs.length ? eggs.join(", ") : "ninguno"}\n🔴 Poké Balls: ${p.balls}\n🍓 Bayas: ${p.berries}\n🎒 Pokémon: ${p.box.length}`, menuButtons(pre));
     }
     if (comando === "alimentar" || comando === "entrenar" || comando === "evolucionar") {
