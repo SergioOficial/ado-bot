@@ -1,10 +1,10 @@
 # Mapa del porteo desde Shin-MD
 
-_Generado el 2026-11-22 comparando los comandos de [Shin-MD](https://github.com/riokuroxi-svg/Shin-MD) con los registrados hoy en este bot._
+_Generado el 2026-12-24 comparando los comandos de [Shin-MD](https://github.com/riokuroxi-svg/Shin-MD) con los registrados hoy en este bot._
 
-- Comandos en Shin: **222**
-- Ya existen en este bot (al menos con un nombre): **147**
-- Pendientes de portar o de descartar: **75**
+- Comandos en Shin: **234**
+- Ya existen en este bot (al menos con un nombre): **153**
+- Pendientes de portar o de descartar: **81**
 
 «Ya existe» no significa «igual»: este bot puede tener el mismo comando con menos cosas.
 Cada comando que se porta se reescribe al formato de plugin de este bot y se apunta abajo.
@@ -84,11 +84,12 @@ y presupuesto propios (ver `lib/gacha.js`).
 
 ## Pendientes por categoría
 
-### anime (1)
+### anime (2)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
 | ppcouple | `cmds/anime/ppcouple.js` | ppcouple, ppcp |
+| rankings-anime | `cmds/anime/rankings-anime.js` | rankings-anime |
 
 ### downloads (5)
 
@@ -100,13 +101,12 @@ y presupuesto propios (ver `lib/gacha.js`).
 | twitter | `cmds/downloads/twitter.js` | twitter, x |
 | ytdlp | `cmds/downloads/ytdlp.js` | ytdlp, ytdl |
 
-### economy (7)
+### economy (6)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
 | adventure | `cmds/economy/adventure.js` | adventure, aventura |
 | dungeon | `cmds/economy/dungeon.js` | dungeon, mazmorra |
-| heal | `cmds/economy/heal.js` | heal, curar, pocion, potion |
 | invoke | `cmds/economy/invoke.js` | invoke, ritual, invocar |
 | slot | `cmds/economy/slot.js` | slot |
 | slut | `cmds/economy/slut.js` | slut, prostituirse |
@@ -140,30 +140,32 @@ y presupuesto propios (ver `lib/gacha.js`).
 | setfavourite | `cmds/gacha/setfavourite.js` | setfavourite, setfav |
 | trade | `cmds/gacha/trade.js` | trade, intercambiar |
 
-### games (4)
+### games (5)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
 | adivina | `cmds/games/adivina.js` | adivina |
 | demo | `cmds/games/demo.js` | demo |
 | kuro | `cmds/games/kuro.js` | kuro |
+| nuevos | `cmds/games/nuevos.js` | nuevos |
 | ttt | `cmds/games/ttt.js` | ttt |
 
-### group (5)
+### group (7)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
 | autotraducir | `cmds/group/autotraducir.js` | autotraducir, autotrad, autotr |
 | evento | `cmds/group/evento.js` | evento |
 | guardar | `cmds/group/guardar.js` | guardar |
+| limpieza | `cmds/group/limpieza.js` | limpieza |
 | setgoodbye | `cmds/group/setgoodbye.js` | setgoodbye |
 | setwelcome | `cmds/group/setwelcome.js` | setwelcome |
+| silencio | `cmds/group/silencio.js` | silencio, silenciarusuario, mute, silenciar |
 
-### main (2)
+### main (1)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
-| menucatstyle | `cmds/main/menucatstyle.js` | menucatstyle |
 | terminos | `cmds/main/terminos.js` | terminos |
 
 ### media (1)
@@ -183,10 +185,12 @@ y presupuesto propios (ver `lib/gacha.js`).
 | xnxx | `cmds/nsfw/xnxx.js` | xnxx |
 | xvideos | `cmds/nsfw/xvideos.js` | xvideos |
 
-### owner (2)
+### owner (4)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
+| control-bots | `cmds/owner/control-bots.js` | control-bots |
+| resetsignal | `cmds/owner/resetsignal.js` | resetsignal |
 | setmenu | `cmds/owner/setmenu.js` | setmenu |
 | subircookies | `cmds/owner/subircookies.js` | subircookies |
 
@@ -211,7 +215,7 @@ y presupuesto propios (ver `lib/gacha.js`).
 |---|---|---|
 | setcurrency | `cmds/socket/setcurrency.js` | setcurrency, setbotcurrency |
 
-### stickers (12)
+### stickers (13)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
@@ -227,14 +231,16 @@ y presupuesto propios (ver `lib/gacha.js`).
 | setpackname | `cmds/stickers/setpackname.js` | setpackname, setstickerpackname, packname |
 | setpackprivate | `cmds/stickers/setpackprivate.js` | setpackprivate, setpackpriv, packprivate |
 | setpackpublic | `cmds/stickers/setpackpublic.js` | setpackpublic, setpackpub, packpublic |
+| stiksound | `cmds/stickers/stiksound.js` | stiksound, sks, stickerconsonido |
 
-### utils (6)
+### utils (7)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
 | benchdl | `cmds/utils/benchdl.js` | benchdl |
 | carbon | `cmds/utils/carbon.js` | carbon, codigoimg, codeimg |
 | deepseek | `cmds/utils/deepseek.js` | deepseek, ds, deepthink, reasoning, r1 |
+| fotolive | `cmds/utils/fotolive.js` | fotolive |
 | githubstalk | `cmds/utils/githubstalk.js` | githubstalk, ghstalk, gh |
 | hd | `cmds/utils/hd.js` | hd, enhance, remini |
 | ptv | `cmds/utils/ptv.js` | ptv |
