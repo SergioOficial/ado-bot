@@ -37,8 +37,8 @@ const HILO = "⋆｡ﾟ☁︎｡°࿐";
 const cabecera = (emoji, titulo) => `» ˚୨•(=^●ω●^=)• ⊹ ${emoji} \`${titulo}\` ⊹`;
 
 /** Un comando con sus alias: `✧ `.work` `.w`` */
-const enLinea = (p, c) =>
-  `\`${p}${c.nombre}\`` + (c.alias.length ? " " + c.alias.slice(0, 8).map((a) => `\`${p}${a}\``).join(" ") : "");
+const enLinea = (p, c, completos = false) =>
+  `\`${p}${c.nombre}\`` + (c.alias.length ? " " + (completos ? c.alias : c.alias.slice(0, 8)).map((a) => `\`${p}${a}\``).join(" ") : "");
 
 export default {
   command: ["menu", "help", "menú", "ayuda"],
@@ -123,7 +123,7 @@ export default {
       for (const c of categoria.comandos) {
         const desc = descripcionDe(c.nombre) || descripcionDe(c.alias[0]);
         const marcas = Boolean(c.plugin.isOwner);
-        lineas.push(`✧ ${enLinea(p, c)}${marcas ? " Ⓓ" : ""}`);
+        lineas.push(`✧ ${enLinea(p, c, categoria.carpeta === "pokemon")}${marcas ? " Ⓓ" : ""}`);
         if (desc) lineas.push(`> ${desc}`);
         lineas.push("");
       }
