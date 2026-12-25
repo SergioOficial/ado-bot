@@ -63,7 +63,7 @@ const menuButtons = (pre) => [
   rapido("🔎 Buscar Pokémon", pre + "pokemon"),
   rapido("🎒 Mi Pokébox", pre + "pokebox"),
   lista("⚡ Centro Pokémon", [{ title: "Acciones", rows: [
-    { id: pre + "huevo", title: "🥚 Recibir huevo", description: "Consigue un huevo para incubar" },
+    { id: pre + "huevopokemon", title: "🥚 Recibir huevo", description: "Consigue un huevo para incubar" },
     { id: pre + "poketienda", title: "🛒 Pokétienda", description: "Bolas, bayas e incubadoras" },
     { id: pre + "pinfo", title: "⏱️ Mis esperas", description: "Consulta tus tiempos" },
     { id: pre + "toppokemon", title: "🏆 Clasificación", description: "Entrenadores destacados" }
@@ -72,7 +72,7 @@ const menuButtons = (pre) => [
 
 export default {
   carpeta: "pokemon",
-  command: ["pokemon","atrapar","huevo","pokebox","pinfo","alimentar","entrenar","evolucionar","pokebatalla","poketrade","poketienda","shop","toppokemon","topbatallas","poketop"],
+  command: ["pokemon","poke","buscarpokemon","atrapar","capturarpokemon","huevo","huevopokemon","pokebox","pokedex","pinfo","pokemoninfo","pokalimentar","alimentarpokemon","pokentrenar","entrenarpokemon","pokevolucionar","evolucionarpokemon","pokebatalla","duelopokemon","poketrade","intercambiopokemon","poketienda","pokeshop","toppokemon","rankingpokemon","topbatallas","rankingbatallas","poketop"],
   execute: async (ctx) => {
     const { sender, comando, args = [], db, enviartexto } = ctx;
     const pre = prefix(ctx);
@@ -81,7 +81,7 @@ export default {
     const announce = hatched.length ? "🥚✨ ¡Eclosionó " + hatched.map((e) => e.pokemon.name).join(", ") + "! Revisa tu /pokebox.\n\n" : "";
     const done = async (message, buttons = []) => { persist(db); return send(ctx, announce + message, buttons); };
 
-    if (comando === "pokemon") {
+    if (["pokemon","poke","buscarpokemon"].includes(comando)) {
       if (p.wild && p.wild.expires > Date.now() && !args[0]) return done("⚠️ Ya tienes un Pokémon salvaje delante. ¡Atrápalo primero con /atrapar!");
       let id = rnd(SPECIES_MAX) + 1;
       let data;
@@ -93,9 +93,9 @@ export default {
 🔰 Tipo: ${p.wild.types.join(" / ")}
 ⏳ Tienes 30 segundos de protección para atraparlo.
 
-Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre + "atrapar"), rapido("🎒 Mi Pokébox", pre + "pokebox")]);
+Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre + "capturarpokemon"), rapido("🎒 Mi Pokébox", pre + "pokebox")]);
     }
-    if (comando === "atrapar") {
+    if (["atrapar","capturarpokemon"].includes(comando)) {
       if (!p.wild || p.wild.expires < Date.now()) { p.wild = null; return done("💨 No hay ningún Pokémon protegido para ti. Usa /pokemon para buscar otro."); }
       if (p.balls < 1) return done("❌ No tienes Poké Balls. Visita /poketienda.");
       p.balls--;
@@ -110,7 +110,7 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
 🔴 Poké Balls restantes: ${p.balls}
 🎒 Tu colección tiene ${p.box.length} Pokémon.`, [rapido("🎒 Ver Pokébox", pre + "pokebox"), rapido("🌿 Buscar otro", pre + "pokemon")]);
     }
-    if (comando === "huevo") {
+    if (["huevo","huevopokemon"].includes(comando)) {
       if (p.eggs.length >= 3) return done("🥚 Ya tienes 3 huevos incubándose. Espera a que nazcan.");
       const id = rnd(SPECIES_MAX) + 1;
       const legendary = [144,145,146,150,151,249,250,251,384,385,386,493,643,644,646,716,717,718,888,889,1007,1008].includes(id);
@@ -123,24 +123,24 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
 🧺 Huevos incubándose: ${p.eggs.length}/3
 > El Pokémon aparecerá en tu Pokébox cuando se complete la incubación y vuelvas a interactuar con el bot.`, [rapido("🥚 Ver esperas", pre + "pinfo"), rapido("🎒 Mi Pokébox", pre + "pokebox")]);
     }
-    if (comando === "pokebox") {
+    if (["pokebox","pokedex"].includes(comando)) {
       if (!p.box.length) return done("🎒 *Tu Pokébox está vacía.*\nUsa /pokemon para encontrar tu primer Pokémon.", menuButtons(pre));
       const rows = p.box.slice(-20).reverse().map((x) => ({ title: `#${x.id} ${title(x.nickname || x.name)} · Nv.${levelOf(x)}`, description: `XP ${x.xp || 0}/${xpNeed(x)} · ${(x.types||[]).join("/")}`, id: pre + "pinfo " + x.id }));
       return done(`🎒 *POKÉBOX* · ${p.box.length} Pokémon\n` + p.box.slice(-12).reverse().map((x) => `• #${x.id} ${title(x.nickname || x.name)} · Nv.${levelOf(x)}`).join("\n") + "\n\nSelecciona uno para consultar sus datos.", [lista("📖 Ver Pokémon", [{ title: "Tu colección", rows }]), rapido("🌿 Buscar", pre + "pokemon")]);
     }
-    if (comando === "pinfo") {
+    if (["pinfo","pokemoninfo"].includes(comando)) {
       const target = args[0] ? getPokemon(p,args[0]) : null;
       const eggs = p.eggs.map(e => Math.max(0,Math.ceil((e.hatchesAt-Date.now())/60000))+" min");
-      if (target) return done(`📘 *${title(target.nickname || target.name)}* (#${target.id})\nNivel: ${levelOf(target)} · XP: ${target.xp||0}/${xpNeed(target)}\nTipos: ${(target.types||[]).join(" / ")}\n❤️ ${target.stats?.hp||0} · ⚔️ ${target.stats?.atk||0} · 🛡️ ${target.stats?.def||0} · ⚡ ${target.stats?.spd||0}\n\n🖼️ *Imagen oficial:*\n${artworkUrl(target.id)}\n📚 Fuente: PokéAPI Sprites (ilustración oficial de la especie).`, [rapido("🍓 Alimentar", pre+"alimentar "+target.id),rapido("🏋️ Entrenar",pre+"entrenar "+target.id)]);
+      if (target) return done(`📘 *${title(target.nickname || target.name)}* (#${target.id})\nNivel: ${levelOf(target)} · XP: ${target.xp||0}/${xpNeed(target)}\nTipos: ${(target.types||[]).join(" / ")}\n❤️ ${target.stats?.hp||0} · ⚔️ ${target.stats?.atk||0} · 🛡️ ${target.stats?.def||0} · ⚡ ${target.stats?.spd||0}\n\n🖼️ *Imagen oficial:*\n${artworkUrl(target.id)}\n📚 Fuente: PokéAPI Sprites (ilustración oficial de la especie).`, [rapido("🍓 Alimentar", pre+"pokalimentar "+target.id),rapido("🏋️ Entrenar",pre+"pokentrenar "+target.id)]);
       return done(`⏱️ *TUS ESPERAS*\n🥚 Huevos: ${eggs.length ? eggs.join(", ") : "ninguno"}\n🔴 Poké Balls: ${p.balls}\n🍓 Bayas: ${p.berries}\n🎒 Pokémon: ${p.box.length}`, menuButtons(pre));
     }
-    if (comando === "alimentar" || comando === "entrenar" || comando === "evolucionar") {
+    if (["pokalimentar","alimentarpokemon","pokentrenar","entrenarpokemon","pokevolucionar","evolucionarpokemon"].includes(comando)) {
       const target = getPokemon(p,args[0]);
       if (!target) return done("❌ Indica el número o nombre de un Pokémon de tu Pokébox.");
-      if (comando === "alimentar") {
+      if (["pokalimentar","alimentarpokemon"].includes(comando)) {
         if (!p.berries) return done("🍓 No tienes bayas. Compra en /poketienda.");
         p.berries--; target.xp = (target.xp||0) + 20;
-      } else if (comando === "entrenar") {
+      } else if (["pokentrenar","entrenarpokemon"].includes(comando)) {
         target.xp = (target.xp||0) + 35 + rnd(16);
         target.stats.atk += 1; target.stats.hp += 2;
       } else {
@@ -157,7 +157,7 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
       const up = levelUp(target);
       return done(`💖 ${title(target.nickname||target.name)} recibió cuidados.\nXP: ${target.xp}/${xpNeed(target)} · Nivel: ${levelOf(target)}${up ? "\n🎉 ¡Subió de nivel!" : ""}`, [rapido("🍓 Alimentar",pre+"alimentar "+target.id),rapido("🏋️ Entrenar",pre+"entrenar "+target.id)]);
     }
-    if (comando === "pokebatalla") {
+    if (["pokebatalla","duelopokemon"].includes(comando)) {
       const opponent = String(args[0]||"").replace(/[^0-9]/g,"");
       if (!opponent || opponent === sender.replace(/[^0-9]/g,"")) return done("⚔️ Uso: /pokebatalla @usuario. Menciona a otro entrenador.");
       const other = db.users[Object.keys(db.users).find(k=>k.replace(/[^0-9]/g,"")===opponent)];
@@ -170,15 +170,15 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
       const opponentId = Object.keys(db.users).find(k=>k.replace(/[^0-9]/g,"")===opponent);
       db.users[opponentId].pokemon.battles = (db.users[opponentId].pokemon.battles||0)+1;
       if(win) { mine.xp=(mine.xp||0)+30; levelUp(mine); }
-      return done(`⚔️ *DUELO POKÉMON*\n${title(mine.name)} vs. ${title(rival.name)}\n\n${win ? "🏆 ¡Ganaste!" : "💫 ¡Tu rival ganó esta vez!"}\n${win ? "Tu Pokémon recibió 30 XP." : "¡Entrena y vuelve a intentarlo!"}`, [rapido("🏋️ Entrenar",pre+"entrenar "+mine.id),rapido("🎒 Pokébox",pre+"pokebox")]);
+      return done(`⚔️ *DUELO POKÉMON*\n${title(mine.name)} vs. ${title(rival.name)}\n\n${win ? "🏆 ¡Ganaste!" : "💫 ¡Tu rival ganó esta vez!"}\n${win ? "Tu Pokémon recibió 30 XP." : "¡Entrena y vuelve a intentarlo!"}`, [rapido("🏋️ Entrenar",pre+"pokentrenar "+mine.id),rapido("🎒 Pokébox",pre+"pokebox")]);
     }
-    if (comando === "poketrade") {
+    if (["poketrade","intercambiopokemon"].includes(comando)) {
       const [myName, ...want] = args.join(" ").split("/");
       const mine = getPokemon(p,myName);
       if (!mine || !want.join(" ").trim()) return done("🔁 Uso: /poketrade tu Pokémon / Pokémon que buscas.\nEl intercambio se registra como solicitud para el otro entrenador en una futura versión; por ahora no se transfieren Pokémon automáticamente.");
       return done("🔁 Solicitud anotada como idea: los intercambios entre usuarios requieren confirmación de ambas partes. No se ha transferido ningún Pokémon.");
     }
-    if (comando === "poketienda" || comando === "shop") {
+    if (comando === "poketienda" || comando === "pokeshop") {
       const item = String(args[0]||"").toLowerCase();
       const products = { ball:{price:BALL_COST,label:"Poké Ball",field:"balls",amount:5}, baya:{price:BERRY_COST,label:"Baya",field:"berries",amount:5}, incubadora:{price:12000,label:"Incubadora",field:"incubators",amount:1} };
       if (!item) return done(`🛒 *POKÉTIENDA*\n🔴 /poketienda ball — 5 Poké Balls · ${money(BALL_COST)}\n🍓 /poketienda baya — 5 bayas · ${money(BERRY_COST)}\n🥚 /poketienda incubadora — 1 incubadora · ¥12.000\n\nTu saldo: ${money(db.users[sender].coins)}`, [rapido("🔴 Comprar bolas",pre+"poketienda ball"),rapido("🍓 Comprar bayas",pre+"poketienda baya"),rapido("🥚 Incubadora",pre+"poketienda incubadora")]);
@@ -189,11 +189,11 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
       db.users[sender].coins -= cost; p[product.field]=(p[product.field]||0)+product.amount; p.coinsSpent=(p.coinsSpent||0)+cost;
       return done(`✅ Compraste ${product.amount} ${product.label}. Saldo: ${money(db.users[sender].coins)}`);
     }
-    if (["toppokemon","poketop"].includes(comando)) {
+    if (["toppokemon","poketop","rankingpokemon"].includes(comando)) {
       const top = Object.entries(db.users).map(([id,u])=>({id,count:u.pokemon?.box?.length||0})).filter(x=>x.count).sort((a,b)=>b.count-a.count).slice(0,10);
       return done("🏆 *TOP ENTRENADORES*\n"+top.map((x,i)=>`${i+1}. ${x.id.split("@")[0]} — ${x.count} Pokémon`).join("\n"));
     }
-    if (comando === "topbatallas") {
+    if (["topbatallas","rankingbatallas"].includes(comando)) {
       const top=Object.entries(db.users).map(([id,u])=>({id,n:u.pokemon?.battles||0})).filter(x=>x.n).sort((a,b)=>b.n-a.n).slice(0,10);
       return done("⚔️ *TOP BATALLAS*\n"+top.map((x,i)=>`${i+1}. ${x.id.split("@")[0]} — ${x.n} duelos`).join("\n"));
     }
