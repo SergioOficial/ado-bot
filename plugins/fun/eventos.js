@@ -15,6 +15,11 @@ const EVENTS = [
 ];
 const prefix = (ctx) => String(ctx.PREFIX || ctx.config?.prefix?.[0] || ".");
 const save = (db) => db.saveDatabase?.();
+const isNochebuena = (date) => {
+  const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Havana", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.month === "12" && values.day === "24";
+};
 
 export default {
   command:["eventos","evento","regalonochebuena","misregalos","coleccion","misiones"],
@@ -24,14 +29,15 @@ export default {
     const user = db.users[sender] ||= {};
     user.eventos ||= { claimed:{}, gifts:[], missions:{} };
     const state=user.eventos, pre=prefix(ctx), now=new Date();
+    const nochebuenaActiva = isNochebuena(now) || (now.getMonth() === 11 && now.getDate() === 24) || (now.getUTCMonth() === 11 && now.getUTCDate() === 24);
     const send=async(text,buttons=[])=>{
       save(db);
       if(buttons.length&&ctx.sock?.sendMessage&&ctx.from) return enviarConBotones(ctx.sock,ctx.from,{texto:text,titulo:"Eventos · Ado-Bot",pie:"Celebraciones y recompensas",botones:buttons,cita:ctx.m});
       return ctx.enviartexto(text);
     };
     if(comando==="regalonochebuena"){
-      const key="nochebuena-2026";
-      if(now.getMonth()!==11||now.getDate()!==24) return send("🎄 El regalo de Nochebuena se abre el 24 de diciembre. ¡Vuelve ese día!");
+      const key=`nochebuena-${now.getFullYear()}`;
+      if(!nochebuenaActiva) return send("🎄 El regalo de Nochebuena se abre el 24 de diciembre. ¡Vuelve ese día!");
       if(state.claimed[key]) return send("🎁 Ya abriste tu regalo de Nochebuena. ¡Disfruta tus recompensas!");
       const prize=Math.random();
       const reward=prize<.55?{coins:25000,label:"25.000 coins"}:prize<.85?{coins:50000,label:"50.000 coins"}:{coins:100000,label:"100.000 coins"};
@@ -57,6 +63,6 @@ Has abierto tu regalo especial de Ado-Bot.
       return send("✨ *MISIONES DE TEMPORADA*\n• Entra a /eventos para consultar celebraciones.\n• Reclama el regalo cuando el evento esté activo.\n• Guarda tus recompensas en /coleccion.\n\nLas misiones especiales se habilitarán al activar cada evento.",[rapido("📅 Eventos",pre+"eventos"),rapido("🎁 Mis regalos",pre+"misregalos")]);
     }
     const rows=EVENTS.map(e=>({title:e.icon+" "+e.name+" · "+(e.status==="especial"?"Disponible hoy":"En espera"),description:e.date+" — "+e.desc,id:pre+(e.id==="nochebuena"?"regalonochebuena":"misiones")}));
-    return send("❀ *CALENDARIO DE EVENTOS ADO-BOT*\n\n🎄 Nochebuena: regalo especial disponible hoy.\n🎆 Año Nuevo · 💗 San Valentín · 🐰 Pascua · ☀️ Verano · 🎃 Halloween · 🎅 Navidad\n\nUsa los botones para reclamar recompensas y consultar tus regalos. Los eventos futuros se anunciarán cuando se activen.",[rapido("🎁 Regalo de Nochebuena",pre+"regalonochebuena"),lista("📆 Próximos eventos",[{title:"Calendario",rows}]),rapido("🎀 Mi colección",pre+"coleccion")]);
+    return send("❀ *CALENDARIO DE EVENTOS ADO-BOT*\n\n🎄 Nochebuena: ${nochebuenaActiva?"regalo especial disponible hoy":"regalo disponible el 24 de diciembre"}.\n🎆 Año Nuevo · 💗 San Valentín · 🐰 Pascua · ☀️ Verano · 🎃 Halloween · 🎅 Navidad\n\nUsa los botones para reclamar recompensas y consultar tus regalos. Los eventos futuros se anunciarán cuando se activen.",[rapido("🎁 Regalo de Nochebuena",pre+"regalonochebuena"),lista("📆 Próximos eventos",[{title:"Calendario",rows}]),rapido("🎀 Mi colección",pre+"coleccion")]);
   }
 };
