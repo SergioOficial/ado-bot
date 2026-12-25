@@ -22,6 +22,15 @@ const ensure = (db, id) => {
   return p;
 };
 const persist = (db) => db.saveDatabase?.();
+async function sendPokemonCard(ctx, pokemon, buttons = []) {
+  const { sock, from, m } = ctx;
+  const caption = `📘 *${title(pokemon.nickname || pokemon.name)}* (#${pokemon.id})\nNivel: ${levelOf(pokemon)} · XP: ${pokemon.xp || 0}/${xpNeed(pokemon)}\nTipos: ${(pokemon.types || []).join(" / ")}\n❤️ ${pokemon.stats?.hp || 0} · ⚔️ ${pokemon.stats?.atk || 0} · 🛡️ ${pokemon.stats?.def || 0} · ⚡ ${pokemon.stats?.spd || 0}\n\n🎨 Ilustración oficial · PokéAPI Sprites`;
+  const response = await fetch(artworkUrl(pokemon.id), { signal: AbortSignal.timeout(12000) });
+  if (!response.ok) throw new Error("No pude descargar la imagen del Pokémon.");
+  const image = Buffer.from(await response.arrayBuffer());
+  await sock.sendMessage(from, { image, mimetype: "image/png", caption }, { quoted: m });
+  if (buttons.length) return send(ctx, "¿Qué quieres hacer con tu Pokémon?", buttons);
+}
 async function poke(id) {
   const res = await fetch(`${API}/pokemon/${id}`, { signal: AbortSignal.timeout(9000) });
   if (!res.ok) throw new Error("PokéAPI no está disponible ahora.");
@@ -131,7 +140,11 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
     if (["pinfo","pokemoninfo"].includes(comando)) {
       const target = args[0] ? getPokemon(p,args[0]) : null;
       const eggs = p.eggs.map(e => Math.max(0,Math.ceil((e.hatchesAt-Date.now())/60000))+" min");
-      if (target) return done(`📘 *${title(target.nickname || target.name)}* (#${target.id})\nNivel: ${levelOf(target)} · XP: ${target.xp||0}/${xpNeed(target)}\nTipos: ${(target.types||[]).join(" / ")}\n❤️ ${target.stats?.hp||0} · ⚔️ ${target.stats?.atk||0} · 🛡️ ${target.stats?.def||0} · ⚡ ${target.stats?.spd||0}\n\n🖼️ *Imagen oficial:*\n${artworkUrl(target.id)}\n📚 Fuente: PokéAPI Sprites (ilustración oficial de la especie).`, [rapido("🍓 Alimentar", pre+"pokalimentar "+target.id),rapido("🏋️ Entrenar",pre+"pokentrenar "+target.id)]);
+      if (target) {
+        persist(db);
+        try { return await sendPokemonCard(ctx, target, [rapido("🍓 Alimentar", pre+"pokalimentar "+target.id), rapido("🏋️ Entrenar", pre+"pokentrenar "+target.id)]); }
+        catch (error) { return done("❌ No pude enviar la imagen PNG: " + error.message); }
+      }
       return done(`⏱️ *TUS ESPERAS*\n🥚 Huevos: ${eggs.length ? eggs.join(", ") : "ninguno"}\n🔴 Poké Balls: ${p.balls}\n🍓 Bayas: ${p.berries}\n🎒 Pokémon: ${p.box.length}`, menuButtons(pre));
     }
     if (["pokalimentar","alimentarpokemon","pokentrenar","entrenarpokemon","pokevolucionar","evolucionarpokemon"].includes(comando)) {
