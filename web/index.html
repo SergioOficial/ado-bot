@@ -313,7 +313,7 @@ function iaRenderMessages(){
  iaMessages.scrollTop=iaMessages.scrollHeight;
 }
 function iaInline(parent,text){
- const pattern=/(\\*\\*[^*]+\\*\\*|`[^`]+`|\\*[^*]+\\*)/g;let last=0;for(const match of text.matchAll(pattern)){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));const token=match[0],el=document.createElement(token.startsWith("`")?"code":"strong");el.textContent=token.startsWith("`")?token.slice(1,-1):token.startsWith("**")?token.slice(2,-2):token.slice(1,-1);parent.append(el);last=match.index+token.length}if(last<text.length)parent.append(document.createTextNode(text.slice(last))}
+ const pattern=/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g;let last=0;for(const match of text.matchAll(pattern)){if(match.index>last)parent.append(document.createTextNode(text.slice(last,match.index)));const token=match[0],el=document.createElement(token.startsWith("`")?"code":"strong");el.textContent=token.startsWith("`")?token.slice(1,-1):token.startsWith("**")?token.slice(2,-2):token.slice(1,-1);parent.append(el);last=match.index+token.length}if(last<text.length)parent.append(document.createTextNode(text.slice(last))}
 function iaRenderMarkdown(container,text){
  const lines=String(text||"").split("\n");let paragraph=[],list=null,inCode=false,code=[],language="";
  const flush=()=>{if(!paragraph.length)return;const p=document.createElement("p");iaInline(p,paragraph.join(" "));container.append(p);paragraph=[]};
