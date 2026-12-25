@@ -155,7 +155,7 @@ Usa */atrapar* antes de que escape.`, [rapido("🔴 ¡Lanzar Poké Ball!", pre +
         return done(`🌟 ¡Evolución! Tu Pokémon ahora es *${title(target.name)}* (#${target.id}).`, [rapido("🎒 Ver Pokébox",pre+"pokebox")]);
       }
       const up = levelUp(target);
-      return done(`💖 ${title(target.nickname||target.name)} recibió cuidados.\nXP: ${target.xp}/${xpNeed(target)} · Nivel: ${levelOf(target)}${up ? "\n🎉 ¡Subió de nivel!" : ""}`, [rapido("🍓 Alimentar",pre+"alimentar "+target.id),rapido("🏋️ Entrenar",pre+"entrenar "+target.id)]);
+      return done(`💖 ${title(target.nickname||target.name)} recibió cuidados.\nXP: ${target.xp}/${xpNeed(target)} · Nivel: ${levelOf(target)}${up ? "\n🎉 ¡Subió de nivel!" : ""}`, [rapido("🍓 Alimentar Pokémon",pre+"pokalimentar "+target.id),rapido("🏋️ Entrenar Pokémon",pre+"pokentrenar "+target.id)]);
     }
     if (["pokebatalla","duelopokemon"].includes(comando)) {
       const opponent = String(args[0]||"").replace(/[^0-9]/g,"");
