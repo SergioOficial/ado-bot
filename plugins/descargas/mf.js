@@ -8,7 +8,8 @@ import * as cheerio from 'cheerio';
 import { pedirSeguro, validarURL } from '../../lib/red-segura.js';
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
-const MAX_ARCHIVO = 64 * 1024 * 1024;
+// 400 MiB: límite ampliado. El alojamiento debe tener RAM y tiempo suficientes.
+const MAX_ARCHIVO = 400 * 1024 * 1024;
 
 export function esDeMediafire(destino) {
   if (!/^https?:$/.test(destino.protocol)) return false;
@@ -25,7 +26,7 @@ async function descargarDeMediafire(enlace) {
     }
     const res = await pedirSeguro(destino.href, {
       max: MAX_ARCHIVO,
-      plazo: 120_000,
+      plazo: 600_000,
       permitirRedireccion: true,
       headers: { 'User-Agent': UA }
     });
@@ -42,7 +43,7 @@ async function descargarDeMediafire(enlace) {
 
 export default {
   // Disponible para usuarios; solo descarga archivos que el usuario tenga
-  // derecho a descargar y compartir. El límite evita archivos excesivos.
+  // derecho a descargar y compartir. El límite máximo es de 400 MiB; el envío también depende de la memoria y conexión del servidor.
   isStaff: false,
   command: ['mediafire', 'mf'],
   execute: async (ctx) => {
