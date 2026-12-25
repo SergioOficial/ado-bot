@@ -167,7 +167,7 @@ async function sendSwipeCarousel(sock, jid, quoted, query, gallery) {
 }
 
 export default {
-  command: ["pinterest", "pin", "pint", "pinterestimg"],
+  command: ["pinterest", "pint", "pinterestimg", "buscarpinterest"],
   execute: async (ctx) => {
     const { sock, from, m, args, enviartexto, config } = ctx;
     const query = args.join(" ").trim();
@@ -175,8 +175,8 @@ export default {
     if (!query) {
       return enviartexto(
         " *𐔌PINTEREST — CARRUSEL*\n\n" +
-        `Uso: ${config.prefix}pin <búsqueda>\n` +
-        `Ejemplo: ${config.prefix}pin fondos anime\n\n` +
+        `Uso: ${config.prefix}pinterest <búsqueda>\n` +
+        `Ejemplo: ${config.prefix}pinterest fondos anime\n\n` +
         "Envía una sola tarjeta interactiva que puedes deslizar horizontalmente."
       );
     }
