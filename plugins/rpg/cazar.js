@@ -1,6 +1,9 @@
 /**
  * SPDX-License-Identifier: AGPL-3.0-only
  * Licencia del repositorio: ver LICENSE y NOTICE en la raíz.
+ *
+ * La cacería sirve exclusivamente para conseguir mascotas.
+ * No entrega XP, puntos ni monedas.
  */
 export default {
   command: ["cazar", "hunt"],
@@ -10,84 +13,75 @@ export default {
     const user = db.users[sender];
 
     const now = Date.now();
-    const cd = 5 * 60 * 1000; // 5 minutos
+    const cd = 5 * 60 * 1000;
     if (now - (user.lastCazar || 0) < cd) {
       const remain = cd - (now - user.lastCazar);
-      return enviartexto(`⏳ Estás recuperando energía. Vuelve en *${Math.floor(remain / 60000)}m ${Math.floor((remain % 60000) / 1000)}s*.`);
+      return enviartexto(
+        `⏳ Estás recuperando energía. Vuelve en *${Math.floor(remain / 60000)}m ${Math.floor((remain % 60000) / 1000)}s*.`,
+      );
     }
 
     user.lastCazar = now;
 
-    // Tabla de probabilidades (basada en intentos)
+    // Probabilidades de encontrar cada especie.
     const roll = Math.floor(Math.random() * 100) + 1;
     let animal = null;
 
-    if (roll === 1) animal = { nombre: "godzilla", pts: 500 };
-    else if (roll <= 3) animal = { nombre: "megalodon", pts: 50 };
-    else if (roll <= 8) animal = { nombre: "leon", pts: 36 };
-    else if (roll <= 14) animal = { nombre: "alce", pts: 30 };
-    else if (roll <= 24) animal = { nombre: "ñandu", pts: 26 };
-    else if (roll <= 44) animal = { nombre: "jabali", pts: 20 };
-    else if (roll <= 77) animal = { nombre: "conejo", pts: 16 };
-    else if (roll <= 90) animal = { nombre: "cucaracha", pts: 6 };
+    if (roll === 1) animal = "godzilla";
+    else if (roll <= 3) animal = "megalodon";
+    else if (roll <= 8) animal = "leon";
+    else if (roll <= 14) animal = "alce";
+    else if (roll <= 24) animal = "ñandu";
+    else if (roll <= 44) animal = "jabali";
+    else if (roll <= 77) animal = "conejo";
+    else if (roll <= 90) animal = "cucaracha";
 
     if (!animal) {
-      return enviartexto(`🌲 *Cacería fallida*\n\nPasaste horas en el bosque pero no encontraste nada.`);
+      return enviartexto(
+        "🌲 *Cacería fallida*\n\nPasaste un rato explorando el bosque, pero no encontraste ninguna mascota.",
+      );
     }
 
-    // 70% de atraparlo, 30% de que se escape
+    // 70 % de atraparlo y 30 % de que escape.
     const atrapado = Math.random() < 0.7;
-    let mensaje = "";
-
-    if (atrapado) {
-      if (!user.pets) user.pets = {};
-      
-      if (user.pets[animal.nombre]) {
-        // Ya lo tiene, le suma los puntos al que tiene
-        const pet = user.pets[animal.nombre];
-        pet.points += animal.pts;
-        let subio = false;
-        while (pet.points >= pet.level * 100 && pet.level < 50) {
-          pet.points -= pet.level * 100;
-          pet.level++;
-          subio = true;
-        }
-        mensaje = `🏹 *¡Has cazado un/a ${animal.nombre}!*\n\nComo ya lo tenías, le diste *+${animal.pts}* puntos a *${pet.name}*.\n> Nivel actual: ${pet.level}`;
-        if (subio) mensaje += `\n🎉 *¡Subió de nivel!*`;
-      } else {
-        // Lo adopta automáticamente
-        user.pets[animal.nombre] = {
-          name: animal.nombre.charAt(0).toUpperCase() + animal.nombre.slice(1),
-          level: 1, points: animal.pts, lastPet: 0, lastFeed: 0, lastWalk: 0, lastRename: 0
-        };
-        mensaje = `🏹 *¡Has cazado un/a ${animal.nombre}!*\n\nSe ha unido a tu equipo automáticamente con *${animal.pts}* puntos.`;
-      }
-    } else {
-      // Se escapó
-      const ptsMitad = Math.floor(animal.pts / 2);
-      if (!user.pets || Object.keys(user.pets).length === 0) {
-        mensaje = `🦊 *El/La ${animal.nombre} se escapó...*\n\nNo tienes mascotas a las que darle los *${ptsMitad}* puntos de consuelo.`;
-      } else {
-        // Le da los puntos a la primera mascota
-        const firstPetKey = Object.keys(user.pets)[0];
-        const pet = user.pets[firstPetKey];
-        pet.points += ptsMitad;
-        let subio = false;
-        while (pet.points >= pet.level * 100 && pet.level < 50) {
-          pet.points -= pet.level * 100;
-          pet.level++;
-          subio = true;
-        }
-        mensaje = `🦊 *El/La ${animal.nombre} se escapó...*\n\nTe dio *+${ptsMitad}* puntos de experiencia para *${pet.name}* por el esfuerzo.`;
-        if (subio) mensaje += `\n🎉 *¡Subió de nivel!*`;
-      }
+    if (!atrapado) {
+      return enviartexto(
+        `🦊 *¡El/La ${animal} se escapó!*\n\nNo conseguiste atraparlo. Prueba de nuevo más tarde.`,
+      );
     }
 
-    await enviartexto(`
-┏━━━〔 🏹 𝐂𝐀𝐂𝐄𝐑𝐈́𝐀 〕━━━┓
-┃ ${mensaje.replace(/\n/g, "\n┃ ")}
+    if (!user.pets) user.pets = {};
+
+    if (user.pets[animal]) {
+      const pet = user.pets[animal];
+      return enviartexto(
+        `🏹 *¡Encontraste otro/a ${animal}!*
+
+Pero *${pet.name || animal}* ya forma parte de tu equipo. No recibiste puntos ni experiencia: la cacería solo consigue mascotas nuevas.`,
+      );
+    }
+
+    const nombre = animal.charAt(0).toUpperCase() + animal.slice(1);
+    user.pets[animal] = {
+      name: nombre,
+      level: 1,
+      points: 0,
+      lastPet: 0,
+      lastFeed: 0,
+      lastWalk: 0,
+      lastRename: 0,
+    };
+
+    return enviartexto(
+      `┏━━━〔 🏹 𝐂𝐀𝐂𝐄𝐑𝐈́𝐀 〕━━━┓
+┃ 🐾 *¡Has conseguido una mascota nueva!*
+┃
+┃ 🎉 *${nombre}* se ha unido a tu equipo.
+┃ ⭐ Nivel inicial: *1*
+┃
+┃ Usa *${config.prefix?.[0] || "."}animal* para ver tus mascotas.
 ┗━━━━━━━━━━━━━━━━━━━━━━━━┛
-${config.footer}
-`.trim());
-  }
+`.trim(),
+    );
+  },
 };
