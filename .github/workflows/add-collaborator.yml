@@ -1,0 +1,30 @@
+name: Añadir colaborador
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  add-collaborator:
+    name: Invitar a Bavg1906-boop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Añadir colaborador con acceso de escritura
+        env:
+          GH_TOKEN: ${{ secrets.COLLABORATOR_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Falta configurar el secreto COLLABORATOR_TOKEN en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+          curl --fail-with-body --silent --show-error \
+            --request PUT \
+            --url "https://api.github.com/repos/SergioOficial/ado-bot/collaborators/Bavg1906-boop" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer $GH_TOKEN" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --data '{"permission":"push"}'
+
+          echo "Invitación enviada a Bavg1906-boop con permiso de escritura."
