@@ -54,6 +54,18 @@ export const pruebas = [
     igual(JSON.parse(paramsHoja(tres, { forzar: true })).bottom_sheet.button_title, "Ver todo", "forzada");
   }],
 
+  ["la etiqueta de la oferta viaja en los parámetros, no como botón", () => {
+    // Es la cinta que se pinta encima de la tarjeta («¡Buenas Noches! 🌙»).
+    const conUna = JSON.parse(paramsHoja([rapido("a")], { oferta: { text: "¡Buenas Noches! 🌙", url: "https://x.y" } }));
+    igual(conUna.limited_time_offer.text, "¡Buenas Noches! 🌙", "texto");
+    igual(conUna.limited_time_offer.url, "https://x.y", "enlace");
+    igual(conUna.bottom_sheet, undefined, "con un botón no hace falta hoja");
+    const conCuatro = JSON.parse(paramsHoja([rapido("a"), rapido("b"), rapido("c"), rapido("d")], { oferta: { text: "Oferta" } }));
+    igual(conCuatro.limited_time_offer.text, "Oferta", "sigue estando con hoja");
+    igual(conCuatro.limited_time_offer.url, "", "sin enlace no se inventa uno");
+    igual(paramsHoja([rapido("a")], { oferta: { text: "" } }), null, "sin texto no se manda nada");
+  }],
+
   ["el respaldo escribe también las listas, para poder teclearlas", () => {
     const texto = respaldo("cuerpo", [
       rapido("⚔️ RPG", "menu rpg"),

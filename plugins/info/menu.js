@@ -5,15 +5,28 @@
  * Mantener esta cabecera es obligatorio por AGPL. Ver NOTICE.
  * Parte portada de Shin-MD (https://github.com/riokuroxi-svg/Shin-MD)
  *
- * plugins/info/menu.js — el menú, en un solo mensaje con imagen.
+ * plugins/info/menu.js — el menú, en una sola burbuja.
  *
  * QUÉ CAMBIÓ
  * ----------
  * Antes mandaba la imagen y, detrás, un segundo mensaje con la lista desplegable
  * de categorías («Selecciona una categoría»): dos mensajes por cada `.menu`, y el
- * segundo tapaba al primero. Ese desplegable ya no está. Ahora sale un mensaje
- * único, con la foto del bot y el menú completo, y las categorías se piden
- * escribiendo `.menu <categoría>`.
+ * segundo tapaba al primero. Luego fue una tarjeta de texto con la portada de
+ * fondo, sin botones: las categorías había que escribirlas a mano.
+ *
+ * Ahora sale **una sola burbuja** con la portada, la etiqueta de la oferta
+ * («¡Buenas Noches! 🌙», con el canal), el texto del menú y un botón
+ * *☰ Ver categorías* que abre la hoja de categorías dentro del mismo mensaje.
+ * Al elegir una se abre su hoja de comandos, igual que escribiendo
+ * `.menu <categoría>`.
+ *
+ * La hoja nativa admite diez filas, así que las categorías van de ocho en ocho:
+ * la novena fila es *Página siguiente* y la última, *.allmenu* (la lista entera).
+ *
+ * AVISO HONESTO: el desplegable `single_select` no se pinta en iPhone ni en
+ * WhatsApp para Mac, y en WhatsApp Web pide abrir el teléfono. En Android se ve
+ * bien. Con los botones apagados (`BOTONES=off`) o si el teléfono se niega, cae
+ * al texto con las categorías escritas, que llega igual.
  *
  * Los comandos NO están escritos a mano aquí: se leen de los plugins que de
  * verdad están cargados (`pluginLoader`). Si un comando se añade, aparece solo; si
@@ -23,6 +36,7 @@ import { LEYENDA, CREDITO, marcar, catalogo, buscarCategoria, CATEGORIAS } from 
 import { descripcionDe } from "../../lib/descripciones.js";
 import { canalDelBot, enlaceDelBot } from "../../lib/ajustes.js";
 import { commands } from "../../pluginLoader.js";
+import { enviarConBotones, lista } from "../../lib/botones.js";
 import os from "node:os";
 import fs from "node:fs";
 import path from "node:path";
@@ -82,6 +96,7 @@ export default {
 
     // El canal y el enlace se pueden cambiar con `.setchannel` y `.setlink`; si
     // no se ha tocado nada, se usan los de siempre.
+    const CANAL_ENLACE = "https://whatsapp.com/channel/0029Vb758GP6rsQkqWy5Xm2j";
     const canalPropio = canalDelBot(db);
     const CANAL_JID = "120363426775955206@newsletter";
     const CANAL_NOMBRE = canalPropio?.nombre || "⍪❖Ƭʜᴇ 𝑺𝒆𝒓𝒈𝒊𝒐—͟͟͞͞ꫂ •≏ 𝐎𝐟𝐢𝐜𝐢𝐚𝐥 𝐜𝐡𝐚𝐧𝐧𝐞𝐥⎚";
@@ -112,9 +127,14 @@ export default {
       `⋆｡ﾟ🎄 ｡° *ᴄᴏᴍ꯭ᴀ꯭ɴ꯭ᴅ꯭ᴏ꯭s* ﾟ｡˚₊ 𓂃`;
 
     let texto;
+    /** Si el menú principal va en una sola burbuja con botón, se arma aquí. */
+    let tarjeta = null;
 
     // ═══════════ UNA CATEGORÍA ═══════════
-    const categoria = pedido && pedido !== "all" && pedido !== "todo" ? buscarCategoria(grupos, pedido) : null;
+    // `.menu pagina 2` pasa de hoja en el menú de una pieza.
+    const paginaPedida = /^pagina\s+(\d+)$/.exec(pedido.toLowerCase());
+
+    const categoria = pedido && !paginaPedida && pedido !== "all" && pedido !== "todo" ? buscarCategoria(grupos, pedido) : null;
 
     if (categoria) {
       const lineas = [cabeceraBot, "", cabecera(categoria.emoji, categoria.titulo)];
@@ -129,7 +149,7 @@ export default {
       }
       lineas.push(`${HILO}\n> Volver: *${p}menu*\n> Otra: *${p}menu <categoría>*`);
       texto = lineas.join("\n");
-    } else if (pedido && !(pedido === "all" || pedido === "todo")) {
+    } else if (pedido && !paginaPedida && !(pedido === "all" || pedido === "todo")) {
       // No es una categoría: se le dan los nombres posibles, sin regañar.
       return enviartexto(
         `❌ No hay ninguna categoría *${pedido}*.\n\n` +
@@ -137,18 +157,41 @@ export default {
           `\n\n> Ejemplo: *${p}menu admin*`
       );
     } else {
-      // ═══════════ MENÚ PRINCIPAL ═══════════
-      const lineas = [cabeceraBot, ""];
-      for (const g of grupos) {
-        lineas.push(cabecera(g.emoji, g.titulo));
-        if (g.descripcion) lineas.push(`> ✐ ${g.descripcion}`);
-        lineas.push(
-          g.comandos.length
-            ? `✧ ${g.comandos.map((c) => `\`${p}${c.nombre}\``).join(" ")}`
-            : `> ✐ *${p}menu ${g.carpeta}*`
-        );
-        lineas.push("");
+      // ═══════════ MENÚ PRINCIPAL · UNA SOLA BURBUJA ═══════════
+      // La hoja nativa admite diez filas útiles: ocho categorías, la página
+      // siguiente y la lista entera. Lo que no cabe se pide con `.menu pagina N`.
+      const POR_HOJA = 8;
+      const totalPaginas = Math.max(1, Math.ceil(grupos.length / POR_HOJA));
+      const pagina = Math.max(1, Math.min(totalPaginas, Number(paginaPedida?.[1]) || 1));
+      // Dos categorías pueden compartir carpeta (RPG y Mascotas viven en `rpg`).
+      // La segunda se pide por su título para que su fila no repita el destino.
+      const usadas = new Set();
+      const filas = grupos
+        .slice((pagina - 1) * POR_HOJA, pagina * POR_HOJA)
+        .map((g) => {
+          const destino = !usadas.has(g.carpeta) ? g.carpeta : g.titulo.toLowerCase();
+          usadas.add(g.carpeta);
+          return {
+            title: `${g.emoji} ${g.titulo}`,
+            description: g.comandos.length ? `${g.comandos.length} comandos` : `escribe ${p}menu ${destino}`,
+            id: `${p}menu ${destino}`,
+          };
+        });
+      if (pagina < totalPaginas) {
+        filas.push({ title: "Página siguiente →", description: `de ${totalPaginas}`, id: `${p}menu pagina ${pagina + 1}` });
       }
+      filas.push({ title: "📜 Todos los comandos", description: "la lista entera", id: `${p}allmenu` });
+
+      // El saludo va en la etiqueta de la oferta, como en el bot de antes.
+      const hora = new Date().getHours();
+      const saludo = hora < 12 ? "¡Buenos Días! ☀️" : hora < 19 ? "¡Buenas Tardes! 🌤️" : "¡Buenas Noches! 🌙";
+
+      const lineas = [cabeceraBot, ""];
+      lineas.push(`⋆｡ﾟ📖 ｡° *ɢᴜíᴀ ʀᴀᴘɪᴅᴀ* ﾟ｡˚₊ 𓂃`);
+      lineas.push(`> ✧ Toca *☰ Ver categorías* y elige la que quieras.`);
+      lineas.push(`> ✧ O escríbelo: \`${p}menu <categoría>\` · \`${p}allmenu\` · \`${p}menu all\``);
+      if (totalPaginas > 1) lineas.push(`> ✧ Hay ${totalPaginas} hojas de categorías: \`${p}menu pagina ${pagina < totalPaginas ? pagina + 1 : 1}\``);
+      lineas.push("");
       if (sinPlugins) {
         lineas.push("> ⚠️ Los plugins aún no están cargados: se ven las categorías, no los comandos.");
         lineas.push("");
@@ -161,12 +204,42 @@ export default {
       // Corrección de Roxi: no atribuir al bot un canal ajeno a Ado.
       // Si el dueño configuró otro canal, solo se usa su metadata de newsletter:
       // un JID numérico no permite reconstruir un enlace público de invitación.
-      if (!canalPropio) lineas.push("📢 Canal: https://whatsapp.com/channel/0029Vb758GP6rsQkqWy5Xm2j");
+      if (!canalPropio) lineas.push(`📢 Canal: ${CANAL_ENLACE}`);
       lineas.push(CREDITO);
       texto = lineas.join("\n");
+
+      tarjeta = {
+        botones: [
+          lista(totalPaginas > 1 ? `Categorías · ${pagina}/${totalPaginas}` : "Categorías", [
+            { title: "Categorías", rows: filas },
+          ]),
+        ],
+        // La cinta lleva al canal del bot: la del enlace del repo no dice nada.
+        oferta: { text: saludo, url: canalPropio?.enlace || CANAL_ENLACE },
+      };
     }
 
     texto = marcar(texto.trim(), p, commands);
+
+    const textoConCreditosAviso =
+      texto +
+      `\n\n*ᴍᴀᴅᴇ ʙʏ ᴛʜᴇ sᴇʀɢɪᴏ ᴅᴇᴠ*\n*ᴛʜᴇsᴇʀɢɪᴏ_ʏᴛ* · *ᴛʜᴇsᴇʀɢɪᴏʏᴛ_2214*`;
+
+    // ── Camino nuevo: una sola burbuja con portada y hoja de categorías ──
+    // `enviarConBotones` se cae sola al texto con las opciones escritas si el
+    // teléfono no acepta la tarjeta; aquí solo queda avisar en consola.
+    if (tarjeta) {
+      const armado = await enviarConBotones(sock, from, {
+        texto: textoConCreditosAviso,
+        pie: "",
+        imagen: pfp,
+        botones: tarjeta.botones,
+        oferta: tarjeta.oferta,
+        hoja: { titulo: "Categorías" },
+        cita: m,
+      });
+      return armado;
+    }
 
     try {
       // WhatsApp/Baileys espera la miniatura como Buffer para renderizar

@@ -875,10 +875,10 @@ _Actualizado el 2026-12-27 con `npm run readme`; los números salen del árbol, 
 
 | | |
 |---|---|
-| **Versión** | `4.1.0` |
+| **Versión** | `4.1.3` |
 | **Plugins** | 208 archivos, 766 nombres de comando en 18 categorías |
 | **Código** | 342 archivos JavaScript |
-| **Pruebas** | **408** en verde |
+| **Pruebas** | **409** en verde |
 | **Porteo** | 153 de 234 comandos de la base; 81 pendientes ([detalle](docs/PORTE.md)) |
 <!-- estado:fin -->
 
@@ -893,14 +893,14 @@ _Actualizado el 2026-12-27 con `npm run readme`; los números salen del árbol, 
 
 | Fecha | Cambio |
 |---|---|
+| 2026-12-27 | fix(ci): el lock vuelve a https y la comprobación acepta las dos formas |
+| 2026-12-27 | chore(release): 4.1.0 — motor oficial, nodo biz de diciembre y pruebas al día |
 | 2026-12-27 | chore(cliente): pasar el motor al Baileys oficial 7.3.1 |
 | 2026-12-25 | Añade workflow manual para invitar colaborador |
 | 2026-12-25 | Haz que cazar solo consiga mascotas sin XP ni puntos |
 | 2026-12-25 | Rediseña mini web Ado Anime estilo mensaje de WhatsApp |
 | 2026-12-25 | Ampliar límite de MediaFire a 400 MiB |
 | 2026-12-25 | Permitir MediaFire a usuarios y enviar MP4 como video |
-| 2026-12-25 | Add Ado Anime interactive section to arcade |
-| 2026-12-25 | Añade mini web interactiva Ado Anime |
 
 <!-- cambios:fin -->
 

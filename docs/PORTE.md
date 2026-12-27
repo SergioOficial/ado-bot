@@ -1,10 +1,10 @@
 # Mapa del porteo desde Shin-MD
 
-_Generado el 2026-12-24 comparando los comandos de [Shin-MD](https://github.com/riokuroxi-svg/Shin-MD) con los registrados hoy en este bot._
+_Generado el 2026-12-27 comparando los comandos de [Shin-MD](https://github.com/riokuroxi-svg/Shin-MD) con los registrados hoy en este bot._
 
 - Comandos en Shin: **234**
-- Ya existen en este bot (al menos con un nombre): **153**
-- Pendientes de portar o de descartar: **81**
+- Ya existen en este bot (al menos con un nombre): **154**
+- Pendientes de portar o de descartar: **80**
 
 «Ya existe» no significa «igual»: este bot puede tener el mismo comando con menos cosas.
 Cada comando que se porta se reescribe al formato de plugin de este bot y se apunta abajo.
@@ -150,12 +150,11 @@ y presupuesto propios (ver `lib/gacha.js`).
 | nuevos | `cmds/games/nuevos.js` | nuevos |
 | ttt | `cmds/games/ttt.js` | ttt |
 
-### group (7)
+### group (6)
 
 | Comando | En Shin | Nombres |
 |---|---|---|
 | autotraducir | `cmds/group/autotraducir.js` | autotraducir, autotrad, autotr |
-| evento | `cmds/group/evento.js` | evento |
 | guardar | `cmds/group/guardar.js` | guardar |
 | limpieza | `cmds/group/limpieza.js` | limpieza |
 | setgoodbye | `cmds/group/setgoodbye.js` | setgoodbye |
