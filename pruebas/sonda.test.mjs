@@ -69,7 +69,9 @@ export const pruebas = [
     igual(registro[0], "text", "1: texto plano");
     igual(registro[1], "messageContextInfo+interactiveMessage", "2: tarjeta mínima");
     igual(registro[5], "text+footer+buttons", "6: botones clásicos");
-    igual(registro[6], "templateMessage+messageContextInfo", "7: plantilla");
+    // El orden de las claves no importa: lo que se comprueba es que la
+    // plantilla viaje con su envoltorio.
+    igual([...registro[6].split("+")].sort().join("+"), "messageContextInfo+templateMessage", "7: plantilla");
     igual(registro[7], "text+title+buttonText+sections", "8: lista");
   }],
 

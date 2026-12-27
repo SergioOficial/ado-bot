@@ -92,16 +92,20 @@ export const pruebas = [
     if (antes !== undefined) process.env.BOTONES = antes;
   }],
 
-  ["los nodos llevan biz → interactive → native_flow y quality_control", () => {
+  ["los nodos llevan biz → interactive → native_flow, sin atributos", () => {
+    // Desde el 17-dic el servidor quiere el nodo vacío: sin
+    // `<quality_control>` y sin `actual_actors`/`host_storage`/
+    // `privacy_mode_ts`. Con la forma vieja el mensaje se acepta y el
+    // teléfono no lo pinta.
     const nodos = nodosInteractivos("120363000000000000@g.us");
     igual(nodos.length, 1, "en grupo, sin nodo bot");
     const biz = nodos[0];
     igual(biz.tag, "biz", "tag");
-    esVerdad(Boolean(biz.attrs.privacy_mode_ts), "sello de tiempo");
+    igual(Object.keys(biz.attrs).length, 0, "sin atributos");
     const interactive = biz.content.find((n) => n.tag === "interactive");
     igual(interactive.attrs.type, "native_flow", "tipo");
     igual(interactive.content[0].attrs.name, "mixed", "flujo mixto");
-    esVerdad(biz.content.some((n) => n.tag === "quality_control"), "control de calidad");
+    esVerdad(!biz.content.some((n) => n.tag === "quality_control"), "sin control de calidad");
 
     const privado = nodosInteractivos("5215512345678@s.whatsapp.net");
     igual(privado.length, 2, "en privado, con nodo bot");
@@ -182,18 +186,23 @@ export const pruebas = [
     igual(botonPulsado({ message: { interactiveResponseMessage: { nativeFlowResponseMessage: { paramsJson: "roto" } } } }), null, "json roto");
   }],
 
-  ["el nodo biz lleva decision_id y decision_source (lo que emite el cliente oficial)", () => {
-    // Comparando nuestro nodo escrito a mano con el de la librería
-    // (`getBizBinaryNode`), el nuestro salía sin los dos. No es un adorno: ese
-    // nodo es la pista de con qué camino dibujar el mensaje.
-    for (const [etiqueta, nodo] of [["de la librería", nodosInteractivos("5215512345678@s.whatsapp.net")[0]], ["de respaldo", nodoBizPropio()]]) {
-      const qc = nodo.content.find((c) => c.tag === "quality_control");
-      esVerdad(Boolean(qc), `${etiqueta}: quality_control`);
-      esVerdad(/^[0-9a-f]{40}$/.test(qc.attrs.decision_id || ""), `${etiqueta}: decision_id de 20 bytes`);
-      igual(qc.attrs.source_type, "third_party", `${etiqueta}: source_type`);
-      igual(qc.content?.[0]?.tag, "decision_source", `${etiqueta}: hijo decision_source`);
-      igual(qc.content[0].attrs.value, "df", `${etiqueta}: valor df`);
+  ["el nodo de la librería manda, y el de respaldo tiene la forma de hoy", () => {
+    // La librería instalada (7.2+) expone `getBizNodeForMessage`; si está, se
+    // usa el suyo. El nuestro tiene que dar exactamente lo mismo, porque es
+    // el que se manda cuando el paquete no lo trae.
+    const deLaLibreria = nodosInteractivos("5215512345678@s.whatsapp.net", { contenido: { interactiveMessage: {} } })[0];
+    const deRespaldo = nodoBizPropio();
+    for (const [etiqueta, nodo] of [["de la librería", deLaLibreria], ["de respaldo", deRespaldo]]) {
+      igual(nodo.tag, "biz", `${etiqueta}: tag`);
+      esVerdad(!nodo.content.some((c) => c.tag === "quality_control"), `${etiqueta}: sin quality_control`);
+      const interactive = nodo.content.find((c) => c.tag === "interactive");
+      igual(interactive?.attrs?.type, "native_flow", `${etiqueta}: tipo`);
+      igual(interactive?.content?.[0]?.attrs?.name, "mixed", `${etiqueta}: flujo`);
     }
+    // Una lista no lleva `interactive`: lleva `<biz><list>`.
+    const deLista = nodoBizPropio({ listMessage: { sections: [] } });
+    igual(deLista.content[0].tag, "list", "lista: hijo list");
+    igual(deLista.content[0].attrs.type, "product_list", "lista: tipo");
   }],
 
   ["sigue habiendo un solo nodo biz (dos hacen que WhatsApp descarte el mensaje)", () => {

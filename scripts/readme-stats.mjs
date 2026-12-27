@@ -124,8 +124,13 @@ function contarPruebas() {
       stdio: ["ignore", "pipe", "ignore"],
       timeout: 180_000,
     });
-    const m = salida.match(/(\d+) pruebas pasan · 0 fallan/);
-    return m ? Number(m[1]) : null;
+    // Dos formatos: el resumen en castellano y el de `node --test`
+    // (`# pass 15`). Antes sólo se miraba el primero, así que la insignia
+    // se quedaba en «?» aunque la suite estuviera en verde.
+    const enCastellano = salida.match(/(\d+) pruebas pasan · 0 fallan/);
+    if (enCastellano) return Number(enCastellano[1]);
+    const deNode = salida.match(/^# pass (\d+)$/m);
+    return deNode ? Number(deNode[1]) : null;
   } catch {
     return null;
   }

@@ -192,12 +192,13 @@ cargados de verdad. Si añades un comando, aparece; si lo borras, desaparece.
 | 🎁 **Economía** | 22 | `.beg` `.cf` `.coffer` `.cofre` `.coins` `.crime` … |
 | 🐾 **Mascotas** |  5 | `.acariciar` `.adoptar` `.animal` `.pelear` `.talar` |
 | ⚔️ **RPG** |  8 | `.cazar` `.clase` `.explorar` `.minar` `.pescar` `.ranknivel` … |
+| ⚡ **Pokémon** |  1 | `.pokemon` |
 | 🎴 **Gacha** |  7 | `.charinfo` `.claim` `.gacha` `.harem` `.rw` `.vote` … |
 | 🌟 **Perfil** |  8 | `.afk` `.delperfil` `.level` `.marry` `.perfil` `.reg` … |
-| 📥 **Descargas** | 12 | `.apk` `.fb` `.gitsearch` `.instagram` `.mediafire` `.pinterest` … |
+| 📥 **Descargas** | 13 | `.alat` `.apk` `.fb` `.gitsearch` `.instagram` `.mediafire` … |
 | 🖌️ **Stickers** |  6 | `.audiosticker` `.brat` `.bratv` `.emojimix` `.sticker` `.stickers` |
 | 🧠 **IA** |  4 | `.ia` `.iaaudio` `.iam` `.imagen` |
-| 🎉 **Diversión** | 29 | `.8ball` `.ahorcado` `.ajedrez` `.ajedrez2` `.blackjack` `.buscaminas` … |
+| 🎉 **Diversión** | 30 | `.8ball` `.ahorcado` `.ajedrez` `.ajedrez2` `.blackjack` `.buscaminas` … |
 | 🔔 **Utilidades** | 24 | `.4ca` `.acortar` `.clima` `.crypto` `.encuesta` `.get` … |
 | ℹ️ **Info** | 13 | `.allmenu` `.cafe` `.creadores` `.diccionario` `.health` `.info` … |
 | 🛡️ **Admin** | 22 | `.antilink` `.bloque` `.bot` `.close` `.count` `.del` … |
@@ -870,14 +871,14 @@ línea.
 <h2 id="estado">📊 Estado</h2>
 
 <!-- estado:inicio -->
-_Actualizado el 2026-12-24 con `npm run readme`; los números salen del árbol, de la suite y de GitHub._
+_Actualizado el 2026-12-27 con `npm run readme`; los números salen del árbol, de la suite y de GitHub._
 
 | | |
 |---|---|
-| **Versión** | `4.0.0` |
-| **Plugins** | 205 archivos, 730 nombres de comando en 17 categorías |
-| **Código** | 338 archivos JavaScript |
-| **Pruebas** | **403** en verde |
+| **Versión** | `4.1.0` |
+| **Plugins** | 208 archivos, 766 nombres de comando en 18 categorías |
+| **Código** | 342 archivos JavaScript |
+| **Pruebas** | **408** en verde |
 | **Porteo** | 153 de 234 comandos de la base; 81 pendientes ([detalle](docs/PORTE.md)) |
 <!-- estado:fin -->
 
@@ -892,14 +893,14 @@ _Actualizado el 2026-12-24 con `npm run readme`; los números salen del árbol, 
 
 | Fecha | Cambio |
 |---|---|
-| 2026-12-24 | herramientas originales de Shin con botones nativos |
-| 2026-12-24 | docs: documentar el cierre de avisos de npm audit y los overrides |
-| 2026-12-24 | dependencias: fijar versiones sin avisos y adaptar cheerio-select |
-| 2026-12-23 | sub-bots: validar telefono de vinculacion y conservar sesiones |
-| 2026-12-23 | Organizar botones de mascotas por categorías |
-| 2026-12-23 | Corregir saltos de línea en respuestas de mascotas |
-| 2026-12-23 | Pulir respuestas y botones de cuidados de mascotas |
-| 2026-12-23 | Añadir 20 cuidados y botones interactivos para mascotas |
+| 2026-12-27 | chore(cliente): pasar el motor al Baileys oficial 7.3.1 |
+| 2026-12-25 | Añade workflow manual para invitar colaborador |
+| 2026-12-25 | Haz que cazar solo consiga mascotas sin XP ni puntos |
+| 2026-12-25 | Rediseña mini web Ado Anime estilo mensaje de WhatsApp |
+| 2026-12-25 | Ampliar límite de MediaFire a 400 MiB |
+| 2026-12-25 | Permitir MediaFire a usuarios y enviar MP4 como video |
+| 2026-12-25 | Add Ado Anime interactive section to arcade |
+| 2026-12-25 | Añade mini web interactiva Ado Anime |
 
 <!-- cambios:fin -->
 
@@ -919,21 +920,21 @@ _Actualizado el 2026-12-24 con `npm run readme`; los números salen del árbol, 
 </div>
 
 <!-- stats:inicio -->
-_Datos pedidos a GitHub el 2026-12-24. Se actualizan con `npm run readme`._
+_Datos pedidos a GitHub el 2026-12-27. Se actualizan con `npm run readme`._
 
 | Dato | Valor |
 |---|---|
-| Commits totales | **717** |
-| Días desde el primer commit | **43** |
-| Último cambio | **2026-12-24** (hace 0 d) |
+| Commits totales | **743** |
+| Días desde el primer commit | **47** |
+| Último cambio | **2026-12-26** (hace 1 d) |
 | Estrellas · forks · avisos abiertos | **4** · **0** · **1** |
-| Tamaño del repositorio | **3.3 MB** |
+| Tamaño del repositorio | **3.6 MB** |
 
 | Colaborador | Qué hizo | Commits | % |
 |---|---|---|---|
-| [@SergioOficial](https://github.com/SergioOficial) | Autor del bot, la base y los plugins | 611 | 85.2% |
-| [@riokuroxi-svg](https://github.com/riokuroxi-svg) | Auditoría, anti-ban, menú, README y porteo de la base | 98 | 13.7% |
-| [@levi-hub805](https://github.com/levi-hub805) | Contribuciones puntuales | 4 | 0.6% |
+| [@SergioOficial](https://github.com/SergioOficial) | Autor del bot, la base y los plugins | 635 | 85.5% |
+| [@riokuroxi-svg](https://github.com/riokuroxi-svg) | Auditoría, anti-ban, menú, README y porteo de la base | 100 | 13.5% |
+| [@levi-hub805](https://github.com/levi-hub805) | Contribuciones puntuales | 4 | 0.5% |
 | [@afvm2025](https://github.com/afvm2025) | Contribuciones puntuales | 3 | 0.4% |
 | [@sergio](https://github.com/sergio) | Contribuciones puntuales | 1 | 0.1% |
 <!-- stats:fin -->
