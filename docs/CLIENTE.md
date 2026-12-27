@@ -1,5 +1,23 @@
 # Cliente de WhatsApp: qué se cambió y por qué
 
+> **26-dic-2026 — el motor por defecto es ahora el oficial.**
+> `@whiskeysockets/baileys` **7.3.1** (antes el fork `@itsliaaa/baileys`,
+> que se queda como respaldo y se puede volver a él con
+> `BAILEYS_PACKAGE=@itsliaaa/baileys npm start`). Motivos:
+>
+> * desde el **17-dic** el servidor dejó de aceptar la forma vieja del nodo
+>   `biz` (fuera `<quality_control>` y sus atributos); el oficial 7.2+ ya
+>   emite la buena con `getBizNodeForMessage`, y el respaldo de `lib/wa-nodes.js`
+>   se actualizó a la misma forma;
+> * la 7.3.1 trae **seis avisos de seguridad** que afectan a todo `<= 7.3.0`,
+>   incluida la 7.0.2 con la que venía corriendo: uno permitía reenviar un
+>   mensaje a quien no era destinatario y otro escribía claves multimedia y
+>   secretos de sincronización en el registro;
+> * el fork va por detrás del protocolo y no trae listas nativas ni
+>   `getInteractiveResponse`.
+>
+> Si hay registros guardados de antes del cambio, trátalos como privados.
+
 _8-nov-2026 · rama `dev`_
 
 ## 1. El error «actualiza WhatsApp» no era del móvil

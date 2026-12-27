@@ -765,7 +765,8 @@ y `.menucat`. El reparto por categorías está más arriba, en **El menú**.
 · 🧪 npm run humo: llama a los plugins con un contexto falso y caza los que
   revientan — lo que node --check no ve.
 · 🧩 Un solo sitio para el cliente: todo importa de lib/baileys.js, con
-  @itsliaaa/baileys por defecto y respaldo automático al oficial si no carga.
+  @whiskeysockets/baileys 7.3.1 por defecto (oficial) y respaldo automático al
+  fork @itsliaaa/baileys si el oficial no carga.
 · 📄 Licencia AGPL-3.0 con NOTICE de procedencia: ver Licencia
 </details>
 
@@ -817,7 +818,7 @@ Procedencia, sin adornos — el detalle está en NOTICE:
 | Núcleo en piezas (`boot/`), lógica de `lib/`, puertas de CI y pruebas | riokuroxi-svg | AGPL-3.0-only |
 | Ado-Bot (base original) | Sergio Dev | el repo no traía archivo de licencia; su `package.json` declaraba ISC |
 | Comandos portados de Shin-MD | riokuroxi-svg | AGPL-3.0-only (los archivos portados llevan su cabecera) |
-| Cliente de WhatsApp `@itsliaaa/baileys` · respaldo `@whiskeysockets/baileys` | sus autores | MIT (dependencias declaradas, no código incluido) |
+| Cliente de WhatsApp `@whiskeysockets/baileys` 7.3.1 · respaldo `@itsliaaa/baileys` | sus autores | MIT (dependencias declaradas, no código incluido) |
 
 Lo portado de Shin-MD no se puede relicenciar: entra con su AGPL, y por eso el
 conjunto queda en AGPL-3.0. Cada archivo que viene de ahí lo dice en su primera
@@ -857,7 +858,7 @@ línea.
   </tr>
 </table>
 
-📚 Cliente base: @itsliaaa/baileys (respaldo automático a @whiskeysockets/baileys)
+📚 Cliente base: @whiskeysockets/baileys 7.3.1 (respaldo automático a @itsliaaa/baileys)
 
 </div>
 
