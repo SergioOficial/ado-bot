@@ -54,6 +54,22 @@ export const pruebas = [
     igual(JSON.parse(paramsHoja(tres, { forzar: true })).bottom_sheet.button_title, "Ver todo", "forzada");
   }],
 
+  ["la doble hoja deja una entrada en el hilo y el resto al desplegar", () => {
+    const cuatro = [rapido("a"), rapido("b"), rapido("c"), rapido("d")];
+    const p = JSON.parse(
+      paramsHoja(cuatro, {
+        titulo: "Por favor selecciona el menú",
+        boton: "☰ Ver categorías",
+        visibles: 1,
+        divisiones: [0, 1, 2, 3],
+      }),
+    );
+    igual(p.bottom_sheet.in_thread_buttons_limit, 1, "una en el hilo");
+    igual(p.bottom_sheet.list_title, "Por favor selecciona el menú", "título de la hoja");
+    igual(p.bottom_sheet.button_title, "☰ Ver categorías", "botón que la abre");
+    igual(p.bottom_sheet.divider_indices.join(","), "0,1,2,3", "un separador por entrada");
+  }],
+
   ["la etiqueta de la oferta viaja en los parámetros, no como botón", () => {
     // Es la cinta que se pinta encima de la tarjeta («¡Buenas Noches! 🌙»).
     const conUna = JSON.parse(paramsHoja([rapido("a")], { oferta: { text: "¡Buenas Noches! 🌙", url: "https://x.y" } }));

@@ -157,40 +157,70 @@ export default {
           `\n\n> Ejemplo: *${p}menu admin*`
       );
     } else {
-      // ═══════════ MENÚ PRINCIPAL · UNA SOLA BURBUJA ═══════════
-      // La hoja nativa admite diez filas útiles: ocho categorías, la página
-      // siguiente y la lista entera. Lo que no cabe se pide con `.menu pagina N`.
-      const POR_HOJA = 8;
-      const totalPaginas = Math.max(1, Math.ceil(grupos.length / POR_HOJA));
-      const pagina = Math.max(1, Math.min(totalPaginas, Number(paginaPedida?.[1]) || 1));
-      // Dos categorías pueden compartir carpeta (RPG y Mascotas viven en `rpg`).
-      // La segunda se pide por su título para que su fila no repita el destino.
-      const usadas = new Set();
-      const filas = grupos
-        .slice((pagina - 1) * POR_HOJA, pagina * POR_HOJA)
-        .map((g) => {
-          const destino = !usadas.has(g.carpeta) ? g.carpeta : g.titulo.toLowerCase();
-          usadas.add(g.carpeta);
-          return {
-            title: `${g.emoji} ${g.titulo}`,
-            description: g.comandos.length ? `${g.comandos.length} comandos` : `escribe ${p}menu ${destino}`,
-            id: `${p}menu ${destino}`,
-          };
-        });
-      if (pagina < totalPaginas) {
-        filas.push({ title: "Página siguiente →", description: `de ${totalPaginas}`, id: `${p}menu pagina ${pagina + 1}` });
-      }
-      filas.push({ title: "📜 Todos los comandos", description: "la lista entera", id: `${p}allmenu` });
-
-      // El saludo va en la etiqueta de la oferta, como en el bot de antes.
+      // ═══════════ MENÚ PRINCIPAL · UNA SOLA BURBUJA CON DOBLE HOJA ═══════════
+      // Todas las categorías van DENTRO de la tarjeta: WhatsApp enseña una en
+      // el hilo y el resto en la hoja que sube desde abajo (`bottom_sheet`).
+      // Cada categoría es a su vez un `single_select`, así que al tocarla se
+      // abre su SEGUNDA hoja nativa con los comandos listos para pulsar, sin
+      // mandar otro mensaje.
+      //
+      // Lo que se quedó viejo en el menú de antes no fue la hoja: era la
+      // mezcla. Cuando el mismo mensaje lleva un enlace, una respuesta rápida
+      // y selectores, WhatsApp Web lo descarta entero. Aquí van SOLO selectores
+      // y los extras en su propia hoja.
+      //
+      // La hoja nativa admite diez filas por sección: se mandan nueve comandos
+      // y, si la categoría tiene más, una fila «📜 Ver los N» que la abre
+      // entera en su propio mensaje.
       const hora = new Date().getHours();
       const saludo = hora < 12 ? "¡Buenos Días! ☀️" : hora < 19 ? "¡Buenas Tardes! 🌤️" : "¡Buenas Noches! 🌙";
 
+      // Dos categorías pueden compartir carpeta (RPG y Mascotas viven en `rpg`).
+      // La segunda se pide por su título para no repetir el destino.
+      const usadas = new Set();
+      const botonesHoja = grupos.map((g) => {
+        const destino = !usadas.has(g.carpeta) ? g.carpeta : g.titulo.toLowerCase();
+        usadas.add(g.carpeta);
+        let filasCat = g.comandos.slice(0, 9).map((c) => ({
+          title: `${p}${c.nombre}`,
+          description: descripcionDe(c.nombre) || descripcionDe(c.alias?.[0]) || "",
+          id: `${p}${c.nombre}`,
+        }));
+        // Sin plugins cargados no hay comandos que enseñar, pero la categoría
+        // sigue estando: se deja la fila que la abre entera.
+        if (!filasCat.length) {
+          filasCat = [{ title: `${g.emoji} ${g.titulo}`, description: `escribe ${p}menu ${destino}`, id: `${p}menu ${destino}` }];
+        } else if (g.comandos.length > 9) {
+          filasCat.push({
+            title: `📜 Ver los ${g.comandos.length}`,
+            description: "la categoría entera",
+            id: `${p}menu ${destino}`,
+          });
+        }
+        return lista(`${g.emoji} ${g.titulo}`, [
+          { title: `${g.emoji} ${g.titulo} (${g.comandos.length})`, rows: filasCat },
+        ]);
+      });
+
+      // Los extras, en su propia hoja: ni un enlace ni una respuesta rápida
+      // suelta en la tarjeta.
+      botonesHoja.push(
+        lista("📌 Más opciones", [
+          {
+            title: "Más opciones",
+            rows: [
+              { title: "📜 Todos los comandos", description: "la lista entera", id: `${p}allmenu` },
+              { title: "👤 Mi perfil", description: "tu ficha", id: `${p}perfil` },
+              { title: "🏓 Ping", description: "ver si responde", id: `${p}ping` },
+            ],
+          },
+        ]),
+      );
+
       const lineas = [cabeceraBot, ""];
       lineas.push(`⋆｡ﾟ📖 ｡° *ɢᴜíᴀ ʀᴀᴘɪᴅᴀ* ﾟ｡˚₊ 𓂃`);
-      lineas.push(`> ✧ Toca *☰ Ver categorías* y elige la que quieras.`);
+      lineas.push(`> ✧ Toca *☰ Ver categorías* y elige una: se abre su hoja con los comandos.`);
       lineas.push(`> ✧ O escríbelo: \`${p}menu <categoría>\` · \`${p}allmenu\` · \`${p}menu all\``);
-      if (totalPaginas > 1) lineas.push(`> ✧ Hay ${totalPaginas} hojas de categorías: \`${p}menu pagina ${pagina < totalPaginas ? pagina + 1 : 1}\``);
       lineas.push("");
       if (sinPlugins) {
         lineas.push("> ⚠️ Los plugins aún no están cargados: se ven las categorías, no los comandos.");
@@ -209,13 +239,16 @@ export default {
       texto = lineas.join("\n");
 
       tarjeta = {
-        botones: [
-          lista(totalPaginas > 1 ? `Categorías · ${pagina}/${totalPaginas}` : "Categorías", [
-            { title: "Categorías", rows: filas },
-          ]),
-        ],
+        botones: botonesHoja,
         // La cinta lleva al canal del bot: la del enlace del repo no dice nada.
         oferta: { text: saludo, url: canalPropio?.enlace || CANAL_ENLACE },
+        // Una entrada en el hilo, el resto al desplegar la hoja.
+        hoja: {
+          titulo: "Por favor selecciona el menú",
+          boton: "☰ Ver categorías",
+          visibles: 1,
+          divisiones: botonesHoja.map((_, i) => i),
+        },
       };
     }
 
@@ -235,7 +268,7 @@ export default {
         imagen: pfp,
         botones: tarjeta.botones,
         oferta: tarjeta.oferta,
-        hoja: { titulo: "Categorías" },
+        hoja: tarjeta.hoja,
         cita: m,
       });
       return armado;
