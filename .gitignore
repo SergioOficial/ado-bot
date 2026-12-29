@@ -12,7 +12,23 @@ logs/
 # ruta de runtime sin ignorar es una ruta que tarde o temprano se publica. En la
 # rama seguridad-1.1.0 pasó exactamente eso con sub/SubBots/<número>/creds.json
 # (una sesión completa) y con lib/database.json (usuarios y un código premium).
-data/
+# `data/` es runtime (bases, credenciales), pero los modelos de Kanshi sí se
+# versionan: se ignoran los contenidos y se rescatan sólo `modelos/`.
+data/*
+!data/kanshi/
+data/kanshi/*
+!data/kanshi/modelos/
+!data/kanshi/modelos/**
+# Estado en tiempo de ejecución de Kanshi (se crea al arrancar).
+data/kanshi/metricas.json
+data/kanshi/metricas.json.*
+data/kanshi/ops_log.jsonl
+data/kanshi/strikes.json
+data/kanshi/kanshi.lock
+data/kanshi/modelos-backup-*/
+data/feedback.jsonl
+data/kanshi/models_staging/
+data/kanshi/models_prev/
 
 # riokuroxi-svg: las copias de bases dañadas también contienen datos privados.
 lib/database.json.roto-*

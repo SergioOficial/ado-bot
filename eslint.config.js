@@ -42,6 +42,9 @@ export default [
       "media/**",
       "assets/**",
       "**/*.min.js",
+      // Kanshi: el motor CJS va vendorizado (lo publica Shin-MD tal cual),
+      // así que no se le aplica el estilo de este repositorio.
+      "lib/kanshi/_cjs/**",
     ],
   },
   js.configs.recommended,

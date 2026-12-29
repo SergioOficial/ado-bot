@@ -875,7 +875,7 @@ _Actualizado el 2026-12-27 con `npm run readme`; los números salen del árbol, 
 
 | | |
 |---|---|
-| **Versión** | `4.1.3` |
+| **Versión** | `5.0.0` |
 | **Plugins** | 208 archivos, 766 nombres de comando en 18 categorías |
 | **Código** | 342 archivos JavaScript |
 | **Pruebas** | **410** en verde |
@@ -970,3 +970,9 @@ Hecho con 💫 desde Cuba, Colombia y México para el mundo
 <sub>Escrito por [SergioOficial](https://github.com/SergioOficial) · [Ado-Bot](https://github.com/SergioOficial/ado-bot) · AGPL-3.0-only</sub>
 
 </div>
+
+---
+
+> **Nota de mantenimiento.** A partir de esta versión ado-bot queda en
+> mantenimiento: recibe correcciones de errores y de seguridad, y no añade
+> funciones nuevas.

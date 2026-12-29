@@ -108,6 +108,7 @@ export function crearRouter(deps) {
     salud,
     urgentes = new Set(),
     extras = {},
+    obtenerKanshi,
     nombreBot = config?.botName || "Bot",
     permitirPropios = false, // 👈 NUEVO: por defecto el bot no se escucha a sí mismo para evitar bucles.
     registrar = (err) => console.error("❌ Router:", err?.stack || err),
@@ -231,6 +232,25 @@ export function crearRouter(deps) {
             if (candidato && /@(?:s\.whatsapp\.net|c\.us)$/i.test(candidato)) sender = candidato;
           } catch {}
         }
+      }
+
+      // ── Kanshi: filtro silencioso (antes de cualquier comando) ────────
+      // No habla con usuarios: si detecta spam/scam, borra y aplica un strike
+      // silencioso. Si el motor no está disponible, no bloquea nada.
+      try {
+        const kanshi = obtenerKanshi?.();
+        if (kanshi && textoNatural) {
+          await kanshi.filtrarMensaje(sock, {
+            chatId: remoteJid,
+            senderId: sender,
+            texto: textoNatural,
+            mensajeCrudo: m,
+            esGrupo: isGroup,
+            esAdminOPropio: Boolean(m.key?.fromMe) || esOwner(sender, sock),
+          });
+        }
+      } catch (err) {
+        console.log(`⚠️ Kanshi filtro: ${err?.message || err}`);
       }
 
       // Sufijo «-» en el comando para privado

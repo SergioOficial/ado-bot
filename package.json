@@ -1,6 +1,6 @@
 {
   "name": "ado-bot",
-  "version": "4.1.3",
+  "version": "5.0.0",
   "author": "SergioOficial",
   "description": "ado-Bot con conexión por pairing code (Baileys 2025)",
   "main": "index.js",

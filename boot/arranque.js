@@ -57,6 +57,7 @@ import { crearGestorSubbots } from "./subbots.js";
 import { vigilarRecordatorios, vigilarMemoria, prepararAntiban } from "./vigilantes.js";
 import { createDiskGuard } from "../lib/disk-guard.js";
 import { iniciarPanelApi } from "../lib/panel-api.js";
+import { crearKanshi } from "../lib/kanshi/index.js";
 
 import "../lib/database.js";
 
@@ -245,6 +246,7 @@ function crearRouterPara(sock) {
     nombreBot: config.botName,
     extras: {
       isOwnerCheck: esDueno,
+      obtenerKanshi: () => estado.kanshi,
       jidToNumber: numeroDe,
       getTargetFromMsg: objetivoDelMensaje,
       startSubbot: (...a) => subbots().startSubbot(...a),
@@ -486,6 +488,19 @@ export async function arrancar() {
       }
     });
   }
+
+  // ── Kanshi: motor interno de decisiones y autogestión ─────────────
+  // No habla con usuarios: filtra mensajes silenciosos y corre el ciclo de
+  // operaciones por dentro. Si el modelo falta o está corrupto, degrada sin
+  // tumbar el bot.
+  const kanshi = crearKanshi({
+    raizBot: process.cwd(),
+    dirModelos: "./data/kanshi/modelos",
+    config: { filtros: { maxWarns: 3 }, ops: { dryRun: false } },
+  });
+  await kanshi.iniciar();
+  kanshi.instalarApagado?.();
+  estado.kanshi = kanshi;
 
   estado.routerPara = crearRouterPara;
   const atender = estado.routerPara(sock);
