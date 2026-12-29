@@ -247,6 +247,7 @@ export function crearRouter(deps) {
             mensajeCrudo: m,
             esGrupo: isGroup,
             esAdminOPropio: Boolean(m.key?.fromMe) || esOwner(sender, sock),
+            grupoHabilitado: db?.chats?.[remoteJid]?.kanshi === true,
           });
         }
       } catch (err) {

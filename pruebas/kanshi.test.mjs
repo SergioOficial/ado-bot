@@ -13,7 +13,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { crearKanshi } from "../lib/kanshi/index.js";
+import { crearKanshi, esComandoDescargaExento } from "../lib/kanshi/index.js";
 import { crearMetricas } from "../lib/kanshi/metricas.js";
 
 function árbolFalso() {
@@ -65,10 +65,10 @@ export const pruebas = [
   const r = await kanshi.filtrarMensaje(sockFalso, {
     chatId: "grupo1", senderId: "estafador@s.whatsapp.net",
     texto: "INVIERTE $100 OBTEN $1000 💵 únete a telegram https://t.me/+GsUQgvTfYW9lMWI0",
-    mensajeCrudo: msgFalso, esGrupo: true, esAdminOPropio: false,
+    mensajeCrudo: msgFalso, esGrupo: true, esAdminOPropio: false, grupoHabilitado: true,
   });
 
-  assert.equal(r.accion, "delete+strike", `esperaba delete+strike, fue ${r.accion}`);
+  assert.equal(r.accion, "delete", `esperaba delete (freno: sin strike), fue ${r.accion}`);
   assert.equal(borrados.length, 1, "debió borrar el mensaje");
   assert.equal(enviados.length, 0, "Kanshi jamás envía mensajes a usuarios");
     },
@@ -91,7 +91,7 @@ export const pruebas = [
     },
   ],
   [
-    'al superar el límite de strikes se expulsa en silencio',
+    'freno por grupo: jamás expulsa, aunque el ataque se repita',
     async () => {
   const raiz = árbolFalso();
   const kanshi = crearKanshi({ raizBot: raiz, dirModelos: MODELOS,
@@ -101,12 +101,53 @@ export const pruebas = [
   const sockFalso = { sendMessage: async () => {},
                       groupParticipantsUpdate: async (j, g, a) => kicks.push({ g, a }) };
   const texto = "INVIERTE $100 OBTEN $1000 💵 únete a telegram https://t.me/+GsUQgvTfYW9lMWI0";
-  for (let i = 0; i < 2; i++) {
-    await kanshi.filtrarMensaje(sockFalso, { chatId: "g1", senderId: "spammer", texto,
-      mensajeCrudo: { key: { id: "m" + i } }, esGrupo: true, esAdminOPropio: false });
+  for (let i = 0; i < 3; i++) {
+    const r = await kanshi.filtrarMensaje(sockFalso, { chatId: "g1", senderId: "spammer", texto,
+      mensajeCrudo: { key: { id: "m" + i } }, esGrupo: true, esAdminOPropio: false, grupoHabilitado: true });
+    assert.equal(r.accion, "delete", "cada intento solo se borra");
   }
-  assert.equal(kicks.length, 1, "debió expulsar al superar maxWarns=2");
-  assert.equal(kicks[0].a, "remove");
+  assert.equal(kicks.length, 0, "el freno por grupo jamás expulsa a nadie");
+    },
+  ],
+  [
+    'freno: grupo sin activar Kanshi no recibe ninguna acción',
+    async () => {
+  const raiz = árbolFalso();
+  const kanshi = crearKanshi({ raizBot: raiz, dirModelos: MODELOS, config: { ops: { activas: false } } });
+  await kanshi.iniciar();
+  const borrados = [];
+  const sockFalso = { sendMessage: async (j, c) => { if (c.delete) borrados.push(1); },
+                      groupParticipantsUpdate: async () => {} };
+  const r = await kanshi.filtrarMensaje(sockFalso, {
+    chatId: "g1", senderId: "estafador@s.whatsapp.net",
+    texto: "INVIERTE $100 OBTEN $1000 💵 únete a telegram https://t.me/+GsUQgvTfYW9lMWI0",
+    mensajeCrudo: { key: { id: "off1" } }, esGrupo: true, esAdminOPropio: false, grupoHabilitado: false,
+  });
+  assert.equal(r.accion, "ninguna");
+  assert.equal(borrados.length, 0, "con grupo apagado no se borra nada");
+    },
+  ],
+  [
+    'filtro anti-inocentes: .play/.tiktok/.fb exentos aunque huela a estafa',
+    async () => {
+  assert.equal(esComandoDescargaExento(".play nunca te rindas"), true);
+  assert.equal(esComandoDescargaExento("#fb https://www.facebook.com/watch/?v=1"), true);
+  assert.equal(esComandoDescargaExento("oye .play INVIERTE"), false, "el alias no está al inicio: no es comando");
+  assert.equal(esComandoDescargaExento(".playa INVIERTE"), false, "frontera de palabra: .playa no es .play");
+  const raiz = árbolFalso();
+  const kanshi = crearKanshi({ raizBot: raiz, dirModelos: MODELOS, config: { ops: { activas: false } } });
+  await kanshi.iniciar();
+  const borrados = [];
+  const sockFalso = { sendMessage: async (j, c) => { if (c.delete) borrados.push(1); },
+                      groupParticipantsUpdate: async () => {} };
+  const r = await kanshi.filtrarMensaje(sockFalso, {
+    chatId: "g1", senderId: "usuario@s.whatsapp.net",
+    texto: ".tiktok INVIERTE $100 OBTEN $1000 💵 únete https://t.me/+GsUQgvTfYW9lMWI0 " + "x".repeat(800),
+    mensajeCrudo: { key: { id: "exento1" } }, esGrupo: true, esAdminOPropio: false, grupoHabilitado: true,
+  });
+  assert.equal(r.accion, "ninguna");
+  assert.match(r.razon || "", /descarga exento/);
+  assert.equal(borrados.length, 0, "un comando de descarga jamás se borra");
     },
   ],
   [

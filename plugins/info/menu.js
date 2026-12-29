@@ -169,9 +169,9 @@ export default {
       // y selectores, WhatsApp Web lo descarta entero. Aquí van SOLO selectores
       // y los extras en su propia hoja.
       //
-      // La hoja nativa admite diez filas por sección: se mandan nueve comandos
-      // y, si la categoría tiene más, una fila «📜 Ver los N» que la abre
-      // entera en su propio mensaje.
+      // La hoja nativa admite diez filas por sección: la categoría entera
+      // se manda en tramos de nueve filas, cada tramo su propia sección,
+      // sin filas de desborde.
       const hora = new Date().getHours();
       const saludo = hora < 12 ? "¡Buenos Días! ☀️" : hora < 19 ? "¡Buenas Tardes! 🌤️" : "¡Buenas Noches! 🌙";
 
@@ -181,25 +181,29 @@ export default {
       const botonesHoja = grupos.map((g) => {
         const destino = !usadas.has(g.carpeta) ? g.carpeta : g.titulo.toLowerCase();
         usadas.add(g.carpeta);
-        let filasCat = g.comandos.slice(0, 9).map((c) => ({
+        const filaDe = (c) => ({
           title: `${p}${c.nombre}`,
           description: descripcionDe(c.nombre) || descripcionDe(c.alias?.[0]) || "",
           id: `${p}${c.nombre}`,
-        }));
+        });
         // Sin plugins cargados no hay comandos que enseñar, pero la categoría
-        // sigue estando: se deja la fila que la abre entera.
-        if (!filasCat.length) {
-          filasCat = [{ title: `${g.emoji} ${g.titulo}`, description: `escribe ${p}menu ${destino}`, id: `${p}menu ${destino}` }];
-        } else if (g.comandos.length > 9) {
-          filasCat.push({
-            title: `📜 Ver los ${g.comandos.length}`,
-            description: "la categoría entera",
-            id: `${p}menu ${destino}`,
+        // sigue estando: se deja la sección que la abre entera.
+        const secciones = [];
+        if (!g.comandos.length) {
+          secciones.push({
+            title: `${g.emoji} ${g.titulo}`,
+            rows: [{ title: `${g.emoji} ${g.titulo}`, description: `escribe ${p}menu ${destino}`, id: `${p}menu ${destino}` }],
           });
+        } else {
+          for (let ini = 0; ini < g.comandos.length; ini += 9) {
+            const tramo = g.comandos.slice(ini, ini + 9);
+            secciones.push({
+              title: `${g.emoji} ${g.titulo} (${ini + tramo.length}/${g.comandos.length})`,
+              rows: tramo.map(filaDe),
+            });
+          }
         }
-        return lista(`${g.emoji} ${g.titulo}`, [
-          { title: `${g.emoji} ${g.titulo} (${g.comandos.length})`, rows: filasCat },
-        ]);
+        return lista(`${g.emoji} ${g.titulo}`, secciones);
       });
 
       // Los extras, en su propia hoja: ni un enlace ni una respuesta rápida

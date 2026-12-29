@@ -54,6 +54,31 @@ export default {
     const args = ctx.args || [];
     const sub = String(args[0] || "estado").toLowerCase();
 
+    // Interruptor POR GRUPO (apagado por defecto). Al encenderlo, Kanshi solo
+    // borra en silencio enlaces de estafa confirmados (Telegram/TikTok/
+    // cripto/acortadores raros); los comandos de descarga (.play, .tiktok,
+    // .fb…) están exentos siempre. Sin strikes ni expulsiones.
+    if (sub === "on" || sub === "off" || sub === "grupo") {
+      const { db, from, sock } = ctx;
+      if (!String(from).endsWith("@g.us")) {
+        return enviartexto("El interruptor de Kanshi es por grupo: úsalo dentro del grupo donde quieres el filtro.");
+      }
+      if (!db.chats[from]) db.chats[from] = {};
+      if (sub === "on") db.chats[from].kanshi = true;
+      if (sub === "off") db.chats[from].kanshi = false;
+      const encendido = db.chats[from].kanshi === true;
+      const cuerpo = `監視 Kanshi — filtro por grupo\n\nEstado en este grupo: *${encendido ? "✅ ENCENDIDO" : "⏸ APAGADO"}*\n\nAl encenderlo solo borra en silencio enlaces de estafa confirmados (Telegram/TikTok/cripto/acortadores raros). Los comandos de descarga (.play, .tiktok, .fb…) nunca se tocan. Sin strikes ni expulsiones.\n\n_Úsalo solo en grupos que administres._`;
+      try {
+        const { enviarConBotones, rapido } = await import("../../lib/botones.js");
+        await enviarConBotones(sock, from, {
+          texto: cuerpo, titulo: "監視 Kanshi", pie: "Filtro por grupo · apagado por defecto",
+          botones: [rapido("✅ Encender en este grupo", "kanshi on"), rapido("⏸ Apagar", "kanshi off")],
+          cita: ctx.m,
+        });
+        return;
+      } catch { return enviartexto(cuerpo); }
+    }
+
     if (sub === "estado") {
       const e = kanshi.estado();
       const r = kanshi.ops.ultimoResumen?.();
